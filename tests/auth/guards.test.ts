@@ -32,6 +32,13 @@ function metricChange(after: string, before = METRICS): FileChange {
   return { project: 'sales-metrics', path: 'sales.semantic.yaml', before, after };
 }
 
+/** The fixture metrics file with a second vendor's entry on the approved metric, holding the given JSON text. */
+function withVendorData(json: string): string {
+  const workbench = '{"schema": "semantic-workbench/metric/v1", "type": "simple", "owner": "bob@example.org", "status": "approved"}\n';
+  const vendor = `      - vendor_name: OTHER_TOOL\n        data: '${json}'\n`;
+  return METRICS.replace(workbench, workbench + vendor);
+}
+
 function contractChange(after: string, before = CONTRACT): FileChange {
   return { project: 'sales-contracts', path: 'orders.odcs.yaml', before, after };
 }
@@ -134,6 +141,21 @@ describe('approved metric changes', () => {
     const outcome = personGuard('alice')([metricChange(converted)]);
     expect(outcome.demoted).toEqual([]);
     expect(outcome.changes[0].after).toBe(converted);
+  });
+
+  test('another vendor\'s data is compared as its text, so a number JSON cannot hold exactly is still a change', () => {
+    const before = withVendorData('{"id": 9007199254740992}');
+    const edited = withVendorData('{"id": 9007199254740993}');
+    const outcome = personGuard('alice')([metricChange(edited, before)]);
+    expect(outcome.demoted.map(change => change.pointer)).toEqual(['/metrics/0']);
+  });
+
+  test('converting keeps another vendor\'s data equal only when the conversion loses nothing', () => {
+    const exact = withVendorData('{"id": 12}');
+    expect(personGuard('alice')([metricChange(convertToDraftBase(exact, 'sales.semantic.yaml').text, exact)]).demoted).toEqual([]);
+    const rounded = withVendorData('{"id": 9007199254740993}');
+    const demoted = personGuard('alice')([metricChange(convertToDraftBase(rounded, 'sales.semantic.yaml').text, rounded)]).demoted;
+    expect(demoted.map(change => change.pointer)).toEqual(['/metrics/0']);
   });
 
   test('a description-only change keeps the metric approved', () => {

@@ -125,11 +125,23 @@ export function ownerMatches(owner: string, person: { verifiedEmail?: string | n
   return values.some(value => ownerKey(value) === key);
 }
 
-/** An extension entry's data as a value: 0.2 stores JSON text and 0.3 an object, so both read the same. */
-function extensionDataValue(data: unknown): unknown {
+/** Every number literal in a JSON text, with its strings removed so digits inside them are not counted. */
+function numberLiterals(text: string): string[] {
+  const withoutStrings = text.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+  return withoutStrings.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) ?? [];
+}
+
+/**
+ * A 0.2 entry's JSON text as the object a conversion makes of it, or the text itself when parsing
+ * would lose something. A number such as 9007199254740993 parses to a different value, so that
+ * entry keeps its text and any conversion of it counts as a change.
+ */
+function losslessDataValue(data: unknown): unknown {
   if (typeof data !== 'string') return data;
   try {
-    return JSON.parse(data);
+    const value = JSON.parse(data);
+    const exact = numberLiterals(data).every(literal => String(Number(literal)) === literal);
+    return exact ? value : data;
   } catch {
     return data;
   }
@@ -137,19 +149,26 @@ function extensionDataValue(data: unknown): unknown {
 
 /**
  * A metric as it is compared for the approved-metric rule: everything but its description and its
- * workbench status. The extension list is compared under one key with decoded data, so converting
- * a document between the 0.2 and 0.3 extension forms is not a change to the metric.
+ * workbench status. The extension list is compared under one key. Other vendors' data stays as it
+ * is stored, unless the two versions use different forms: then a 0.2 text that converts without
+ * loss compares as the object it becomes, so the conversion alone is not a change to the metric.
  */
-function comparable(metric: any) {
+function comparable(metric: any, acrossForms: boolean) {
   const form = extensionFormOf(metric);
   const { description: _description, [form.list]: extensions, ...rest } = metric;
   const values = list(extensions).map(entry => {
     const parsedEntry = extensionOf({ [form.list]: [entry] });
-    if (!parsedEntry) return isObject(entry) ? { ...entry, data: extensionDataValue((entry as any).data) } : entry;
+    if (!parsedEntry) return acrossForms && isObject(entry) ? { ...entry, data: losslessDataValue((entry as any).data) } : entry;
     const { status: _status, ...data } = parsedEntry.value;
     return { ...entry, data };
   });
   return { ...rest, extensions: values };
+}
+
+/** Whether an approved metric's content differs between two versions, ignoring its description and status. */
+function bodyChanged(before: any, after: any): boolean {
+  const acrossForms = extensionFormOf(before).list !== extensionFormOf(after).list;
+  return !deepEqual(comparable(before, acrossForms), comparable(after, acrossForms));
 }
 
 type Located = { path: Path; value: any };
@@ -208,7 +227,7 @@ function metricChanges(file: Origin, before: any, after: any, committed: any) {
     const base = { ...file, pointer: pointerOf(current.path), level: 'public' as Level, metric };
     if (APPROVAL_STATUSES.has(status) && status !== oldStatus) {
       changes.push({ ...base, kind: 'metric-status' });
-    } else if (oldStatus === 'approved' && status === 'approved' && !deepEqual(comparable(old!.value), comparable(current.value))) {
+    } else if (oldStatus === 'approved' && status === 'approved' && bodyChanged(old!.value, current.value)) {
       changes.push({ ...base, kind: 'metric-body', demotable: current.path });
     }
   }
