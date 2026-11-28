@@ -138,7 +138,7 @@ when the result equals the preview, the file is unchanged since the preview and 
 If the file changed in the meantime, or the conversion fails, **Review again** reads the saved file
 and shows a new preview to confirm. While the conversion saves, Escape and Cancel do nothing, so the
 dialog stays until the save answers; the converted text opens only if that file is still the one in
-the editor. Nothing is committed. New files are still created as 0.2.0.dev0.
+the editor and you have not typed in it since. Nothing is committed. New files are still created as 0.2.0.dev0.
 
 ### Ossie 0.3.0 draft: limits
 

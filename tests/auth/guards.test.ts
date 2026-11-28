@@ -143,14 +143,14 @@ describe('approved metric changes', () => {
     expect(outcome.changes[0].after).toBe(converted);
   });
 
-  test('another vendor\'s data is compared as its text, so a number JSON cannot hold exactly is still a change', () => {
+  test("another vendor's data is compared as its text, so a number JSON cannot hold exactly is still a change", () => {
     const before = withVendorData('{"id": 9007199254740992}');
     const edited = withVendorData('{"id": 9007199254740993}');
     const outcome = personGuard('alice')([metricChange(edited, before)]);
     expect(outcome.demoted.map(change => change.pointer)).toEqual(['/metrics/0']);
   });
 
-  test('converting keeps another vendor\'s data equal only when the conversion loses nothing', () => {
+  test("converting keeps another vendor's data equal only when the conversion loses nothing", () => {
     const exact = withVendorData('{"id": 12}');
     expect(personGuard('alice')([metricChange(convertToDraftBase(exact, 'sales.semantic.yaml').text, exact)]).demoted).toEqual([]);
     const rounded = withVendorData('{"id": 9007199254740993}');

@@ -11,6 +11,9 @@ import { compileApi, isCompileFailure, type CompileApi, type ConvertBody } from 
 /** The calls the conversion dialog makes. */
 export type ConvertClient = Pick<CompileApi, 'check' | 'convert'>;
 
+/** The file a conversion wrote, by project and path. */
+export type ConvertedFile = { project: string; path: string };
+
 /** The saved file the person wants to convert: its path, text and version. */
 export type ConvertTarget = { path: string; source: string; hash: string };
 
@@ -82,8 +85,8 @@ export async function confirmConversion(client: ConvertClient, project: string, 
 /** The control the dialog gets from the hook. */
 export type ConvertControl = { view: ConvertView; convert: () => void; reload: () => void };
 
-/** Reviews when the dialog opens and exposes the confirmation. */
-export function useConvert(project: string, target: ConvertTarget, onConverted: () => void, client: ConvertClient = compileApi): ConvertControl {
+/** Reviews when the dialog opens and exposes the confirmation. `onConverted` receives the file the confirmation saved. */
+export function useConvert(project: string, target: ConvertTarget, onConverted: (converted: ConvertedFile) => void, client: ConvertClient = compileApi): ConvertControl {
   const [view, setView] = useState<ConvertView>({ status: 'loading' });
   const generation = useRef(0);
   const review = useCallback(async () => {
@@ -104,7 +107,7 @@ export function useConvert(project: string, target: ConvertTarget, onConverted: 
     setView({ status: 'converting', review: shown });
     void confirmConversion(client, project, target, shown).then(next => {
       setView(next);
-      if (next.status === 'done') onConverted();
+      if (next.status === 'done') onConverted({ project, path: target.path });
     });
   }, [client, onConverted, project, target, view]);
   return { view, convert, reload: review };
@@ -163,8 +166,11 @@ export async function confirmBaseConversion(client: Pick<CompileApi, 'convertBas
 /** The control the base conversion dialog gets. */
 export type BaseConvertControl = { view: BaseConvertView; convert: () => void; reload: () => void };
 
-/** Previews the base conversion when the dialog opens, exposes the confirmation, and reviews the saved file again on request. */
-export function useBaseConvert(project: string, opened: ConvertTarget, onConverted: () => void, client: BaseConvertClient = baseConvertClient): BaseConvertControl {
+/**
+ * Previews the base conversion when the dialog opens, exposes the confirmation, and reviews the saved
+ * file again on request. `onConverted` receives the file the confirmation saved.
+ */
+export function useBaseConvert(project: string, opened: ConvertTarget, onConverted: (converted: ConvertedFile) => void, client: BaseConvertClient = baseConvertClient): BaseConvertControl {
   // The confirmation names the file version the preview on screen was made from, which a new review replaces.
   const [target, setTarget] = useState(opened);
   const [view, setView] = useState<BaseConvertView>(() => startBaseReview(opened));
@@ -190,26 +196,24 @@ export function useBaseConvert(project: string, opened: ConvertTarget, onConvert
     setView({ status: 'converting', review: shown });
     void confirmBaseConversion(client, project, target, shown).then(next => {
       setView(next);
-      if (next.status === 'done') onConverted();
+      if (next.status === 'done') onConverted({ project, path: target.path });
     });
   }, [client, onConverted, project, target, view]);
   return { view, convert, reload };
 }
 
-/** The file a conversion wrote, by project and path. */
-export type ConvertedFile = { project: string; path: string };
-
 /** What reopening a converted file needs from the workspace, passed in so the decision can be tested. */
-export type ReopenDeps<T extends ConvertedFile> = { refresh: () => Promise<T[]>; active: () => ConvertedFile | null; open: (doc: T) => void };
+export type ReopenDeps<T extends ConvertedFile> = { refresh: () => Promise<T[]>; active: () => ConvertedFile | null; unsaved: () => boolean; open: (doc: T) => void };
 
 /**
  * After a conversion, reads the files again and opens the converted text, but only while that file
- * is still the one in the editor. A person who moved to another file keeps it.
+ * is still the one in the editor and holds no unsaved edits. A person who moved to another file
+ * keeps it, and text typed after the conversion is never replaced by the saved text.
  */
 export async function reopenConverted<T extends ConvertedFile>(converted: ConvertedFile, deps: ReopenDeps<T>): Promise<void> {
   const docs = await deps.refresh();
   const active = deps.active();
-  if (active?.project !== converted.project || active.path !== converted.path) return;
+  if (active?.project !== converted.project || active.path !== converted.path || deps.unsaved()) return;
   const doc = docs.find(candidate => candidate.project === converted.project && candidate.path === converted.path);
   if (doc) deps.open(doc);
 }

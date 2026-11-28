@@ -12,7 +12,9 @@ import {
   type BaseConvertClient,
   type BaseConvertControl,
   type BaseReview,
+  type ConvertClient,
   type ConvertControl,
+  type ConvertedFile,
   type ConvertReview,
   type ConvertTarget,
 } from './use-convert';
@@ -26,7 +28,8 @@ type Props = {
   /** Whether the editor holds text that is not saved yet. */
   unsaved: boolean;
   onClose: () => void;
-  onConverted: () => void;
+  /** Receives the file the confirmation saved, which stays the one the dialog opened on even if the selection moves. */
+  onConverted: (converted: ConvertedFile) => void;
 };
 
 /** Says why the file cannot be converted now, or nothing when it can. */
@@ -108,23 +111,26 @@ function ConvertFooter({ control, confirmed, onClose }: { control: ConvertContro
   );
 }
 
-function ConvertReviewDialog({ project, target, onClose, onConverted }: Pick<Props, 'project' | 'target' | 'onClose' | 'onConverted'>) {
+type ReviewProps = Pick<Props, 'project' | 'target' | 'onClose' | 'onConverted'> & { client?: ConvertClient };
+
+function ConvertReviewDialog({ project, target, onClose, onConverted, client }: ReviewProps) {
   const [confirmed, setConfirmed] = useState(false);
-  // The review is about the file as it was when the dialog opened, even after the save changes the open document.
+  // The review is about the file as it was when the dialog opened, even after the save changes the open document or the selection moves.
+  const [stableProject] = useState(project.slug);
   const [stableTarget] = useState(target);
-  const control = useConvert(project.slug, stableTarget, onConverted);
+  const control = useConvert(stableProject, stableTarget, onConverted, client);
   // A new review starts unconfirmed, so a person never confirms something they have not seen.
   useEffect(() => {
     if (control.view.status === 'loading') setConfirmed(false);
   }, [control.view.status]);
   return (
     <Modal
-      title={`Convert ${target.path} to standard Ossie`}
+      title={`Convert ${stableTarget.path} to standard Ossie`}
       size="wide"
       onCancel={cancelDuringConversion(control.view, onClose)}
       footer={<ConvertFooter control={control} confirmed={confirmed} onClose={onClose} />}
     >
-      <ConvertBody control={control} path={target.path} confirmed={confirmed} onConfirm={setConfirmed} />
+      <ConvertBody control={control} path={stableTarget.path} confirmed={confirmed} onConfirm={setConfirmed} />
     </Modal>
   );
 }
@@ -149,11 +155,11 @@ export function ConversionBlocked({ title, blocker, onClose }: { title: string; 
   );
 }
 
-/** The dialog. A file that is not saved and committed is explained instead of reviewed. */
-export function ConvertDialog({ project, target, gitState, unsaved, onClose, onConverted }: Props) {
+/** The dialog. A file that is not saved and committed is explained instead of reviewed. A test passes its own `client`. */
+export function ConvertDialog({ project, target, gitState, unsaved, onClose, onConverted, client }: Props & { client?: ConvertClient }) {
   // A successful save makes the file dirty; keep the opening eligibility so its acknowledgement stays visible.
   const [blocker] = useState(() => conversionBlocker({ gitState, unsaved }));
-  if (!blocker) return <ConvertReviewDialog project={project} target={target} onClose={onClose} onConverted={onConverted} />;
+  if (!blocker) return <ConvertReviewDialog project={project} target={target} onClose={onClose} onConverted={onConverted} client={client} />;
   return <ConversionBlocked title={`Convert ${target.path} to standard Ossie`} blocker={blocker} onClose={onClose} />;
 }
 
@@ -247,20 +253,21 @@ type BaseReviewProps = Pick<Props, 'project' | 'target' | 'onClose' | 'onConvert
 
 function BaseConvertReviewDialog({ project, target, onClose, onConverted, client }: BaseReviewProps) {
   const [confirmed, setConfirmed] = useState(false);
+  const [stableProject] = useState(project.slug);
   const [stableTarget] = useState(target);
-  const control = useBaseConvert(project.slug, stableTarget, onConverted, client);
+  const control = useBaseConvert(stableProject, stableTarget, onConverted, client);
   // A new review starts unconfirmed, so a person never confirms something they have not seen.
   useEffect(() => {
     if (control.view.status === 'loading') setConfirmed(false);
   }, [control.view.status]);
   return (
     <Modal
-      title={`Convert ${target.path} to the Ossie 0.3.0 draft`}
+      title={`Convert ${stableTarget.path} to the Ossie 0.3.0 draft`}
       size="wide"
       onCancel={cancelDuringConversion(control.view, onClose)}
       footer={<BaseConvertFooter control={control} confirmed={confirmed} onClose={onClose} />}
     >
-      <BaseConvertBody control={control} path={target.path} confirmed={confirmed} onConfirm={setConfirmed} />
+      <BaseConvertBody control={control} path={stableTarget.path} confirmed={confirmed} onConfirm={setConfirmed} />
     </Modal>
   );
 }
