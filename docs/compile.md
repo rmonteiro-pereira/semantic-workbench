@@ -78,7 +78,8 @@ missing units answer 404. A bundle needing acceptance answers 409 `acceptance-re
 findings refuse a bundle with 422 `refused` before any ZIP bytes. Conversion conflicts answer 409
 `version-changed`, `dirty`, `no-history`, `not-tessera` or `digest-mismatch`; compile refusal answers
 422 with findings. A conversion to the 0.3 draft answers 409 `version-changed`, `dirty`, `no-history`
-or `digest-mismatch` (the text differs from the preview), and 422 `refused` when the document does not
+or `digest-mismatch` (the text differs from the preview, or a save guard would store other bytes than
+the previewed text), and 422 `refused` when the document does not
 declare 0.2.0.dev0, holds extension data that is not a JSON object, or a status rename would approve
 a metric. Ordinary save guards retain their normal authorization and validation errors.
 
@@ -135,7 +136,9 @@ object. A workbench metric with the legacy status `draft` becomes `proposed`; no
 `approved`. Tick the confirmation and convert. The server converts the file again and saves only
 when the result equals the preview, the file is unchanged since the preview and Git holds it clean.
 If the file changed in the meantime, or the conversion fails, **Review again** reads the saved file
-and shows a new preview to confirm. Nothing is committed. New files are still created as 0.2.0.dev0.
+and shows a new preview to confirm. While the conversion saves, Escape and Cancel do nothing, so the
+dialog stays until the save answers; the converted text opens only if that file is still the one in
+the editor. Nothing is committed. New files are still created as 0.2.0.dev0.
 
 ### Ossie 0.3.0 draft: limits
 
@@ -155,7 +158,10 @@ These places list model metrics only:
 
 A dataset metric's status is set in the item editor's governance fields, or by editing the file.
 Proposing or approving it, and changing an approved one, pass the same governance guard as a model
-metric. `AGG(source.measure)` over a measure relation is refused by the planner. Tessera revision 3
+metric. The planner reads a dataset metric's `source.column` (in any letter case) as the physical
+column of that dataset's source, and plans an `AGG(dataset.metric)` from that dataset even when the
+metric names no field, as `COUNT(1)` does. `AGG(source.measure)` over a measure relation is refused
+by the planner. Tessera revision 3
 parts are checked against the 0.2.0.dev0 part schema, so a part cannot use `annotations` yet.
 
 Phase status: 0.3.0.dev0 adopted as a draft base at `34e4d3752b8b`; the released 0.3.0 is not

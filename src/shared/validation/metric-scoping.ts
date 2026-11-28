@@ -17,6 +17,19 @@ type PortableText = { text: string; path: string };
 const isObject = (value: unknown): value is Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 
+/** Whether a qualifier is the reserved `source`, which the draft reads in any letter case. */
+export function isSourceQualifier(qualifier: unknown): boolean {
+  return typeof qualifier === 'string' && qualifier.toLowerCase() === 'source';
+}
+
+/**
+ * Whether a dataset's metrics may read its source as `source.column`. A dataset that declares a field
+ * named source takes the name for that field, so its metrics cannot refer to source columns.
+ */
+export function readsSourceColumns(dataset: unknown): boolean {
+  return !list(isObject(dataset) ? dataset.fields : []).some(field => isSourceQualifier(field?.name));
+}
+
 function error(code: string, path: string, message: string): Issue {
   return { severity: 'error', code, path, message };
 }
@@ -36,7 +49,9 @@ function aggregateCallIssue(call: FunctionCall, scope: ExpressionScope, datasetM
   const argument = call.argument;
   if (scope.kind === 'field') return error('reserved-function', path, 'AGG is reserved outside metrics. A field expression cannot call it.');
   if (scope.kind === 'dataset-metric') {
-    if (argument?.table === 'source') return null;
+    if (isSourceQualifier(argument?.table) && call.filtered)
+      return error('reserved-function', path, `In a dataset metric, AGG over a source measure cannot have a FILTER clause. Dataset "${scope.dataset}" adds one.`);
+    if (isSourceQualifier(argument?.table)) return null;
     return error('reserved-function', path, `In a dataset metric, AGG takes one source measure, as in AGG(source.total). Dataset "${scope.dataset}" gives it something else.`);
   }
   if (!argument?.table || argument.table.includes('.')) return error('reserved-function', path, 'In a model metric, AGG takes one dataset metric, as in AGG(orders.total_revenue).');
@@ -62,7 +77,7 @@ function expressionIssues(expression: unknown, path: string, scope: ExpressionSc
 
 /** A dataset metric must not reach into another dataset. Columns of the dataset's source are read as source.column. */
 function crossDatasetIssues(metric: Record<string, any>, path: string, dataset: string, datasetNames: Set<string>): Issue[] {
-  const others = new Set([...datasetNames].filter(name => name !== dataset && name !== 'source'));
+  const others = new Set([...datasetNames].filter(name => name !== dataset && !isSourceQualifier(name)));
   const issues: Issue[] = [];
   for (const portable of portableTexts(metric.expression, `${path}/expression`)) {
     for (const other of datasetReferences(portable.text, others))
