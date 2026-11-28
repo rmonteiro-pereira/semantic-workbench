@@ -158,6 +158,19 @@ describe('approved metric changes', () => {
     expect(demoted.map(change => change.pointer)).toEqual(['/metrics/0']);
   });
 
+  test('a number spelled with a fraction or an exponent converts without loss, so the metric stays approved', () => {
+    const spelled = withVendorData('{"ratio": 1.0, "scale": 1e0, "tenth": 10E-1, "small": 2.50e-3}');
+    expect(personGuard('alice')([metricChange(convertToDraftBase(spelled, 'sales.semantic.yaml').text, spelled)]).demoted).toEqual([]);
+  });
+
+  test('a member name repeated in one object is lost by the conversion, so converting demotes the metric', () => {
+    for (const json of ['{"limit": 1, "limit": 2}', '{"window": {"days": 7, "days": 7}}']) {
+      const repeated = withVendorData(json);
+      const demoted = personGuard('alice')([metricChange(convertToDraftBase(repeated, 'sales.semantic.yaml').text, repeated)]).demoted;
+      expect(demoted.map(change => change.pointer)).toEqual(['/metrics/0']);
+    }
+  });
+
   test('a description-only change keeps the metric approved', () => {
     const edited = METRICS.replace('Approved revenue metric owned by Bob.', 'Revenue after discounts.');
     const outcome = personGuard('alice')([metricChange(edited)]);

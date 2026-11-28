@@ -125,23 +125,70 @@ export function ownerMatches(owner: string, person: { verifiedEmail?: string | n
   return values.some(value => ownerKey(value) === key);
 }
 
-/** Every number literal in a JSON text, with its strings removed so digits inside them are not counted. */
-function numberLiterals(text: string): string[] {
-  const withoutStrings = text.replace(/"(?:[^"\\]|\\.)*"/g, '""');
-  return withoutStrings.match(/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) ?? [];
+/** A JSON number spelled as sign, significant digits and exponent, so 1.0, 1e0 and 10E-1 read the same. Zero has no sign. */
+function decimalValue(literal: string): string | null {
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(literal);
+  if (!match) return null;
+  const [, sign, whole, fraction = '', exponent = '0'] = match;
+  let digits = (whole + fraction).replace(/^0+/, '');
+  if (!digits) return '0';
+  let power = Number(exponent) - fraction.length;
+  const trailing = digits.length - digits.replace(/0+$/, '').length;
+  digits = digits.slice(0, digits.length - trailing);
+  power += trailing;
+  return `${sign}${digits}e${power}`;
+}
+
+/**
+ * Whether a number literal keeps its value through parsing: its decimal value equals the shortest
+ * decimal of the parsed double, which is what a converted document writes back. 9007199254740993
+ * parses to 9007199254740992, so it does not.
+ */
+function exactNumber(literal: string): boolean {
+  const parsed = Number(literal);
+  return Number.isFinite(parsed) && decimalValue(literal) === decimalValue(String(parsed).replace('e+', 'e'));
+}
+
+/** The number literals of a valid JSON text, and whether any object repeats a member name, which parsing silently drops. */
+function jsonTextFacts(text: string): { numbers: string[]; repeatedMember: boolean } {
+  const numbers: string[] = [];
+  // One entry per open container: the member names of an object, or null for an array.
+  const open: (Set<string> | null)[] = [];
+  let expectingName = false;
+  let repeatedMember = false;
+  const token = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],:]/g;
+  for (const [piece] of text.matchAll(token)) {
+    const names = open[open.length - 1];
+    if (piece === '{') {
+      open.push(new Set());
+      expectingName = true;
+    } else if (piece === '[') open.push(null);
+    else if (piece === '}' || piece === ']') open.pop();
+    else if (piece === ',') expectingName = names != null;
+    else if (piece.startsWith('"')) {
+      if (expectingName && names) {
+        const name = JSON.parse(piece) as string;
+        if (names.has(name)) repeatedMember = true;
+        names.add(name);
+      }
+      expectingName = false;
+    } else if (piece !== ':') numbers.push(piece);
+  }
+  return { numbers, repeatedMember };
 }
 
 /**
  * A 0.2 entry's JSON text as the object a conversion makes of it, or the text itself when parsing
- * would lose something. A number such as 9007199254740993 parses to a different value, so that
- * entry keeps its text and any conversion of it counts as a change.
+ * would lose something: a number such as 9007199254740993 that parses to another value, or a member
+ * name repeated in one object, whose earlier value parsing drops. Such an entry keeps its text, so
+ * converting it counts as a change.
  */
 function losslessDataValue(data: unknown): unknown {
   if (typeof data !== 'string') return data;
   try {
     const value = JSON.parse(data);
-    const exact = numberLiterals(data).every(literal => String(Number(literal)) === literal);
-    return exact ? value : data;
+    const facts = jsonTextFacts(data);
+    return facts.repeatedMember || !facts.numbers.every(exactNumber) ? data : value;
   } catch {
     return data;
   }
