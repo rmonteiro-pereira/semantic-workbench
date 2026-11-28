@@ -205,3 +205,29 @@ pane.
 
 Collapsed Network labels, equal on both sides, both themes and both passes: UBL 11 at 1440 and 1920; Mall 0 at 1440
 and 39 at 1920.
+
+## Run 4: full gate on `d7dea042` (2026-11-27)
+
+Same steps as run 3, with captures running in parallel on midgard. One real failure: the dry-run policy baseline
+did not count the new `convert-base` route's matrix case (one case replayed for 9 principals, 1,386 to 1,395). Fixed
+in `4212aaf8` with the reason in the commit message; `tests/auth` then passed in full (909 pass). `test:edges`,
+`test:theme` and the UBL timing unit tests failed only under the parallel capture load and passed when run alone.
+Compile-scale alone: 23.35 s (tessera) and 22.86 s (compile), both under the 30 s limit, which was not changed.
+
+## Whole-journey comparison: round 5 and the harness repair (round 6) (2026-11-27 and 28)
+
+Round 5 recaptured the 363 pairs round 4 left open on candidate `d7dea042`: 60 intended, 25 neutral, 90 unchanged,
+0 regression, 188 still not compared (86 capture steps failing on both sides, 90 graph loading stages skipped by
+the harness, 12 pairs differing only in commit hashes, timestamps or sessions). Every changed pair was reviewed at
+1:1.
+
+Round 6 fixed the journey harness, not the application: real Fit and Re-arrange controls, the persistent Neighborhood
+legend, a paged neighborhood for "more neighbors", lineage hops and stable framing, a 36-column fixture for the
+column filter, loading stages held by withholding worker replies, the agent's pending stage held on both sides, the
+server tours' fixtures, and fixed Git identities, dates and session rows. On candidate `4212aaf8`, 158 of the 188 are
+now compared: 68 intended, 24 neutral, 66 unchanged, 0 regression. The 30 left are states that do not exist on
+either side: 18 Neighborhood loading stages (the Neighborhood builds its nodes synchronously and has no loading
+stage) and 12 model-graph Legend openings (model graphs have no Legend disclosure; their footer key is captured in
+other states). A complete pass on `main` kept all 1,966 earlier states and added 68. The integrator checked sample
+pairs (lineage loading, agent connecting, server team and roles) and agrees with the classes; the contract ID
+shortened with an ellipsis at 390 px is identical on `main` and inherited.
