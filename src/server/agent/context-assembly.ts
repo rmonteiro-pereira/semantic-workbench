@@ -219,7 +219,7 @@ function resolveExpressionRefs(context: RuntimeContext, catalog: Catalog, expres
   const fields = new Set<string>();
   const metrics = new Set<string>();
   const datasets = new Set<string>();
-  const aggregates = aggregateCalls(ast.expression);
+  const aggregates = aggregateCalls(ast.expression, scope !== undefined);
   for (const call of aggregates) {
     const definition = datasetMetric(context.datasets, call.dataset, call.metric);
     const inner = plannerExpression(definition);
@@ -232,7 +232,9 @@ function resolveExpressionRefs(context: RuntimeContext, catalog: Catalog, expres
   const scopeDataset = scope ? context.datasets.find(dataset => dataset?.name === scope) : undefined;
   for (const ref of columnRefs([ast.expression, ast.condition])) {
     if (aggregateArguments.has(ref.node)) continue;
-    if (scope && isSourceQualifier(ref.table) && readsSourceColumns(scopeDataset)) {
+    if (scope && isSourceQualifier(ref.table)) {
+      // A field named source takes the name, so the qualifier never falls through to a dataset of that name.
+      if (!readsSourceColumns(scopeDataset)) throw new BadRequestError(`Dataset ${scope} has a field named source, so its metrics cannot read source.${ref.column}.`);
       datasets.add(scope);
     } else if (!ref.table && scope) {
       const id = fieldKey(context.semanticModel.address, scope, ref.column);

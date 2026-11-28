@@ -103,6 +103,17 @@ test('the source qualifier of AGG reads in any letter case, and AGG over a sourc
   expect(findings(filtered)).toContain('reserved-function at /datasets/0/metrics/1/expression/sql');
 });
 
+test('source.column reads the source unless a field named source takes the name, and then names the dataset called SOURCE', () => {
+  const model = fixture('sales.semantic.yaml');
+  model.datasets[1].name = 'SOURCE';
+  model.relationships[0].to = 'SOURCE';
+  model.datasets[0].metrics.push({ name: 'gross', expression: { sql: 'SUM(SOURCE.amount)' } });
+  expect(findings(model)).toEqual([]);
+  const shadowed = structuredClone(model);
+  shadowed.datasets[0].fields.push({ name: 'source', expression: { sql: 'channel' } });
+  expect(findings(shadowed)).toContain('reference at /datasets/0/metrics/1/expression/sql');
+});
+
 test('METRIC is reserved in portable expressions in any capitalization, and not in vendor dialects', () => {
   const model = fixture('sales.semantic.yaml');
   for (const text of ['METRIC(SUM(amount))', 'metric(SUM(amount))']) {

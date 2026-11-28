@@ -75,9 +75,15 @@ function expressionIssues(expression: unknown, path: string, scope: ExpressionSc
   return issues;
 }
 
-/** A dataset metric must not reach into another dataset. Columns of the dataset's source are read as source.column. */
-function crossDatasetIssues(metric: Record<string, any>, path: string, dataset: string, datasetNames: Set<string>): Issue[] {
-  const others = new Set([...datasetNames].filter(name => name !== dataset && !isSourceQualifier(name)));
+/**
+ * A dataset metric must not reach into another dataset. Columns of the dataset's source are read as
+ * source.column, so a dataset named source in any letter case is out of reach, unless a field named
+ * source takes that name: then source.column names the other dataset and is reported.
+ */
+function crossDatasetIssues(metric: Record<string, any>, path: string, owner: Record<string, any>, datasetNames: Set<string>): Issue[] {
+  const dataset = owner.name;
+  const sourceReadable = readsSourceColumns(owner);
+  const others = new Set([...datasetNames].filter(name => name !== dataset && !(sourceReadable && isSourceQualifier(name))));
   const issues: Issue[] = [];
   for (const portable of portableTexts(metric.expression, `${path}/expression`)) {
     for (const other of datasetReferences(portable.text, others))
@@ -118,7 +124,7 @@ function datasetIssues(dataset: Record<string, any>, path: string, datasetNames:
     if (taken.has(metric.name))
       issues.push(error('duplicate', `${metricPath}/name`, `"${metric.name}" is already a field or metric of dataset "${dataset.name}". Fields and metrics share one namespace.`));
     taken.add(metric.name);
-    issues.push(...crossDatasetIssues(metric, metricPath, dataset.name, datasetNames));
+    issues.push(...crossDatasetIssues(metric, metricPath, dataset, datasetNames));
     // Workbench attributes on a dataset metric get the same schema check as on a model metric.
     issues.push(...readMetricExtension(metric, metricPath).issues);
     issues.push(...expressionIssues(metric.expression, `${metricPath}/expression`, { kind: 'dataset-metric', dataset: dataset.name }, datasetMetrics));
