@@ -152,8 +152,8 @@ function createCompiler(context: RuntimeContext, aliases: Set<string>): Compile 
     columnNode.table = dataset;
   };
   /** Inlines AGG(dataset.metric) as that dataset metric's expression, read inside its dataset. */
-  const inlineAggregates = (ast: any, active: Set<string>) => {
-    const calls = aggregateCalls(ast);
+  const inlineAggregates = (ast: any, currentDataset: string | undefined, active: Set<string>) => {
+    const calls = aggregateCalls(ast, currentDataset !== undefined);
     for (const call of calls) {
       const key = `${call.dataset}.${call.metric}`;
       if (active.has(key)) throw new BadRequestError('Metric cycle.');
@@ -169,7 +169,7 @@ function createCompiler(context: RuntimeContext, aliases: Set<string>): Compile 
     const ast = parseExpression(expression).expression;
     // Column references are collected before inlining, so inlined physical columns are not read again.
     const refs = columnRefs(ast);
-    const aggregateArguments = inlineAggregates(ast, active);
+    const aggregateArguments = inlineAggregates(ast, currentDataset, active);
     for (const ref of refs) {
       if (aggregateArguments.has(ref.node)) continue;
       if (currentDataset && isSourceQualifier(ref.table) && readsSourceColumns(datasetNamed(currentDataset))) {

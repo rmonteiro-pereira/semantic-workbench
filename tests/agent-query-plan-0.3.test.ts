@@ -91,3 +91,26 @@ test('a dataset metric over a source column with no logical field plans as that 
   expect(context.findings.filter(finding => finding.severity === 'error')).toEqual([]);
   expect(planWith(documents, ['gross_revenue'], [['customers', 'region']]).sql).toContain('SUM("orders".gross_amount) AS "metric_1"');
 });
+
+test('in a model metric, AGG(SOURCE.metric) reads a dataset named SOURCE', () => {
+  const documents = withModel(model => {
+    model.datasets[0].name = 'SOURCE';
+    model.relationships[0].from = 'SOURCE';
+    model.metrics[0].expression.sql = 'AGG(SOURCE.total_revenue)';
+    model.metrics[1].expression.sql = 'COUNT(SOURCE.id)';
+  });
+  expect(planWith(documents, ['revenue'], []).sql).toBe(['SELECT', '  SUM("SOURCE".amount) AS "metric_1"', 'FROM "sales"."orders" AS "SOURCE";'].join('\n'));
+});
+
+test('a dataset with a field named source cannot read source columns, even when a dataset is named SOURCE', () => {
+  const documents = withModel(model => {
+    model.datasets[1].name = 'SOURCE';
+    model.relationships[0].to = 'SOURCE';
+    model.datasets[0].fields.push({ name: 'source', expression: { sql: 'channel' } });
+    // An ANSI_SQL dialect is not checked by document validation, so the planner applies the rule itself.
+    model.datasets[0].metrics.push({ name: 'regions', expression: { dialects: [{ dialect: 'ANSI_SQL', expression: 'COUNT(DISTINCT SOURCE.region)' }] } });
+    model.metrics.push({ name: 'region_count', expression: { sql: 'AGG(orders.regions)' } });
+  });
+  const errors = buildContext(documents, '0').findings.filter(finding => finding.severity === 'error');
+  expect(errors.map(finding => finding.message).join(' ')).toContain('Dataset orders has a field named source, so its metrics cannot read source.region.');
+});

@@ -26,23 +26,27 @@ function columnName(node: any): string | undefined {
   return typeof node?.column === 'string' ? node.column : node?.column?.expr?.value;
 }
 
-/** Reads the single dataset.metric argument of an AGG call, or refuses the call. */
-function aggregateArgument(node: any): Omit<AggregateCall, 'node'> {
+/**
+ * Reads the single dataset.metric argument of an AGG call, or refuses the call. Inside a dataset
+ * metric, `source` names that dataset's source, so AGG over it is a source measure the planner
+ * cannot preview. In a model metric the same qualifier is an ordinary dataset name.
+ */
+function aggregateArgument(node: any, insideDatasetMetric: boolean): Omit<AggregateCall, 'node'> {
   const args = node.args?.value;
   const argument = Array.isArray(args) && args.length === 1 ? args[0] : null;
   const table = argument?.table;
   const dataset = typeof table === 'string' ? table : table?.value;
   const metric = columnName(argument);
   if (argument?.type !== 'column_ref' || typeof dataset !== 'string' || typeof metric !== 'string') throw new BadRequestError('AGG takes one dataset metric, as in AGG(orders.total_revenue).');
-  if (isSourceQualifier(dataset)) throw new BadRequestError('AGG over a source measure needs a measure relation, which the planner cannot preview.');
+  if (insideDatasetMetric && isSourceQualifier(dataset)) throw new BadRequestError('AGG over a source measure needs a measure relation, which the planner cannot preview.');
   return { argument, dataset, metric };
 }
 
 /** Finds each AGG call in a parsed expression. One that does not name a single dataset.metric is refused. */
-export function aggregateCalls(ast: any): AggregateCall[] {
+export function aggregateCalls(ast: any, insideDatasetMetric: boolean): AggregateCall[] {
   const calls: AggregateCall[] = [];
   walk(ast, node => {
-    if (node.type === 'function' && functionName(node)?.toUpperCase() === 'AGG') calls.push({ node, ...aggregateArgument(node) });
+    if (node.type === 'function' && functionName(node)?.toUpperCase() === 'AGG') calls.push({ node, ...aggregateArgument(node, insideDatasetMetric) });
   });
   return calls;
 }
