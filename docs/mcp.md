@@ -24,6 +24,22 @@ Directly over HTTP, for clients that take a URL and a header: URL `http://127.0.
 
 Codex CLI 0.169.1 has been run through the bridge, as well as the reference client of the protocol library; `docs/mcp-acceptance.md` has its configuration and records what is verified and what is not. Codex asks before any tool that is not read-only, so a non-interactive `codex exec` needs the server's tools approved in its configuration. For other clients the registration command differs, so follow that client's own documentation and point it at `bun scripts/mcp-stdio.ts` with `DATA_DIR` set to your data folder.
 
+### A local-mode workbench on another machine, over SSH
+
+When the workbench runs in local mode on a host you can reach by SSH, run the bridge there and let the
+client start it through `ssh`. The capability never leaves the host, and nothing listens on the network.
+With Claude Code:
+
+```sh
+claude mcp add -s user workbench-remote -- ssh -i <key file> -o IdentitiesOnly=yes -o BatchMode=yes \
+  -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-%C -o ControlPersist=30m <user>@<host> \
+  "cd <workbench folder> && DATA_DIR=<data folder> SW_PORT=<port> <path to bun> scripts/mcp-stdio.ts"
+```
+
+The `Control…` options reuse one SSH connection across sessions. Hosts that block a client after a
+burst of new connections then see only one. Every call is attributed to the host's local workbench,
+not to a person; use a server-mode workbench with person connections when calls must carry a name.
+
 Rotate the secret with `bun run mcp:rotate` (`scripts/mcp-rotate.ts`). The bridge gives up on a call that gets no answer after 35 seconds, a little after the server's own 30-second deadline. The old value stops working on the next request.
 
 ## What the tools do
