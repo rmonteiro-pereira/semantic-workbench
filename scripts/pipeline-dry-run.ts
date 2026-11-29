@@ -237,10 +237,10 @@ function planJobs(stage: PipelineNode, expansion: Expansion, placement: StagePla
   });
 }
 
-/** Refuses a plan in which a pull-request validation run would use an Azure service connection. */
+/** Restricts pull-request Azure access to the infrastructure what-if operation. */
 export function assertNoAzureStepsOnPullRequest(plan: PlanStep[], branch: string): void {
   if (!branch.startsWith('refs/pull/')) return;
-  const exposed = plan.filter(step => step.kind === 'azure' && step.enabled);
+  const exposed = plan.filter(step => step.kind === 'azure' && step.enabled && !(step.stage === 'Infrastructure' && step.command === 'bun run infra:azure -- what-if'));
   if (exposed.length) {
     throw Error(`Pull-request runs must not use a service connection: ${exposed[0].command}`);
   }
@@ -287,6 +287,7 @@ export function buildPlan(documents: Record<string, PipelineNode>, sample: Pipel
   const variables = {
     ...sample.variables,
     'Build.SourceBranch': kind.branch,
+    'Build.Reason': kind.branch.startsWith('refs/pull/') ? 'PullRequest' : 'IndividualCI',
     'Build.SourceBranchName': kind.name,
     'System.JobId': 'dry-run',
     'Build.SourceVersion': 'a'.repeat(40),

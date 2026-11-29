@@ -5,7 +5,7 @@ import { lintRules, readPipelineInput, readSampleVariables } from '../../scripts
 for (const run of ['pr', 'main', 'tag:v0.4.0-alpha.1']) {
   test(`delivery stage is expanded with tag-only execution for ${run}`, () => {
     const plan = buildPlan(lintRules(readPipelineInput()), readSampleVariables(), run);
-    expect([...new Set(plan.map(step => step.stage))]).toEqual(['Validate', 'Image', 'Deploy']);
+    expect([...new Set(plan.map(step => step.stage))]).toEqual(['Validate', 'Image', 'Infrastructure', 'Deploy']);
     const deploy = plan.filter(step => step.stage === 'Deploy');
     expect(deploy.every(step => step.enabled === (run.startsWith('tag:') && !step.command.includes('playwright install') && step.command !== 'bun install --frozen-lockfile'))).toBe(true);
     expect(deploy.filter(step => step.kind === 'azure').map(step => step.command)).toEqual(['bun run image:scan -- --ref-env IMAGE_REF', 'bun run deploy:azure']);

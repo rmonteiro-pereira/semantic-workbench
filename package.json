@@ -82,6 +82,7 @@
     "image:push": "bun scripts/image.ts push",
     "pipeline:lint": "bun scripts/pipeline-lint.ts",
     "pipeline:dry-run": "bun scripts/pipeline-dry-run.ts",
+    "infra:azure": "bun scripts/deploy-bicep.ts",
     "deploy:check-version": "bun scripts/deploy-version.ts",
     "deploy:azure": "bun scripts/deploy.ts deploy",
     "deploy:rollback": "bun scripts/deploy.ts rollback",

@@ -720,3 +720,12 @@ The browser-only `items.diff` operation uses the existing history permission and
 It compares structured items from authorized saved files and Git snapshots. The overlay is a
 display aid. Agent operations continue to build context, plans and explanations from the
 published snapshot and have no item comparison operation.
+
+### Azure infrastructure
+
+`deploy/bicep/main.bicep` composes resource concerns in `deploy/bicep/modules/`; environment
+parameter files hold non-secret names and settings. `scripts/deploy-bicep.ts` owns parameter
+compilation, what-if and infrastructure reconciliation while preserving the running image.
+`scripts/deploy-azure.ts` consumes those same parameters for image-delivery target checks.
+`scripts/pipeline-bicep.ts` restricts the infrastructure stage to PR previews and main/tag writes.
+Azure infrastructure runs before the existing tag-only image promotion and recovery workflow.

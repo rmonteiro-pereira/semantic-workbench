@@ -1,3 +1,4 @@
+import { checkInfrastructure } from './pipeline-bicep';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import { parse } from 'yaml';
@@ -7,7 +8,7 @@ import { posix } from 'node:path';
 import { parseTrivyIgnore, targetVariables } from './image';
 
 /** Ordered stages supported by this delivery definition. */
-export const expectedStages = ['Validate', 'Image', 'Deploy'];
+export const expectedStages = ['Validate', 'Image', 'Infrastructure', 'Deploy'];
 const tagCondition = "and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))";
 const pushCondition = "and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), " + "startsWith(variables['Build.SourceBranch'], 'refs/tags/v')))";
 /** Files that may hold a service connection, each checked further by its own rule. */
@@ -171,7 +172,7 @@ function checkSetup(document: PipelineNode) {
 
 function checkStageTemplates(pipeline: PipelineNode) {
   for (const stage of pipeline.stages) {
-    if (stage.stage === 'Deploy') continue;
+    if (['Deploy', 'Infrastructure'].includes(stage.stage)) continue;
     const file = stage.stage.toLowerCase() + '-jobs.yml';
     const expected = `deploy/azure-devops/templates/${file}`;
     if (stage.jobs?.length !== 1 || stage.jobs[0].template !== expected) {
@@ -336,6 +337,7 @@ function checkStageConnections(documents: Record<string, PipelineNode>, value: u
       const names = {
         Image: ['acrServiceConnection', 'acrPullServiceConnection'],
         Deploy: ['deployServiceConnection'],
+        Infrastructure: ['deployServiceConnection'],
         Rollback: ['deployServiceConnection'],
       }[stage];
       if (!names?.some(name => node.azureSubscription === `\${{ parameters.${name} }}`)) {
@@ -370,7 +372,7 @@ function checkDelivery(documents: Record<string, PipelineNode>) {
       throw Error('Delivery requires one deployment job');
     }
   }
-  if (stages[0].dependsOn !== 'Image') throw Error('Deploy must follow Image');
+  if (JSON.stringify(stages[0].dependsOn) !== '["Image","Infrastructure"]') throw Error('Deploy must follow Image and Infrastructure');
   if (stages[0].variables?.imageDigest !== "$[ stageDependencies.Image.image.outputs['push.digest'] ]") {
     throw Error('Deploy must consume the Image push digest');
   }
@@ -414,9 +416,13 @@ export function lintRules(input: PipelineInput): Record<string, PipelineNode> {
   const pipeline = documents['azure-pipelines.yml'];
   const stages = pipeline?.stages?.map((stage: PipelineNode) => stage.stage);
   if (JSON.stringify(stages) !== JSON.stringify(expectedStages)) throw Error('Wrong pipeline stage order');
-  if (pipeline.pr !== 'none' || JSON.stringify(pipeline.trigger) !== JSON.stringify({ branches: { include: ['main'] }, tags: { include: ['v*'] } })) {
-    throw Error('Expected mirror main/tag triggers and pr: none');
+  if (
+    JSON.stringify(pipeline.pr) !== JSON.stringify({ branches: { include: ['main'] } }) ||
+    JSON.stringify(pipeline.trigger) !== JSON.stringify({ branches: { include: ['main'] }, tags: { include: ['v*'] } })
+  ) {
+    throw Error('Expected main/tag triggers and main pull requests');
   }
+  checkInfrastructure(pipeline);
   checkDelivery(documents);
   checkStageTemplates(pipeline);
   checkJobCommands(documents);
