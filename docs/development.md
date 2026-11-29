@@ -260,6 +260,7 @@ suites use `SW_BASE_URL`. The full runner supplies fresh frontend processes as n
 | `test:mapping-graph` | Every displayed mapping line against resolver evidence |
 | `test:back-history` | Back and Forward undo and redo every click action, in the app and the browser |
 | `test:theme` | Theme choice, token propagation, contrast and viewport tours |
+| `test:controls` | Every control on every tour screen is at least 44 × 44 px at 390 px, and no area shows two primary buttons |
 | `test:auth` | Entra-shaped mock, sessions, grants, agents and content guards |
 | `test:two-editors` | Personal worktrees, authorship, isolation and publication |
 | `test:admin` | Reviewed access changes, policies, audit, routing and geometry |

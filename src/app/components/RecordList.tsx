@@ -15,16 +15,26 @@ type RecordListProps<Entry> = {
   recordKey: (record: Entry, index: number) => string;
   /** The buttons that act on one record; they sit in the last column. */
   actions?: (record: Entry) => ReactNode;
+  /** A class for the list's frame, so a feature can size it to its page. */
+  className?: string;
 };
 
 /**
- * The one way Admin lists records: a real table on wide screens and labelled cards on a phone,
+ * A record's actions as plain named buttons side by side: open or edit first, a destructive action
+ * last. Record lists put it in their last column; dense tables that keep their own rows use it too.
+ */
+export function RowActions({ children }: { children: ReactNode }) {
+  return <div className="row-actions">{children}</div>;
+}
+
+/**
+ * The one way the app lists records: a real table on wide screens and labelled cards on a phone,
  * with each record's actions as plain buttons in its last column.
  */
-export function RecordList<Entry>({ label, records, columns, recordKey, actions }: RecordListProps<Entry>) {
+export function RecordList<Entry>({ label, records, columns, recordKey, actions, className }: RecordListProps<Entry>) {
   return (
-    <div className="admin-table">
-      <table className="admin-records" aria-label={label}>
+    <div className={className ? `record-list ${className}` : 'record-list'}>
+      <table className="record-list-records" aria-label={label}>
         <thead>
           <tr>
             {columns.map(column => (
@@ -43,7 +53,7 @@ export function RecordList<Entry>({ label, records, columns, recordKey, actions 
               ))}
               {actions && (
                 <td data-label="Actions">
-                  <div className="admin-actions">{actions(record)}</div>
+                  <RowActions>{actions(record)}</RowActions>
                 </td>
               )}
             </tr>

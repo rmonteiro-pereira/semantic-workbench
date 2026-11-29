@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 import { auditLabel, whenLabel } from './helpers';
-import { SelectField } from './SelectField';
+import { SelectField } from '../components/SelectField';
 import { adminApi, problemText } from './api';
 import { useAdminData } from './useAdminData';
 import { SectionStatus } from './SectionStatus';
 import { EmptyState } from '../projects/EmptyState';
-import { RecordList, type RecordColumn } from './RecordList';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import type { AuditEntry } from './types';
 
 const filterLabels: Record<string, string> = {
@@ -129,7 +129,9 @@ export function AuditSection() {
           {activeFilterCount(filters) > 0 ? 'Change or clear the filters to see more.' : 'Decisions appear here as people use the workbench.'}
         </EmptyState>
       )}
-      {data && data.entries.length > 0 && <RecordList label="Access decisions" records={data.entries} columns={auditColumns} recordKey={(entry, index) => entry.requestId + index} />}
+      {data && data.entries.length > 0 && (
+        <RecordList className="admin-table" label="Access decisions" records={data.entries} columns={auditColumns} recordKey={(entry, index) => entry.requestId + index} />
+      )}
       <div className="admin-actions">
         <button disabled={!previous.length} onClick={back}>
           Previous page

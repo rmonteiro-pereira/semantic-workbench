@@ -1,6 +1,6 @@
 import { SectionStatus } from './SectionStatus';
 import { useEffect, useRef, useState } from 'react';
-import { SelectField } from './SelectField';
+import { SelectField } from '../components/SelectField';
 import { adminApi, problemText } from './api';
 import { useAdminData } from './useAdminData';
 import { commaList } from './change-review';

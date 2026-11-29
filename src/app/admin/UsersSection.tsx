@@ -1,4 +1,4 @@
-import { RecordList, type RecordColumn } from './RecordList';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { useCallback, useState } from 'react';
 import { useMe } from '../auth/useMe';
 import { whenLabel } from './helpers';
@@ -67,6 +67,7 @@ export function UsersSection() {
       )}
       {data && data.length > 0 && (
         <RecordList
+          className="admin-table"
           label="People and groups"
           records={data}
           recordKey={user => user.id}

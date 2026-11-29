@@ -1,4 +1,4 @@
-import { RecordList, type RecordColumn } from './RecordList';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { SavedNote, useSavedAt } from './SaveStatus';
 import { useState } from 'react';
 import { EmptyState } from '../projects/EmptyState';
@@ -83,6 +83,7 @@ export function RolesAccessSection({ view }: { view: 'grants' | 'roles' }) {
           )}
           {data.grants.length > 0 && (
             <RecordList
+              className="admin-table"
               label="Access grants"
               records={data.grants}
               recordKey={item => item.id}

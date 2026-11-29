@@ -54,6 +54,7 @@
     "test:monorepo": "bun scripts/monorepo-browser-check.ts",
     "test:dialogs": "bun scripts/dialogs-browser-check.ts",
     "test:theme": "bun scripts/theme-browser-check.ts",
+    "test:controls": "bun scripts/controls-check.ts",
     "test:brand": "bun run build && bun scripts/brand-browser-check.ts",
     "test:telemetry": "bun scripts/telemetry-browser-check.ts",
     "test:terminology": "bun scripts/terminology-check.ts",

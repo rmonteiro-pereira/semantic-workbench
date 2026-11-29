@@ -50,16 +50,29 @@ finding 4 counted Admin too.
 
 ## Decisions taken here, reversible, so no owner decision blocks the work
 
-- **Where 44 px applies**: at phone width (760 px and less, the app's phone breakpoint) and on any coarse
-  pointer, the hit area of every control is at least 44 × 44 px. A desktop with a mouse keeps today's
-  density, so the desktop screens do not change. Finding 4 was measured at 390 px. Making 44 px apply on
-  desktop too is one token value.
+- **Where 44 px applies** (accepted by the integrator on 29 Nov as a reversible layout choice): at phone
+  width (760 px and less, the app's phone breakpoint) and on any coarse pointer, the hit area of every
+  control is at least 44 × 44 px. A desktop with a mouse keeps today's density, so the desktop screens do
+  not change. Finding 4 was measured at 390 px. Making 44 px apply on desktop too is one token value.
 - **Hit area, not always a bigger box**: a checkbox or radio gets its 44 px through its label row; an
   icon button through its padding. Text size does not change.
 - **Toolbar selects** (graph and lineage toolbars) use the same Select in its compact form: same face,
   colours and focus; height 44 px only where the touch rule applies.
 - **One shared home**: `SelectField` and `RecordList` move from `src/app/admin/` to `src/app/components/`,
   Admin imports them from there, and their tests move with them.
+
+## Measured on `main` `25bb2ff1` (T001, T002)
+
+- The grep counts above hold on the branch head: 41 native selects in 28 files (the guard test lists the
+  same), 407 buttons in 124 files, 56 static button classes, 23 checkboxes and 7 radios.
+- `test:controls` at 390 px over the 64 screens of the capture tour (63 reached; `mapping-graph` timed out
+  on its first click, as in other tours): **2,226 controls under 44 px**, of which 970 buttons, 915
+  checkboxes (890 in the query composer's field list), 121 links, 87 typed buttons, 39 text fields,
+  32 status buttons, 22 tabs, 14 disclosures and 12 selects. Every screen has some; Admin's 11 sections
+  have 13 to 26 each.
+- No area shows two primary buttons at 390 px. The hierarchy work is therefore about screen-specific
+  looks: 47 CSS rules in which a screen's own button class sets its colour, fill or border
+  (`tests/button-kinds.test.ts`).
 
 ## Out of scope
 

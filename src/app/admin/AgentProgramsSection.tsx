@@ -1,5 +1,5 @@
 import { SCOPE_WORDING, type WordedScope } from '../../shared/connections/scope-wording';
-import { RecordList, type RecordColumn } from './RecordList';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { WrappingField } from './WrappingField';
 import { EmptyState } from '../projects/EmptyState';
 import { SavedNote, useSavedAt } from './SaveStatus';
@@ -128,6 +128,7 @@ export function AgentProgramsSection() {
           )}
           {programs.length > 0 && (
             <RecordList
+              className="admin-table"
               label="Agent programs"
               records={programs.map((program, index) => ({ program, index }))}
               recordKey={({ index }) => String(index)}

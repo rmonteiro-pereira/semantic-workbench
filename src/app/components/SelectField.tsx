@@ -42,7 +42,10 @@ function useCutChoice(select: RefObject<HTMLSelectElement | null>, value: unknow
   return cut;
 }
 
-/** Labels a select by reference instead of wrapping it. */
+/**
+ * The app's one dropdown: a native select, kept for keyboard and screen-reader use, labelled by
+ * reference instead of wrapping it.
+ */
 // A select wrapped in its label takes the chosen option into its accessible name ("Role Viewer"),
 // which screen readers announce twice and which breaks lookups by the label text alone.
 // A native select cannot wrap its chosen text, so when the field is narrower than that text the
@@ -52,13 +55,13 @@ export function SelectField({ label, children, ...select }: SelectFieldProps) {
   const element = useRef<HTMLSelectElement>(null);
   const cutChoice = useCutChoice(element, select.value);
   return (
-    <div className="admin-field">
+    <div className="select-field">
       <label htmlFor={id}>{label}</label>
       <select ref={element} id={id} {...select}>
         {children}
       </select>
       {cutChoice && (
-        <span className="admin-field-choice" aria-hidden="true">
+        <span className="select-field-choice" aria-hidden="true">
           {cutChoice}
         </span>
       )}

@@ -1,4 +1,4 @@
-import { RecordList, type RecordColumn } from './RecordList';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { useState } from 'react';
 import { EmptyState } from '../projects/EmptyState';
 import { api, scm } from '../projects/api';
@@ -87,6 +87,7 @@ export function GitRemotesSection() {
       {failure && <p role="alert">{failure}</p>}
       {data && (
         <RecordList
+          className="admin-table"
           label="Project remotes"
           records={data}
           recordKey={project => project.slug}

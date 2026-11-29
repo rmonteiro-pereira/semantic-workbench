@@ -7,18 +7,33 @@ targeted test green and the formatter applied. No task edits an existing test on
 
 ## Phase 1: Facts and checks (Claude)
 
-- [ ] T001 Re-count the inventory in `spec.md` on the branch head (selects, buttons, button classes,
+- [x] T001 Re-count the inventory in `spec.md` on the branch head (selects, buttons, button classes,
   checkboxes and radios, record lists, journey screens). Proof: the counts in `spec.md` match a recorded
   grep.
-- [ ] T002 Measure today's touch targets: run the new scan on `main` `25bb2ff1` at 390 px over every journey
+  Done: counts unchanged on the branch head; see "Measured on main" in `spec.md`.
+- [x] T002 Measure today's touch targets: run the new scan on `main` `25bb2ff1` at 390 px over every journey
   screen, Admin included. Proof: a count of controls under 44 px per screen, recorded here.
-- [ ] T003 [US1] Add `touchTargetProblems(page, within)` to `scripts/helpers/` and a browser test that fails
+  Done: 2,226 controls under 44 px on 63 reached screens (`bun scripts/controls-check.ts REPORT_DIR`
+  on midgard); per kind in `spec.md`.
+- [x] T003 [US1] Add `touchTargetProblems(page, within)` to `scripts/helpers/` and a browser test that fails
   on `main`. Proof: the test fails on `main` and names the controls.
-- [ ] T004 [US4] Add a primary-count check (at most one `button.primary` visible per area) and its failing
-  test where `main` has two. Proof: as T003.
-- [ ] T005 [US2] Move `SelectField` to `src/app/components/` with its CSS and tests; Admin imports it from
+  Done: the gate suite `test:controls` (`scripts/controls-check.ts`), in `gate-suites.ts`, the pipeline
+  matrix and `docs/development.md`; it fails on `main` with 2,226 problems.
+- [x] T004 [US4] Add a primary-count check (at most one `button.primary` visible per area) and a failing
+  guard for the hierarchy. Proof: as T003.
+  Done: `primaryButtonProblems` runs in `test:controls`; `main` has no area with two primaries at 390 px,
+  so it guards against regressions. The failing guard is `tests/button-kinds.test.ts`: 47 CSS rules on
+  `main` where a screen's own button class sets its colour, fill or border. T012 maps each class to a
+  kind, or lists it in the test's `NOT_ACTION_LOOKS` with the reason (sidebar rows, tree items, toggles).
+- [x] T005 [US2] Move `SelectField` to `src/app/components/` with its CSS and tests; Admin imports it from
   there; add the compact toolbar form. Proof: Admin tests and `test:admin` pass unchanged.
-- [ ] T006 [US3] Move `RecordList` to `src/app/components/` and export `RowActions`. Proof: as T005.
+  Done for the move (the compact form goes with T008, where toolbars need it): Admin imports
+  `src/app/components/SelectField.tsx`; class names in `admin.css` renamed with the same specificity and
+  order. Admin captures (`scripts/ui-review/admin-states.ts`, 64 images) before and after are identical
+  apart from run timestamps and one loading stage caught at a different moment; Admin tests, `test:admin`
+  and `bun run check` pass on midgard.
+- [x] T006 [US3] Move `RecordList` to `src/app/components/` and export `RowActions`. Proof: as T005.
+  Done with T005; `RecordList` takes a frame `className` (Admin passes `admin-table`).
 
 ## Phase 2: One Select (US2, Sol, Wed 2)
 
@@ -26,8 +41,9 @@ targeted test green and the formatter applied. No task edits an existing test on
   unit tests pass unchanged; clipping scan clean at 390 and 1440 px.
 - [ ] T008 [US2] Replace the selects in graph, edit, scm, attributes, governance, validation, compile,
   mappings and workspace (22). Proof: as T007, plus `test:ui` and the toolbar captures.
-- [ ] T009 [US2] Guard: a test that fails when a native `<select>` appears outside the shared component.
+- [x] T009 [US2] Guard: a test that fails when a native `<select>` appears outside the shared component.
   Proof: the test fails on `main`.
+  Done early: `tests/select-field-only.test.ts` lists the 41 selects in 28 files.
 
 ## Phase 3: Touch targets and button hierarchy (US1, US4, Sol, Thu 3)
 
@@ -54,7 +70,7 @@ targeted test green and the formatter applied. No task edits an existing test on
 
 - [ ] T017 Journey captures of `main` `25bb2ff1` and the branch on one frozen dataset, 390 and 1440 px,
   light and dark, every state stage. Proof: manifest with hashes and counts per version.
-- [ ] T018 Visual review of changed pairs only; fix or revert every regression; recapture the affected
+- [ ] T018 Visual review of changed pairs only, by Claude Sonnet subagents; fix or revert every regression; recapture the affected
   screens. Proof: zero unaccepted regressions, with the review page path.
 - [ ] T019 `docs/theme.md`, `ARCHITECTURE.md` and `CHANGELOG.md` name the shared Select, RecordList and
   RowActions, the button kinds, the touch token and the note for 022's new screens. Proof: docs-sync check.

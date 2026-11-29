@@ -19,7 +19,7 @@
   align-self: flex-start;
 }
 .admin-scope label,
-.admin-field {
+.select-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -127,7 +127,8 @@
   width: 100%;
   max-width: var(--admin-table-width);
 }
-.admin-actions {
+.admin-actions,
+.row-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -265,27 +266,27 @@
 }
 /* On phones each record becomes a card of labelled lines instead of a cramped row of columns. */
 @media (max-width: 600px) {
-  .admin-records thead {
+  .record-list-records thead {
     display: none;
   }
-  .admin-records,
-  .admin-records tbody,
-  .admin-records tr,
-  .admin-records td {
+  .record-list-records,
+  .record-list-records tbody,
+  .record-list-records tr,
+  .record-list-records td {
     display: block;
     width: 100%;
   }
-  .admin-records tr {
+  .record-list-records tr {
     border: 1px solid var(--color-border-subtle);
     border-radius: 8px;
     padding: 6px 10px;
     margin-bottom: 8px;
   }
-  .admin-records td {
+  .record-list-records td {
     border: 0;
     padding: 4px 0;
   }
-  .admin-records td[data-label]::before {
+  .record-list-records td[data-label]::before {
     content: attr(data-label);
     display: block;
     font-size: var(--text-small);
@@ -446,7 +447,7 @@
 }
 /* On the page the form text is a step larger than in a dialog, since nothing here is cramped. */
 .admin-page label,
-.admin-page .admin-field {
+.admin-page .select-field {
   font-size: 13px;
 }
 .admin-page table {
@@ -455,7 +456,7 @@
 
 /* A select is as wide as its longest option, so the chosen value is never cut. It only gives way
    when the pane itself is narrower than that option. */
-.admin-field select {
+.select-field select {
   align-self: flex-start;
   width: max-content;
   min-width: min(100%, max-content);
@@ -467,7 +468,7 @@
   --admin-table-width: 1200px;
 }
 .admin-content > label,
-.admin-content > .admin-field,
+.admin-content > .select-field,
 .admin-access-result {
   width: 100%;
   max-width: var(--admin-form-width);
@@ -488,7 +489,7 @@
 }
 
 .admin-scope label,
-.admin-scope .admin-field,
+.admin-scope .select-field,
 .admin-facts {
   max-width: var(--admin-form-width);
 }
@@ -551,7 +552,7 @@
   overflow-wrap: anywhere;
 }
 /* The whole chosen value, written under a select that is too narrow to show it. */
-.admin-field-choice {
+.select-field-choice {
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
 }
@@ -594,15 +595,15 @@
    The buttons are compact, and the middle columns keep a readable width, so the actions do not
    squeeze short values such as a role and its scope into narrow stacks. On a phone card they may wrap. */
 @media (min-width: 601px) {
-  .admin-records td:last-child .admin-actions {
+  .record-list-records td:last-child .row-actions {
     flex-wrap: nowrap;
     gap: 4px;
     width: max-content;
   }
-  .admin-records td:last-child .admin-actions button {
+  .record-list-records td:last-child .row-actions button {
     padding-inline: 8px;
   }
-  .admin-records td:not(:first-child, :last-child) {
+  .record-list-records td:not(:first-child, :last-child) {
     min-width: 7em;
   }
 }

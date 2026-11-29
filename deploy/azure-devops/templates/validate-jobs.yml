@@ -102,6 +102,8 @@ jobs:
           suite: test:proposals
         theme:
           suite: test:theme
+        controls:
+          suite: test:controls
         brand:
           suite: test:brand
         connections:

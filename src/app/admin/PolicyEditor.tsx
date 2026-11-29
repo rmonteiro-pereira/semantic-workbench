@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AdminPane, type PaneProps } from './AdminPane';
-import { SelectField } from './SelectField';
+import { SelectField } from '../components/SelectField';
 import { WrappingField } from './WrappingField';
 import { CodeEditor } from '../editor/CodeEditor';
 import { adminApi, problemText } from './api';

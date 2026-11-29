@@ -44,6 +44,7 @@ export const gateSuites: string[] = [
   'test:usage-traffic',
   'test:proposals',
   'test:theme',
+  'test:controls',
   'test:brand',
 ];
 

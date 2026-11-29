@@ -22,9 +22,17 @@ gate, independently of 022.
   confirmations) and adds `button.destructive` (danger outline, the 021 `admin-remove` look). The 53
   screen-specific button classes are reviewed one by one: each keeps layout only, and its colours, borders
   and fills come from one of the four kinds. `admin-remove` becomes `destructive`.
-- **Checks.** A browser helper `touchTargetProblems(page, within)` next to `clippedTextProblems` in
-  `scripts/helpers/`, and a primary-count check, both used by the journey and by a new test file. No
-  existing test is weakened; label-bound scripts keep their labels.
+- **Checks.** `scripts/helpers/touch-targets.ts` (`touchTargetProblems`) and
+  `scripts/helpers/button-hierarchy.ts` (`primaryButtonProblems`), run over every capture-tour screen at
+  390 px by the new gate suite `test:controls` (`scripts/controls-check.ts`; with a folder argument it
+  writes a per-screen report instead of failing). Two unit tests guard the code itself:
+  `tests/select-field-only.test.ts` (no native select outside the shared one) and
+  `tests/button-kinds.test.ts` (no screen class paints its own button look). All three fail on `main`
+  and pass when the feature is done. No existing test is weakened; label-bound scripts keep their labels.
+- **Shared components, first step (done).** `SelectField` and `RecordList` (with `RowActions`) live in
+  `src/app/components/`; Admin passes `className="admin-table"` to keep its page width and selectors. Their
+  look still lives in `admin.css` under neutral class names (`select-field`, `record-list-records`,
+  `row-actions`); T007 and T014 move it into the components' own CSS when screens outside Admin use them.
 
 ## Files shared with 022 (settled by the integrator at integration)
 
@@ -49,17 +57,16 @@ two). Visual review runs on Sol or a Claude Sonnet subagent, never Astra.
 
 | When | Step | Who | Codex estimate |
 | --- | --- | --- | --- |
-| Sun 29 to Tue 1 | Spec, plan, tasks; inventory re-count; touch-target and primary-count helpers and their failing tests; move `SelectField` and `RecordList` to the shared components (T001 to T006) | Claude, sw-settings | 0% |
+| Sun 29 to Tue 1 | Spec, plan, tasks; inventory re-count; touch-target and hierarchy checks and their failing tests; move `SelectField` and `RecordList` to the shared components (T001 to T006, T009) | Claude, sw-settings | 0% |
 | Wed 2 | Select everywhere: 41 selects in 28 files (T007 to T009) | Sol, one slot, about 400 calls | 2.0% |
 | Thu 3 | Touch-target token and button hierarchy across 124 files (T010 to T013) | Sol, one slot, about 600 calls | 2.5% |
 | Fri 4 | One list and row-action pattern, 11 lists in 10 files (T014 to T016) | Sol, one slot, about 500 calls | 2.0% |
 | Sat 5 | Journey captures of `main` `25bb2ff1` and the branch, 390 and 1440 px, light and dark, every state stage (T017) | Sol, one slot, about 300 calls | 1.5% |
-| Sat 5 | Visual review of changed pairs only: about 4 batches of 26 images, plus one recapture batch after fixes (T018) | Sol | 1.5% |
+| Sat 5 | Visual review of changed pairs only (T018) | Claude Sonnet subagents | 0% |
 | Sun 6 | Architecture review, Astra code review (at most 3 rounds: full, fix check, narrow check), full gate on an idle midgard, merge after the gate (T019 to T022) | Claude, Astra, integrator | 0.35% |
 
-**Codex total: about 9.9% of the weekly meter**, within the Semantic Workbench lane's 2% a day over the
-five days (Wed 2 to Sun 6). If the meter passes 50% before Sat 5, the visual review moves to Claude Sonnet
-subagents and the total drops to about 8.4%.
+**Codex total: about 8.4% of the weekly meter** (integrator, 29 Nov: visual review on Sonnet
+subagents), within the Semantic Workbench lane's 2% a day over the five days (Wed 2 to Sun 6).
 
 ## Constraints
 

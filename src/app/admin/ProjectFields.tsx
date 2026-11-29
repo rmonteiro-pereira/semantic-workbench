@@ -1,6 +1,6 @@
 import type { ProjectsConfig } from './types';
 import { LEVELS, type Level } from '../../shared/auth/actions';
-import { SelectField } from './SelectField';
+import { SelectField } from '../components/SelectField';
 import { ListInput } from './ListInput';
 import { WrappingField } from './WrappingField';
 import { commaList } from './change-review';
