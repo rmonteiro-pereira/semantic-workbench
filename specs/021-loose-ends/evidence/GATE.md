@@ -288,3 +288,50 @@ and one retry action; one face for every Admin text field). Results in `out/gate
 | `test:auth`, `test:ui` | 0 |
 | `test:responsive` | 1, inherited: the same graph-transform assertion fails on `main` |
 | `test:admin` | 1 once: the dry-run result did not appear within the suite's 6 s while midgard ran at load 3.8 from other lanes. Run alone twice right after: exit 0 both times (107 s, 108 s). The wait was not changed. |
+
+## Whole-journey comparison on the final candidate `c633fbc0` (2026-11-29)
+
+Main `4efb44e2` against `c633fbc0`, every screen family and state stage, light and dark, 390, 1440 and 1920 px,
+two passes per side, one frozen dataset loaded the same way on both sides. The harness is the round 6 one plus three
+fixes made during this run, all in capture scripts only: the Access check field is found by role and name (its
+label text includes the people list once it loads, on both sides); Admin stage evidence ignores the workspace graph
+kept hidden behind Admin; the audit-timestamp proxy no longer fails after the server stops and no longer answers the
+request the Audit error state fails on purpose. Frozen-source integrity: 910 files on `main` and 935 on the
+candidate, no file different from its commit. Timing failures (10 Access check pairs, 14 dark 1920 px graph pairs)
+were recaptured on both sides and are compared.
+
+| Class | Pairs |
+| --- | ---: |
+| Unchanged | 1,058 |
+| Neutral (measured within repeat noise: 152; by review: 52) | 204 |
+| Intended | 863 |
+| Regression | 0 |
+| Not compared | 32 |
+| Total | 2,157 |
+
+How the 915 changed pairs were judged: 614 are byte-identical on both sides to pairs already reviewed on `98e990e4`
+and keep that decision; 137 changed only in the light success-green token by measurement (a 20-pair sample was
+looked at and confirms it); 180 were looked at one by one at 1:1 (viewScale 1:1 for every detail crop) by Sonnet
+reviewers in batches of at most 28, and every pair a reviewer flagged was checked by the integrator. The
+`98e990e4` run's regressions (the Agent connections failure said its message twice with two retry buttons; Admin
+wrapping fields used a smaller face than the inputs) were fixed in `f30b5024` and show fixed here.
+
+Not compared, 32, each with its reason: 18 Neighborhood loading stages that do not exist on either side (the
+Neighborhood builds its nodes synchronously, `src/app/graph/NeighborhoodGraph.tsx:124-140`); 12 model-graph Legend
+openings that do not exist on either side (no Legend disclosure in `src/app/graph/FullGraph.tsx`; the footer key is
+captured in other states); 2 Agent programs phone states that exist only on the candidate.
+
+Collapsed Network labels, equal on both sides, both themes and both passes: UBL 11 at 1440 and 1920; Mall 0 at 1440
+and 39 at 1920.
+
+Checked against `main` and recorded as inherited, not changed by this release: the editor header's file name cut
+with an ellipsis at 390 px; the Catalog at 1440 px (dark pairs pixel-identical to `main`); the Person ID value cut at
+the field edge (the candidate now writes the person's name and address whole under it); the Role editor's
+Description cut at its last line at 390 px; the Audit person filter and Users search values cut at the field edge;
+"Restricted" wrapping mid-word in the Audit table at 1440 px; "Arranging 45 graph nodes…" and "Laying out the
+lineage…" still end in an ellipsis.
+
+The settings states the settings gate could not compare are all compared here: filled Agent connections and its
+revoke, Access check allowed and denied, the green outside Admin (governance badges, workspace header) and the
+policy editor's unsaved note. In the attribute dialog the reading sentence uses the Name input's face, size and
+height.

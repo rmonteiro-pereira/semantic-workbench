@@ -239,7 +239,7 @@ test only to make it pass.
   names no untested agent.
 - [x] T043 Run the readable-code checker and `scripts/check-comments.ts` on every changed file;
   confirm no spec, task or requirement ID is in a code comment. Proof: both clean.
-- [ ] T044 Hand off to the batch gate. This feature does not run the full gate alone. On the
+- [x] T044 (closed by the 021 batch gate: specs/021-loose-ends/evidence/GATE.md; the batch record lists every result) Hand off to the batch gate. This feature does not run the full gate alone. On the
   integrated batch with 012, 013 and 014 the owner of the batch runs: the full unit suite, `bun run
   test:mutation`, every browser suite including `test:acp`, `test:auth` and `test:admin`, the UI
   regression comparison of every existing screen against the last release (the only permitted

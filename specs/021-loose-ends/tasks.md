@@ -86,7 +86,7 @@ targeted test green and the formatter applied. No task edits an existing test on
   against `main`; `tests/tessera/compile-scale.test.ts` run alone on an idle midgard with its time recorded, for
   both `main` and the candidate.
   Done: `evidence/GATE.md`, "Final gate on the frozen candidate `98e990e4`"; compile-scale alone for both `main` and the candidate in the same file. The settings fixes after it (`c633fbc0`) had a targeted gate, recorded there too.
-- [ ] T015 UI regression comparison of the whole journey against `main` at `4efb44e2`. Proof: classification
+- [x] T015 UI regression comparison of the whole journey against `main` at `4efb44e2`. Proof: classification
   counts; zero unaccepted regressions. Include every screen that uses the light `--color-success` token
   (`src/app/style.css`, `governance.css`, `WorkspaceHeader.css`, `admin.css`), every item editor dialog (the shared
   `.item-fields` input rule in `edit.css`), the UBL and Mall collapsed Network
