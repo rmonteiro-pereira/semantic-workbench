@@ -7,7 +7,12 @@ for (const run of ['pr', 'main', 'tag:v0.4.0-alpha.1']) {
     const plan = buildPlan(lintRules(readPipelineInput()), readSampleVariables(), run);
     expect([...new Set(plan.map(step => step.stage))]).toEqual(['Validate', 'Image', 'Infrastructure', 'Deploy']);
     const deploy = plan.filter(step => step.stage === 'Deploy');
-    expect(deploy.every(step => step.enabled === (run.startsWith('tag:') && !step.command.includes('playwright install') && step.command !== 'bun install --frozen-lockfile'))).toBe(true);
+    expect(
+      deploy.every(
+        step =>
+          step.enabled === (run.startsWith('tag:') && !step.command.includes('playwright install') && step.command !== 'bun install --frozen-lockfile' && !step.command.startsWith('az bicep install')),
+      ),
+    ).toBe(true);
     expect(deploy.filter(step => step.kind === 'azure').map(step => step.command)).toEqual(['bun run image:scan -- --ref-env IMAGE_REF', 'bun run deploy:azure']);
     expect(deploy.at(-1)?.env?.IMAGE_DIGEST).toMatch(/^sha256:[a-f0-9]{64}$/);
   });

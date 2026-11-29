@@ -1,3 +1,4 @@
+import { fullValidationJobs } from '../../scripts/pipeline-ci';
 import { expect, test } from 'bun:test';
 import { buildPlan, evaluateCondition, parseRunKind, validatePlan } from '../../scripts/pipeline-dry-run';
 import { lintRules, readPipelineInput, readSampleVariables } from '../../scripts/pipeline-lint';
@@ -7,13 +8,13 @@ for (const run of ['pr', 'main', 'tag:v0.4.0-alpha.1']) {
   test(`expands the actual pipeline for ${run}`, () => {
     const plan = buildPlan(lintRules(readPipelineInput()), readSampleVariables(), run);
     expect([...new Set(plan.map(step => step.stage))]).toEqual(['Validate', 'Image', 'Infrastructure', 'Deploy']);
-    const deploy = plan.filter(step => step.stage === 'Deploy' && !step.command.includes('playwright install') && step.command !== 'bun install --frozen-lockfile');
+    const deploy = plan.filter(step => step.stage === 'Deploy' && step.kind !== 'setup');
     expect(deploy.every(step => step.enabled === run.startsWith('tag:'))).toBe(true);
     const deployAzure = plan.filter(step => step.stage === 'Deploy' && step.kind === 'azure');
     expect(deployAzure.map(step => step.serviceConnection)).toEqual(['sw-azure-deploy', 'sw-azure-deploy']);
     const browser = plan.filter(step => step.kind === 'local' && step.job.startsWith('browser/'));
     expect(browser).toHaveLength(gateSuites.length);
-    expect(browser.every(step => step.enabled)).toBe(true);
+    expect(browser.every(step => step.enabled === (run !== 'pr'))).toBe(true);
     const check = plan.find(step => step.kind === 'azure' && step.job === 'check')!;
     expect(check.enabled).toBe(run.startsWith('tag:'));
     const push = plan.find(step => step.command.includes('image:push'))!;
@@ -44,7 +45,7 @@ for (const kind of ['stage', 'job'] as const) {
   for (const dependency of ['missing', 'later', 'self']) {
     test(`${kind} rejects ${dependency} dependencies`, () => {
       const documents = lintRules(readPipelineInput());
-      const nodes = kind === 'stage' ? documents['azure-pipelines.yml'].stages : documents['deploy/azure-devops/templates/validate-jobs.yml'].jobs;
+      const nodes = kind === 'stage' ? documents['azure-pipelines.yml'].stages : fullValidationJobs(documents['deploy/azure-devops/templates/validate-jobs.yml']);
       nodes[0].dependsOn = dependency === 'self' ? nodes[0][kind] : dependency;
       if (dependency === 'later') nodes[0].dependsOn = nodes[1][kind];
       expect(() => buildPlan(documents, readSampleVariables(), 'pr')).toThrow('unknown or non-earlier');

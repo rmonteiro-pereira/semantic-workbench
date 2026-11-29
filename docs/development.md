@@ -173,6 +173,24 @@ same-origin transport and schema validation still apply.
 Verify the production build with `SW_EXPECT_UI_PROFILE=1` and `test:telemetry`, pointing
 `SW_BASE_URL` at a preview of the profiling build. Omit the flag for a normal production build.
 
+## Continuous integration
+
+The short PR/main pipelines run checks/build, eight unit shards, headless auth and connections,
+and Bicep compilation in parallel. The [CI guide](../README.md#continuous-integration) describes
+runner requirements, caches, the timing target, reruns and the Azure mirror branch policy.
+`bun test ./tests` includes Chromium-backed tests, so unit runners install Chromium too.
+
+`CI=true` makes the Bicep compiler mandatory. Local runs without a compiler explicitly skip the
+compilation assertions; install Bicep v0.49.2 to run them. `BICEP_CHECK_VERSION=false` prevents
+compiler update probes. Both browser suites write Chromium performance traces with screenshots
+under `out/ci/` when `CI` is set; failure artifacts include these traces and JUnit gate reports.
+Open the JSON traces in a Chromium-compatible performance trace viewer.
+
+The Azure CI profile publishes per-shard JUnit and lcov coverage. Its delivery pipeline skips
+Validate on PRs while retaining Image and infrastructure what-if. Full mutation, all other browser
+suites and image/container validation remain in the main/tag delivery profile and the complete
+gate below. Whole-journey captures are separate from both CI test pipelines.
+
 ## Complete quality gate
 
 ```sh
@@ -434,6 +452,9 @@ checks verify actual startup, readiness, persistence, ownership and server-mode 
 Select a local/server group or one supported script with `--suite`, and free base ports with
 `--port`. Every successful or failed run should clean up its own containers and temporary roots.
 
+Pipeline lint validates both CI YAMLs and every Azure template offline, including both validation
+profiles and a local schema extension for coverage publishing v2. The pinned upstream schema
+remains unchanged. Pipeline dry-run expands the delivery profile for PR/main/tag refs.
 Pipeline lint and normal dry-run are offline validation. A printed Azure command is a plan, not a
 real deployment. `pipeline:dry-run --execute` can execute local gate steps and fake Azure scenarios;
 it is not equivalent to the read-only plan. Real image publication and deployment/rollback belong

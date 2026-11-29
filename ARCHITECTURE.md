@@ -741,3 +741,17 @@ compilation, what-if and infrastructure reconciliation while preserving the runn
 `scripts/deploy-azure.ts` consumes those same parameters for image-delivery target checks.
 `scripts/pipeline-bicep.ts` restricts the infrastructure stage to PR previews and main/tag writes.
 Azure infrastructure runs before the existing tag-only image promotion and recovery workflow.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` owns GitHub PR/main checks without deployment credentials.
+`azure-pipelines-ci.yml` owns the mirror's short PR/main test validation through the `ci` profile
+of `deploy/azure-devops/templates/validate-jobs.yml` and the shared setup template. The default
+`full` profile retains the complete delivery gate. `azure-pipelines.yml` skips its Validate stage
+on PRs and allows Image to follow that skipped stage, preserving infrastructure what-if.
+
+`scripts/pipeline-ci.ts` validates short-pipeline policy and supplies the local coverage-task
+schema extension; `scripts/pipeline-lint.ts` applies the pinned Azure schema to both template
+profiles and validates the GitHub workflow separately. `scripts/pipeline-dry-run.ts` expands the
+full delivery profile. Bicep compilation tests fail on a missing compiler in CI. Browser failure
+artifacts include Chromium traces produced by the auth and connections suite entry points.

@@ -41,10 +41,12 @@ pool:
     vmImage: ${{ parameters.vmImage }}
 stages:
   - stage: Validate
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
     jobs:
       - template: deploy/azure-devops/templates/validate-jobs.yml
   - stage: Image
     dependsOn: Validate
+    condition: in(dependencies.Validate.result, 'Succeeded', 'Skipped')
     jobs:
       - template: deploy/azure-devops/templates/image-jobs.yml
         parameters:

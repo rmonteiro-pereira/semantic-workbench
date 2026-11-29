@@ -1,6 +1,7 @@
 // Runs the built application through an isolated loopback identity provider. The provider uses
 // Entra's endpoint layout, so the server signs people in through MSAL as it does against Entra.
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
 import { chromium, type Browser } from '@playwright/test';
 import { TEST_GROUPS } from '../tests/helpers/auth-identities';
 import { startMockOidc, type MockOidc } from '../tests/helpers/mock-oidc';
@@ -54,6 +55,10 @@ export async function authBrowserCheck() {
     try {
       const browser = await chromium.launch({ headless: true });
       try {
+        if (process.env.CI) {
+          mkdirSync('out/ci', { recursive: true });
+          await browser.startTracing(undefined, { path: 'out/ci/auth-trace.json', screenshots: true });
+        }
         // Entra's authorize, token and logout endpoints sit beside the issuer, not under it.
         const target: SignInTarget = { url, issuer: mock.endpointBase, kind: 'entra' };
         await signInChecks(browser, target);
@@ -72,7 +77,11 @@ export async function authBrowserCheck() {
         await readVisibilityChecks(browser, target);
         await exportProjectChecks(browser, target, api.root);
       } finally {
-        await browser.close();
+        try {
+          if (process.env.CI) await browser.stopTracing();
+        } finally {
+          await browser.close();
+        }
       }
     } finally {
       await api.stop();

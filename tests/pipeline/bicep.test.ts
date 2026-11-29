@@ -12,6 +12,7 @@ import { lintRules, readPipelineInput, readSampleVariables } from '../../scripts
 const version = spawnSync('az', ['bicep', 'version'], { encoding: 'utf8' });
 const compilerPresent = version.status === 0;
 const unavailable = 'Bicep CLI unavailable: az bicep version failed; no compiler will be downloaded.';
+if (!compilerPresent && (process.env.CI || process.env.TF_BUILD || process.env.GITHUB_ACTIONS)) throw Error(unavailable);
 if (!compilerPresent) console.warn(unavailable);
 
 function bicepFiles(directory: string): string[] {

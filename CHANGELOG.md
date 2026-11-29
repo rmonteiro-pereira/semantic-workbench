@@ -13,6 +13,10 @@ not configure a production deployment.
 
 ### Added
 
+- GitHub Actions and Azure DevOps PR/main test pipelines with parallel checks/build, sharded unit
+  tests, auth/connections browser checks and mandatory offline Bicep compilation. Failure artifacts,
+  Azure JUnit results and lcov coverage support diagnosis without deployment credentials.
+
 - Azure Bicep deployment with subnet-attached Container Apps environments, persistent Azure Files,
   identity-based registry pulls and Key Vault references; PR what-if and main infrastructure
   reconciliation share environment parameters with image delivery.

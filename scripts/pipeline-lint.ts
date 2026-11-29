@@ -1,3 +1,4 @@
+import { checkContinuousIntegration, fullValidationJobs, ciShellCommands, coverageSchema } from './pipeline-ci';
 import { checkInfrastructure } from './pipeline-bicep';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
@@ -45,7 +46,8 @@ export function checkScript(command: string, scripts: Record<string, string>): v
 }
 
 function checkTask(node: PipelineNode) {
-  if (node.task && !['AzureCLI@2', 'PublishTestResults@2', 'PublishPipelineArtifact@1'].includes(node.task)) throw Error(`Task is not allowed or major-pinned: ${node.task}`);
+  if (node.task && !['AzureCLI@2', 'PublishTestResults@2', 'PublishPipelineArtifact@1', 'PublishCodeCoverageResults@2'].includes(node.task))
+    throw Error(`Task is not allowed or major-pinned: ${node.task}`);
   if (node.azureSubscription && !/^\$\{\{ parameters\.(acr|acrPull|deploy)ServiceConnection \}\}$/.test(node.azureSubscription))
     throw Error('azureSubscription must use a service-connection parameter');
   if (node.task === 'AzureCLI@2' && (!node.inputs?.azureSubscription || !node.inputs?.inlineScript || node.inputs.scriptType !== 'bash' || node.inputs.scriptLocation !== 'inlineScript')) {
@@ -104,6 +106,7 @@ function checkFile(path: string, source: string, scripts: Record<string, string>
     checkDeployment(node);
     for (const key of ['script', 'bash', 'inlineScript', 'pwsh', 'powershell']) {
       if (typeof node[key] !== 'string' || path === 'deploy/azure-devops/templates/setup-steps.yml') continue;
+      if (path === 'deploy/azure-devops/templates/validate-jobs.yml' && ciShellCommands.includes(node[key])) continue;
       checkScript(node[key], scripts);
     }
   });
@@ -119,7 +122,7 @@ function checkSuites(documents: Record<string, PipelineNode>, scripts: Record<st
   }
   if (exclusions.some(entry => !entry.reason.trim())) throw Error('Exclusions require reasons');
   const validate = documents['deploy/azure-devops/templates/validate-jobs.yml'];
-  const jobs = validate?.jobs ?? [];
+  const jobs = fullValidationJobs(validate);
   if (!jobs.some((job: PipelineNode) => job.job === 'pipeline')) {
     throw Error('Validate lacks the pipeline job');
   }
@@ -144,7 +147,7 @@ function checkSetup(document: PipelineNode) {
       'unzip -o bun.zip -d "$HOME/.bun-1.4.3"',
       'echo "##vso[task.prependpath]$HOME/.bun-1.4.3/bun-linux-x64"',
     ].join('\n') + '\n';
-  const expectedSteps = [
+  const expectedSteps: PipelineNode[] = [
     { checkout: 'self', fetchDepth: '${{ parameters.fetchDepth }}' },
     { bash: install, displayName: 'Install Bun 1.4.3' },
     {
@@ -160,10 +163,12 @@ function checkSetup(document: PipelineNode) {
       condition: 'and(succeeded(), ${{ parameters.browsers }})',
     },
   ];
+  expectedSteps.push({ bash: 'az bicep install --version v0.49.2', condition: 'and(succeeded(), ${{ parameters.bicep }})' }, { bash: 'mkdir -p out/ci' });
   const expectedParameters = [
     { name: 'browsers', type: 'boolean', default: 'true' },
     { name: 'production', type: 'boolean', default: 'false' },
     { name: 'fetchDepth', type: 'number', default: '1' },
+    { name: 'bicep', type: 'boolean', default: 'false' },
   ];
   if (JSON.stringify(document.parameters) !== JSON.stringify(expectedParameters) || JSON.stringify(steps) !== JSON.stringify(expectedSteps)) {
     throw Error('Setup must use pinned Bun, frozen installs and its production switch');
@@ -179,8 +184,12 @@ function checkStageTemplates(pipeline: PipelineNode) {
       throw Error(`${stage.stage} must use ${expected}`);
     }
   }
-  if (pipeline.stages[0].condition || pipeline.stages[1].condition || pipeline.stages[1].dependsOn !== 'Validate') {
-    throw Error('Validate must run every time and Image must follow Validate');
+  if (
+    pipeline.stages[0].condition !== "and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))" ||
+    pipeline.stages[1].condition !== "in(dependencies.Validate.result, 'Succeeded', 'Skipped')" ||
+    pipeline.stages[1].dependsOn !== 'Validate'
+  ) {
+    throw Error('Delivery validation must exclude PRs while Image follows Validate');
   }
   checkParameters(pipeline, { acrPullServiceConnection: 'sw-azure-pull' });
 }
@@ -207,11 +216,11 @@ function checkParameters(pipeline: PipelineNode, extraDefaults: Record<string, s
 }
 
 function checkJobCommands(documents: Record<string, PipelineNode>) {
-  const validate = documents['deploy/azure-devops/templates/validate-jobs.yml'];
-  if (JSON.stringify(validate.jobs.map((job: PipelineNode) => job.job)) !== JSON.stringify(['verify', 'mutation', 'browser', 'pipeline'])) {
+  const jobs = fullValidationJobs(documents['deploy/azure-devops/templates/validate-jobs.yml']);
+  if (JSON.stringify(jobs.map((job: PipelineNode) => job.job)) !== JSON.stringify(['verify', 'mutation', 'browser', 'pipeline'])) {
     throw Error('Validate must contain verify, mutation, browser and pipeline jobs');
   }
-  for (const job of validate.jobs) {
+  for (const job of jobs) {
     const suffix = job.job === 'browser' ? ' --suite $(suite)' : '';
     const expected = `bun run ci:validate -- --step ${job.job}${suffix}`;
     if (job.condition || !job.steps.some((step: PipelineNode) => step.bash === expected)) {
@@ -220,8 +229,8 @@ function checkJobCommands(documents: Record<string, PipelineNode>) {
     if (!job.steps.some((step: PipelineNode) => step.template === 'setup-steps.yml') || !job.steps.some((step: PipelineNode) => step.task === 'PublishTestResults@2' && step.condition === 'always()'))
       throw Error(`Job ${job.job} lacks setup or test results`);
   }
-  const browser = validate.jobs.find((job: PipelineNode) => job.job === 'browser');
-  if (!browser.steps.some((step: PipelineNode) => step.task === 'PublishPipelineArtifact@1' && step.condition === 'failed()')) throw Error('Browser job must publish failure screenshots');
+  const browser = jobs.find((job: PipelineNode) => job.job === 'browser');
+  if (!browser?.steps.some((step: PipelineNode) => step.task === 'PublishPipelineArtifact@1' && step.condition === 'failed()')) throw Error('Browser job must publish failure screenshots');
 }
 
 function checkImageJobs(documents: Record<string, PipelineNode>) {
@@ -410,7 +419,9 @@ function checkDelivery(documents: Record<string, PipelineNode>) {
 export function lintRules(input: PipelineInput): Record<string, PipelineNode> {
   if (input.forbiddenPaths.length) throw Error(`Forbidden automation: ${input.forbiddenPaths.join(', ')}`);
   parseTrivyIgnore(input.ignore, input.today);
-  const documents = Object.fromEntries(Object.entries(input.files).map(([path, source]) => [path, checkFile(path, source, input.scripts)]));
+  checkContinuousIntegration(input.files);
+  const azureFiles = Object.entries(input.files).filter(([path]) => !path.startsWith('.github/'));
+  const documents = Object.fromEntries(azureFiles.map(([path, source]) => [path, checkFile(path, source, input.scripts)]));
   checkTemplateReferences(documents);
   checkConnectionGates(documents);
   const pipeline = documents['azure-pipelines.yml'];
@@ -442,9 +453,14 @@ export function lintPipeline(input: PipelineInput, schema: object) {
     unicodeRegExp: false,
   });
   addFormats(ajv);
-  const validate = ajv.compile(schema);
+  const validate = ajv.compile(coverageSchema(schema));
   for (const [path, source] of Object.entries(input.files)) {
-    if (!validate(parse(source))) throw Error(`${path}: schema: ${ajv.errorsText(validate.errors)}`);
+    if (path.startsWith('.github/')) continue;
+    const document = parse(source);
+    const candidates = path === 'deploy/azure-devops/templates/validate-jobs.yml' ? document.jobs.map((branch: PipelineNode) => ({ ...document, jobs: Object.values(branch)[0] })) : [document];
+    for (const candidate of candidates) {
+      if (!validate(candidate)) throw Error(`${path}: schema: ${ajv.errorsText(validate.errors)}`);
+    }
   }
   return lintRules(input);
 }
@@ -454,6 +470,8 @@ export function readPipelineInput(): PipelineInput {
   const directory = 'deploy/azure-devops/templates';
   const paths = [
     'azure-pipelines.yml',
+    'azure-pipelines-ci.yml',
+    '.github/workflows/ci.yml',
     ...readdirSync(directory)
       .filter(name => name.endsWith('.yml'))
       .map(name => `${directory}/${name}`),
@@ -464,7 +482,12 @@ export function readPipelineInput(): PipelineInput {
     scripts: JSON.parse(readFileSync('package.json', 'utf8')).scripts,
     ignore: readFileSync('.trivyignore', 'utf8'),
     today: new Date().toISOString().slice(0, 10),
-    forbiddenPaths: ['.github/workflows', '.github/dependabot.yml'].filter(existsSync),
+    forbiddenPaths: [
+      '.github/dependabot.yml',
+      ...readdirSync('.github/workflows')
+        .filter(name => name !== 'ci.yml')
+        .map(name => `.github/workflows/${name}`),
+    ].filter(existsSync),
   };
 }
 

@@ -8,6 +8,9 @@ parameters:
   - name: fetchDepth
     type: number
     default: '1'
+  - name: bicep
+    type: boolean
+    default: 'false'
 steps:
   - checkout: self
     fetchDepth: ${{ parameters.fetchDepth }}
@@ -26,3 +29,6 @@ steps:
     condition: and(succeeded(), eq('${{ parameters.production }}', 'true'))
   - bash: bun x playwright install --with-deps chromium
     condition: and(succeeded(), ${{ parameters.browsers }})
+  - bash: az bicep install --version v0.49.2
+    condition: and(succeeded(), ${{ parameters.bicep }})
+  - bash: mkdir -p out/ci

@@ -29,6 +29,7 @@ Semantic Workbench does not call a language model. When you connect an external 
 - [Configuration and integrations](#configuration-and-integrations)
 - [Theme and white-labelling](#theme-and-white-labelling)
 - [Development and verification](#development-and-verification)
+- [Continuous integration](#continuous-integration)
 - [Delivery and deployment](#delivery-and-deployment)
 - [Documentation](#documentation)
 
@@ -840,13 +841,48 @@ steps. Those are release-specific results, not promised counts for later revisio
 [the release notes](CHANGELOG.md) and
 [the validation record](specs/004-ui-polish/remaining-polish-results.json).
 
+## Continuous integration
+
+Every pull request and push to `main` runs `.github/workflows/ci.yml`. Four kinds of job run in
+parallel: static checks and build, eight unit-test shards, the headless `auth` and `connections`
+browser suites, and offline Bicep compilation with compiled-template assertions. Bun is pinned to
+1.4.3; actions use full commit pins. Bun's install cache follows `bun.lock`, and Chromium's cache
+follows the installed Playwright version. Chromium is also installed for unit tests that open a
+browser. The workflow has read-only repository permissions and needs no secrets or Azure login.
+
+The target is about 15 minutes with enough parallel runners, with a 15-minute limit per job.
+The recorded unit gate took 4,271 seconds, so eight shards divide that work; actual hosted-runner
+timing and shard balance still need confirmation. See the [gate timing record](specs/021-loose-ends/evidence/GATE.md).
+Queue time and cold dependency installs can increase elapsed time.
+
+Use **Actions → Continuous integration → Run workflow** for a manual run, or **Re-run failed jobs**
+on an existing run. Failed jobs upload reports under `out/ci/`; the two browser suites also record
+Chromium traces there, including screenshots. Unit jobs generate JUnit and lcov reports. To repeat
+only the configuration tests locally, run `bun test ./tests/pipeline` and `bun run pipeline:lint`.
+Bicep tests require `az bicep install --version v0.49.2`; CI fails if the compiler is missing and
+compilation itself makes no Azure deployment call.
+
+The Azure DevOps mirror uses `azure-pipelines-ci.yml` for PR and main test validation. It selects
+the `ci` profile in the existing validation template, reuses setup steps and the configured Linux
+agent pool, and publishes JUnit and lcov results. Import it as a separate pipeline and make it a
+required main-branch build-validation policy for Azure Repos. Set `agentPool` or `vmImage` as for
+the delivery pipeline. Agents need Node 24.11+ and Azure CLI. Use **Run pipeline** or rerun the
+failed jobs in Azure DevOps to repeat it.
+
+`azure-pipelines.yml` retains its PR trigger for Image and the infrastructure what-if, but skips
+its full Validate stage on PRs to avoid duplicate tests. Main and tag delivery keep the complete
+validation profile. Mutation, the remaining browser suites, image/container gates and whole-journey
+captures stay outside the short PR test pipeline because they require substantially more time or
+infrastructure. Run the complete gate separately with `bun run ci:validate`; captures remain a
+separate explicit command. GitHub CI never deploys the application.
+
 ## Delivery and deployment
 
 The deliverables are the source, Dockerfile/Compose setup, Azure DevOps pipeline definitions and
-operator runbooks. The GitHub repository does not run workflows or automatically deploy anything.
-The target imports the definitions into its Azure Repos/Azure DevOps environment.
+operator runbooks. GitHub runs the test workflow described above.
+The target imports the delivery definitions into its Azure Repos/Azure DevOps environment.
 
-`azure-pipelines.yml` defines Validate, Image and tag-only Deploy. The rollback pipeline is manual.
+`azure-pipelines.yml` defines Validate, Image, Infrastructure and tag-only Deploy. The rollback pipeline is manual.
 Local preview uses fake Azure clients for deployment paths; printed plans are not actual Azure
 operations. Real deployment needs explicitly configured service connections, approval, target
 resources and credentials. Image publishing and deployment commands are outward-facing actions,

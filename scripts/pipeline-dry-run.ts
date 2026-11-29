@@ -1,3 +1,4 @@
+import { fullValidationJobs } from './pipeline-ci';
 import { readFileSync } from 'node:fs';
 import { dirname, posix } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -175,9 +176,11 @@ function expandJobs(jobs: PipelineNode[], file: string, expansion: Expansion): {
     const path = templatePath(file, job.template);
     if (!documents[path]) throw Error(`Missing template: ${path}`);
     const supplied = Object.fromEntries(Object.entries(job.parameters ?? {}).map(([key, value]) => [key, expand(String(value), parameters, variables)]));
-    return expandJobs(documents[path].jobs, path, {
+    const defaults = Object.fromEntries((documents[path].parameters ?? []).map((parameter: PipelineNode) => [parameter.name, parameter.default]));
+    const jobs = path.endsWith('/validate-jobs.yml') ? fullValidationJobs(documents[path]) : documents[path].jobs;
+    return expandJobs(jobs, path, {
       ...expansion,
-      parameters: { ...parameters, ...supplied },
+      parameters: { ...parameters, ...defaults, ...supplied },
     });
   });
 }
