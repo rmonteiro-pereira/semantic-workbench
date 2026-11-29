@@ -30,15 +30,16 @@
 
 ## Order and calendar
 
-Codex is at 63% of the week until the reset on Tue 1 Dec 22:46Z, so the Codex-heavy steps start after it.
+Settings tier C runs in parallel as `023-settings-tier-c` (pane sw-settings, its own gate). Of the three
+Sol slots, 022 uses at most two at a time so 023 always has one. Codex is at 63% of the week until the reset on Tue 1 Dec 22:46Z, so the Codex-heavy steps start after it.
 
 | When | Step | Who |
 | --- | --- | --- |
 | Sun 29 to Mon 30 | Spec, plan, tasks; confirm the proposal store and FTS5 (T001, T002) | Claude |
 | Tue 1, after 22:46Z | Large-file split (US5) | Sol job, slot 1 |
 | Tue 1, after 22:46Z | Search index and glossary (US2) | Sol job, slot 2, pane sw-ossie |
-| Wed 2 | Review thread (US1), on the split `workspace.ts` | Sol job, pane sw-settings |
-| Thu 3 | Quality panel (US3) on the index; inbox (US4) on the review events | Sol jobs, panes sw-ossie and sw-settings |
+| Wed 2 | Review thread (US1), on the split `workspace.ts` | Sol job, integrator |
+| Thu 3 | Quality panel (US3) on the index; inbox (US4) on the review events | Sol jobs, pane sw-ossie and integrator |
 | Fri 4 | Captures of every new state, light and dark, 390 and 1440 px; docs | sw-captures, sw-docs |
 | Sat 5 to Sun 6 | Full gate on an idle midgard, architecture review, Astra (at most 3 rounds), whole-journey comparison against `main` `25bb2ff1` | integrator |
 | Mon 7 | Merge to `main` without force, redeploy sw-dev | integrator |

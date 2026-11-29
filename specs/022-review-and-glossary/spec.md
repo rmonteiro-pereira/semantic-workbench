@@ -34,11 +34,12 @@ and changes no file format and no promotion rule.
   `rdfs:label`, `skos:prefLabel`, `skos:altLabel`, `skos:definition`). No new property in Tessera.
 - **Inbox in the app only**: no e-mail, since a mail channel needs a provider choice.
 
-## Pending main's ruling
+## Related lane
 
-Settings tier C from the 021 settings review (44 px touch targets, the design-system Select everywhere, one
-list pattern, one button hierarchy) was assigned to "feature 022" on 26 Nov. Main decides whether it joins
-this branch, becomes 023 or runs as a parallel lane; this spec changes when that ruling arrives.
+Settings tier C (44 px touch targets, the design-system Select everywhere, one list and row-action pattern,
+one button hierarchy) runs as its own feature, `023-settings-tier-c`, with its own whole-journey gate, merged
+independently of this one (main, 29 Nov). Shared files between the two are settled at integration by the
+integrator.
 
 ## Out of scope (owner decisions or later releases)
 
