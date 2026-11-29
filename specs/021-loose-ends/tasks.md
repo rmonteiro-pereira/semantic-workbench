@@ -97,5 +97,7 @@ targeted test green and the formatter applied. No task edits an existing test on
   the editor header's file name at 390 ('retail.ontology.ya…') and the Catalog 'Find concept' placeholder at 1440.
 - [x] T016 Architecture review, then Astra code review, at most three rounds. Proof: review files and fixes.
   Done: architecture review 1 and Astra rounds 1 to 3, then the closing Sonnet check of the last fix; see `evidence/GATE.md`, "Code review".
-- [ ] T017 Tick the batch-gate hand-off tasks closed by this gate (012 T042/T045, 013 T044, 015 T044) with a
+- [x] T017 Tick the batch-gate hand-off tasks closed by this gate (012 T042/T045, 013 T044, 015 T044) with a
   disposition, merge to `main` without force, and redeploy sw-dev. Proof: merge commit and `/healthz` commit.
+  Done: 012 T042/T045, 013 T044, 015 T044 and 019 T040 ticked with dispositions. `main` was fast-forwarded (no force) to
+  the commit that adds this line, and sw-dev was redeployed from it; `/healthz` reports that commit.
