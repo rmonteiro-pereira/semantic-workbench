@@ -59,6 +59,7 @@ for (const providerKind of ['entra', 'keycloak', 'generic'] as const) {
       } finally {
         auth.close();
       }
-    });
+      // Each case builds a workspace, a provider transport and a server; the first one also pays module start-up.
+    }, 30_000);
   }
 }
