@@ -465,6 +465,9 @@ export function lintPipeline(input: PipelineInput, schema: object) {
   return lintRules(input);
 }
 
+// The reviewed GitHub workflows: CI and the SemVer tagging on main. Any other workflow file is refused.
+const TRACKED_WORKFLOWS = ['ci.yml', 'version.yml'];
+
 /** Reads only delivery files and metadata; no remote schema resolution is used. */
 export function readPipelineInput(): PipelineInput {
   const directory = 'deploy/azure-devops/templates';
@@ -485,7 +488,7 @@ export function readPipelineInput(): PipelineInput {
     forbiddenPaths: [
       '.github/dependabot.yml',
       ...readdirSync('.github/workflows')
-        .filter(name => name !== 'ci.yml')
+        .filter(name => !TRACKED_WORKFLOWS.includes(name))
         .map(name => `.github/workflows/${name}`),
     ].filter(existsSync),
   };
