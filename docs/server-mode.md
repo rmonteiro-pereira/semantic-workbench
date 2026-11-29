@@ -44,6 +44,32 @@ validity before workspace traffic is served. Server mode serves the built `dist/
 CSP and security headers. A non-loopback HTTP public URL is refused. Loopback HTTP is a development
 exception, not a production transport.
 
+## Sign-in admission and trusted edge
+
+Restrict sign-ins at the provider when possible. If the provider cannot limit who signs in,
+`SW_ALLOWED_PRINCIPALS` supplies a second lock before the Workbench creates a session:
+
+```sh
+export SW_ALLOWED_PRINCIPALS='alice@example.org,carol@example.org'
+```
+
+Use verified e-mail addresses (case-insensitive) or exact stable IDs: `<tenant>:<object-id>` for
+Entra, `<issuer>|<subject>` for Keycloak/generic OIDC. Unverified e-mail claims do not match
+address entries. An unlisted account receives a styled refusal page, no session and one sign-in
+audit refusal. Unset keeps the existing sign-in behavior; empty or malformed lists stop startup.
+Admission does not grant a role: configure Workbench grants separately.
+
+To prevent direct access around the reverse proxy, set `SW_EDGE_HEADER` to a private header name
+and `SW_EDGE_SECRET_FILE` to a file containing its exact value. Configure the proxy to overwrite
+that header on every upstream request, stripping any client-supplied value. The file must be owned
+by the server user, readable only by its owner, and contain one printable value without whitespace
+or a trailing newline. Both variables are required together. Restart after rotating the file.
+
+Missing or incorrect values receive an empty `403` before routing. Only `/healthz` is exempt;
+readiness probes must send the header. Keep the app port private as well. Every server-mode
+response carries `Strict-Transport-Security: max-age=31536000`, including errors, probes,
+`/api/*`, `/oauth/*` and `/.well-known/*`. Local mode does not add HSTS.
+
 ## Agent endpoint
 
 Server mode mounts `POST /api/mcp` for [person connections](agent-connections.md). It requires a workbench-issued connection token on every request and ignores cookies. Identity-provider tokens remain limited to `/api/agent/*`. Any Origin header is refused; invalid credentials receive an empty 401 with protected-resource discovery in `WWW-Authenticate`.
@@ -489,6 +515,6 @@ notice. Saved changes and publication requiring that set are refused. A private 
 available. Each reader's set findings are calculated on their own access.
 
 An importing project can use the published concepts it selected from a readable provider
-without accessing the provider's private files. A person who can publish the provider can
+without accessing unpublished provider content. A person who can publish the provider can
 see a published importing project's name and domain, its imported public items and the
 resolved version. The publish confirmation explains this disclosure.

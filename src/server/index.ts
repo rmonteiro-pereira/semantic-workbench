@@ -1,4 +1,5 @@
 // Starts public probes before acquiring the workspace lease and opening data services.
+import { ingressHandler } from './ingress';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { openWorkspace, type Workspace } from './projects/workspace';
@@ -94,7 +95,8 @@ const server = Bun.serve(
   serveOptions({
     hostname: config.host,
     port: config.port,
-    async fetch(request) {
+    serverMode: config.mode === 'server',
+    fetch: ingressHandler(config, async request => {
       const health = healthResponse(request, lock.state, {
         version: config.version,
         commit: config.commit,
@@ -106,7 +108,7 @@ const server = Bun.serve(
         if (response) return response;
       }
       return handler!(request);
-    },
+    }),
   }),
 );
 let pending = Promise.resolve();
