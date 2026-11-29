@@ -292,6 +292,9 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
 - `connection-scope.ts` narrows inventory effects and dynamic Git effects without granting policy access.
 - `operation-outcome.ts` classifies bounded response copies after existence hiding.
   `operation-classifiers.ts` registers pure classifiers owned by SCM, clone and save modules.
+  Commit outcomes use the non-empty `commit` identifier for both selected-file and staged responses;
+  a failed optional push remains `degraded`. The shared response adapter records errors marked
+  `X-Workbench-Failure: git-refused` as `refused`, including HTTP 500 responses.
 - `replay-sample.ts` fills independent ordinary and non-HTTP read strata in one backward audit scan.
 - `write-access.ts`, `git-access.ts` and `project-creation.ts` authorize concrete write targets,
   repository-wide actions and new-project domains before mutation. Git authorizers also enforce

@@ -128,3 +128,44 @@ test('a metric exporter failure cannot change the success of a completed write',
     metric.mockRestore();
   }
 });
+
+test('an MCP-origin exact-files commit records a successful audit outcome', async () => {
+  using fixture = await testWorkspace();
+  const path = 'shop.ontology.yaml';
+  const source = 'name: Shop\nontology:\n  - concept: Customer\n    type: EntityType\n';
+  const project = await fixture.seed([{ path, source }], 'Shop');
+  const audit = createAuditLog({ dir: join(fixture.root, 'commit-audit') });
+  const handler = createHandler(fixture.ws, { audit });
+  const base = `http://localhost/api/projects/${project.slug}`;
+  const before = await (await handler(new Request(`${base}/files/${path}`))).json();
+  const saved = await handler(
+    new Request(`${base}/files/${path}`, {
+      method: 'PUT',
+      body: JSON.stringify({ baseHash: before.hash, patches: [{ from: 0, to: 0, insert: '# Saved change\n' }] }),
+    }),
+  );
+  expect(saved.status).toBe(200);
+  const file = await saved.json();
+  const branches = await (await handler(new Request(`${base}/git/branches`))).json();
+  const log = await (await handler(new Request(`${base}/git/log`))).json();
+  const caller = mintCaller({ principal: localPrincipal(), origin: 'mcp', connection: 'local' });
+  const request = buildTwinRequest('git.commit', {
+    params: { slug: project.slug },
+    body: {
+      message: 'Commit the saved change',
+      files: [{ path, version: file.hash }],
+      expectedBranch: branches.current,
+      expectedHead: log[0].commit,
+    },
+  });
+  const result = await handler.boundary.operate({ caller, request });
+  expect(result.response.status).toBe(200);
+  const committed = await result.response.json();
+  expect(committed.commit).toMatch(/^[a-f0-9]{40}$/);
+  expect(committed.altered).toEqual([]);
+  const history = await (await handler(new Request(`${base}/git/log`))).json();
+  expect(history[0].commit).toBe(committed.commit);
+  const entries = audit.recent(10).filter(entry => entry.origin === 'mcp');
+  expect(entries).toHaveLength(1);
+  expect(entries[0]).toMatchObject({ tool: 'git.commit', connection: 'local', decision: 'allow', outcome: 'ok' });
+});
