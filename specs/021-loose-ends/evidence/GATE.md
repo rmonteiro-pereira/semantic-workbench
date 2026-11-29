@@ -309,9 +309,9 @@ were recaptured on both sides and are compared.
 | Not compared | 32 |
 | Total | 2,157 |
 
-How the 915 changed pairs were judged: 614 are byte-identical on both sides to pairs already reviewed on `98e990e4`
-and keep that decision; 137 changed only in the light success-green token by measurement (a 20-pair sample was
-looked at and confirms it); 180 were looked at one by one at 1:1 (viewScale 1:1 for every detail crop) by Sonnet
+How the 915 changed pairs were judged: 608 are byte-identical on both sides to pairs already reviewed on `98e990e4`
+and keep that decision; 127 changed only in the light success-green token by measurement (20 of them were also
+looked at and confirm it); the other 180 were looked at one by one at 1:1 (viewScale 1:1 for every detail crop) by Sonnet
 reviewers in batches of at most 28, and every pair a reviewer flagged was checked by the integrator. The
 `98e990e4` run's regressions (the Agent connections failure said its message twice with two retry buttons; Admin
 wrapping fields used a smaller face than the inputs) were fixed in `f30b5024` and show fixed here.
