@@ -154,7 +154,7 @@ All steps through `sw-midgard-run`, one after another, logs in `out/gate-021d/` 
 | `bun --bun run build` | 0 | 6 s |
 | `bun test ./tests` | 0 (4,524 pass, 0 fail, 668 files) | 4,164 s |
 | `bun run ci:validate -- --step mutation` | 0 (958 of 958 targeted mutants killed, every baseline passed) | 3,494 s |
-| Browser suites, `ci:validate --step browser --suite <name>` | 46 of 54 pass | - |
+| Browser suites, `ci:validate --step browser --suite <name>` | 38 of 46 pass (corrected; first recorded as "46 of 54") | - |
 
 Compile-scale timing, inside the full suite (not alone): `tests/tessera/compile-scale.test.ts` 26.51 s and
 `tests/compile/compile-scale.test.ts` 27.12 s, against the unchanged 30 s limit. The alone run for both `main` and the
@@ -231,3 +231,46 @@ stage) and 12 model-graph Legend openings (model graphs have no Legend disclosur
 other states). A complete pass on `main` kept all 1,966 earlier states and added 68. The integrator checked sample
 pairs (lineage loading, agent connecting, server team and roles) and agrees with the classes; the contract ID
 shortened with an ellipsis at 390 px is identical on `main` and inherited.
+
+## Code review: Astra rounds 1 to 3 and the closing check (2026-11-27 and 28)
+
+- Round 1 (`4efb44e2...d7dea042`): not ready, 2 blocking and 5 should-fix, all in the Ossie draft area. Fixed in
+  `305a4326..2d9950ee`, merged as `def8849b`.
+- Round 2 (`d7dea042...def8849b`): 6 of 7 confirmed fixed, 1 partly; 3 new (1 blocking: the governance comparison
+  parsed vendor JSON and lost large-integer changes). Fixed in `f9c2100d..fa248e3b`, merged as `e3a16a26`.
+- Round 3 (`def8849b...e3a16a26`, the last): 3 of 4 confirmed; the cross-form comparison still accepted a conversion
+  that drops a repeated member name, and wrongly flagged `1.0` and `1e0`. Fixed in `aa259209` (only
+  `src/shared/governance/guards.ts` and its test). Per the stop rule there was no fourth Astra round: as main
+  decided, one independent Sonnet code read of that diff confirmed it, and both new tests failed on midgard against
+  the old `guards.ts` (21 pass, 2 fail) and pass with the fix. Merged as `98e990e4`, the frozen candidate.
+- Inherited, not changed here: in 0.2 files, metric rename and delete still match a metric name anywhere inside the
+  `custom_extensions` JSON text, labels included.
+
+## `main` compile-scale, alone on an idle midgard (2026-11-28)
+
+`4efb44e2`, two runs each, both passing: tessera 23.18 s and 23.43 s; compile 65.59 s and 66.46 s of whole-test
+time, which includes building the 200-document project. The 30 s limit applies only to the compile-and-zip timer
+that the test prints, and it was not changed.
+
+## Final gate on the frozen candidate `98e990e4` (2026-11-28 and 29)
+
+Run alone on an idle midgard: no captures or other test runs in parallel. Results in `out/gate-021-final/`
+(not committed).
+
+| Step | Exit | Time |
+| --- | --- | --- |
+| `bun --bun run check` | 0 | 61 s |
+| `bun --bun run build` | 0 | 7 s |
+| `tests/tessera/compile-scale.test.ts`, alone | 0 (compile 24.67 s, limit 30 s) | 28 s |
+| `tests/compile/compile-scale.test.ts`, alone | 0 (compile and zip 21.99 s, limit 30 s) | 66 s |
+| `bun test ./tests` | 0 (4,545 pass, 0 fail, 670 files) | 4,271 s |
+| `bun run ci:validate -- --step mutation` | 0 (958 of 958 targeted mutants killed, 15 of 15 mesh, every baseline passed) | 3,474 s |
+| Browser suites, `ci:validate --step browser --suite <name>` | 40 of 46 pass | - |
+
+The six failing suites are `test:responsive`, `test:graph`, `test:editor`, `test:item-diff`, `test:lineage` and
+`test:usage-traffic`. Each fails on the same assertion as in run 3, and the same assertions fail on `main`
+`4efb44e2` (run 2 table): inherited, not regressions. `test:sidebar`, `test:theme` and `test:edges` pass on the idle
+machine, which confirms their earlier failures were load. No timeout or limit was changed.
+
+Compile-scale alone, candidate against `main`: tessera 24.67 s against 23.18 s and 23.43 s; the compile test's
+whole-test time 66 s against 65.6 s and 66.5 s. Both well inside the 30 s limit on both sides.
