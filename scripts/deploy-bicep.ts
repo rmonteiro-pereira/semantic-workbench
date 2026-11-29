@@ -20,6 +20,9 @@ export function validateDeploymentParameters(parameters: DeploymentParameters): 
   if (/REPLACE_|example\.invalid/.test(JSON.stringify(parameters))) {
     throw Error('Replace all Bicep parameter placeholders before deployment');
   }
+  if (parameters.enablePrivateEndpoints?.value !== false && !parameters.privateEndpointSubnetId?.value?.trim()) {
+    throw Error('Private endpoints require a private endpoint subnet');
+  }
   const image = parameters.image?.value;
   const registry = parameters.names?.value?.registry;
   if (typeof image !== 'string' || !image.startsWith(`${registry}.azurecr.io/semantic-workbench@`) || !/@sha256:[a-f0-9]{64}$/.test(image)) {

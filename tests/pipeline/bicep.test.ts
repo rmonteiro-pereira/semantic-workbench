@@ -1,6 +1,8 @@
+import { assertPrivateNetwork, centralZones, networkAlterations } from './bicep-network';
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { readDeploymentParameters, runInfrastructure, validateDeploymentParameters } from '../../scripts/deploy-bicep';
 import { bicepTarget } from '../../scripts/deploy-azure';
@@ -9,9 +11,10 @@ import { fakeApp, fakeTarget } from '../../scripts/deploy-fake';
 import { buildPlan } from '../../scripts/pipeline-dry-run';
 import { lintRules, readPipelineInput, readSampleVariables } from '../../scripts/pipeline-lint';
 
-const version = spawnSync('az', ['bicep', 'version'], { encoding: 'utf8' });
+const compiler = Bun.which('bicep') ?? join(homedir(), '.azure', 'bin', 'bicep');
+const version = spawnSync(compiler, ['--version'], { encoding: 'utf8' });
 const compilerPresent = version.status === 0;
-const unavailable = 'Bicep CLI unavailable: az bicep version failed; no compiler will be downloaded.';
+const unavailable = 'Bicep CLI unavailable: bicep --version failed; no compiler will be downloaded.';
 if (!compilerPresent && (process.env.CI || process.env.TF_BUILD || process.env.GITHUB_ACTIONS)) throw Error(unavailable);
 if (!compilerPresent) console.warn(unavailable);
 
@@ -24,11 +27,12 @@ function bicepFiles(directory: string): string[] {
 
 function compile(path: string): any {
   const action = path.endsWith('.bicepparam') ? 'build-params' : 'build';
-  const result = spawnSync('az', ['bicep', action, '--file', path, '--stdout'], {
+  const result = spawnSync(compiler, [action, path, '--stdout'], {
     encoding: 'utf8',
     env: { ...process.env, BICEP_CHECK_VERSION: 'false' },
   });
   expect(result.status, result.stderr).toBe(0);
+  expect(result.stderr.trim()).toBe('');
   return JSON.parse(result.stdout);
 }
 
@@ -112,6 +116,7 @@ function parameters() {
     names: { value: { registry: fakeTarget.ACR_NAME, environment: fakeTarget.ACA_ENVIRONMENT, app: fakeTarget.ACA_NAME, identity: fakeTarget.APP_IDENTITY_NAME, vault: fakeTarget.KEY_VAULT_NAME } },
     image: { value: `${fakeTarget.ACR_NAME}.azurecr.io/semantic-workbench@sha256:${'a'.repeat(64)}` },
     internal: { value: true },
+    privateEndpointSubnetId: { value: '/subscriptions/test/resourceGroups/network/providers/Microsoft.Network/virtualNetworks/workbench/subnets/endpoints' },
     entraTenantId: { value: fakeTarget.ENTRA_TENANT_ID },
     entraClientId: { value: fakeTarget.ENTRA_CLIENT_ID },
     publicUrl: { value: fakeTarget.SW_PUBLIC_URL.replace('example.invalid', 'example.com') },
@@ -209,3 +214,39 @@ for (const operation of ['what-if', 'deploy'] as const) {
     expect(submitted.parameters.image.value).toBe(operation === 'deploy' ? runningImage : input.image.value);
   });
 }
+
+for (const [label, enabled, existing] of [
+  ['private DNS', true, {}],
+  ['central DNS', true, centralZones],
+  ['public', false, {}],
+] as const) {
+  test.skipIf(!compilerPresent)(`compiled network supports ${label}`, () => {
+    assertPrivateNetwork(compile('deploy/bicep/main.bicep'), enabled, existing);
+  });
+}
+
+test('private deployments require a subnet even when the flag uses its default', () => {
+  const input: Record<string, any> = parameters();
+  delete input.privateEndpointSubnetId;
+  expect(() => validateDeploymentParameters(input)).toThrow('private endpoint subnet');
+  input.enablePrivateEndpoints = { value: true };
+  expect(() => validateDeploymentParameters(input)).toThrow('private endpoint subnet');
+  input.privateEndpointSubnetId = { value: '   ' };
+  expect(() => validateDeploymentParameters(input)).toThrow('private endpoint subnet');
+  input.enablePrivateEndpoints = { value: false };
+  expect(() => validateDeploymentParameters(input)).not.toThrow();
+});
+
+test.skipIf(!compilerPresent)('network assertions reject broken compiled templates', () => {
+  const original = compile('deploy/bicep/main.bicep');
+  const alterations = networkAlterations(original);
+  for (const alteration of alterations) {
+    const broken = structuredClone(original);
+    alteration.change(broken);
+    expect(() => {
+      assertPrivateNetwork(broken, true);
+      assertPrivateNetwork(broken, true, centralZones);
+      assertPrivateNetwork(broken, false);
+    }, alteration.name).toThrow();
+  }
+});

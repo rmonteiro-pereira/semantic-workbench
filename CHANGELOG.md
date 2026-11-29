@@ -13,6 +13,9 @@ not configure a production deployment.
 
 ### Added
 
+- Private endpoints enabled by default for Azure Files, Key Vault and the registry, with public
+  access disabled, dedicated subnet parameters and private DNS or existing central DNS zones.
+
 - GitHub Actions and Azure DevOps PR/main test pipelines with parallel checks/build, sharded unit
   tests, auth/connections browser checks and mandatory offline Bicep compilation. Failure artifacts,
   Azure JUnit results and lcov coverage support diagnosis without deployment credentials.

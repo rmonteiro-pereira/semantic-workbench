@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { parse, stringify } from 'yaml';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkContinuousIntegration } from '../../scripts/pipeline-ci';
 import { readPipelineInput, lintPipeline } from '../../scripts/pipeline-lint';
@@ -103,10 +105,17 @@ test('delivery skips duplicate PR validation and retains what-if and main valida
 });
 
 test('Bicep tests fail in CI when the compiler is unavailable', () => {
-  const result = spawnSync(process.execPath, ['test', './tests/pipeline/bicep.test.ts'], {
-    env: { ...process.env, CI: 'true', PATH: '/nonexistent' },
-    encoding: 'utf8',
-  });
-  expect(result.status).not.toBe(0);
-  expect(result.stderr).toContain('Bicep CLI unavailable');
-});
+  // The Bicep tests also look in ~/.azure/bin, so an empty home hides a compiler installed there.
+  const emptyHome = mkdtempSync(join(tmpdir(), 'no-bicep-home-'));
+  try {
+    const result = spawnSync(process.execPath, ['test', './tests/pipeline/bicep.test.ts'], {
+      env: { ...process.env, CI: 'true', PATH: '/nonexistent', HOME: emptyHome },
+      encoding: 'utf8',
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('Bicep CLI unavailable');
+  } finally {
+    rmSync(emptyHome, { recursive: true, force: true });
+  }
+  // A whole child test run can take longer than the default 5 s while other suites run in parallel.
+}, 30_000);

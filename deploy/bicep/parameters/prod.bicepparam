@@ -14,6 +14,9 @@ param names = {
 }
 param subnetId = '/subscriptions/REPLACE_SUBSCRIPTION/resourceGroups/REPLACE_NETWORK_GROUP/providers/Microsoft.Network/virtualNetworks/REPLACE_VNET/subnets/REPLACE_SUBNET'
 param internal = true
+param enablePrivateEndpoints = true
+param privateEndpointSubnetId = '/subscriptions/REPLACE_SUBSCRIPTION/resourceGroups/REPLACE_NETWORK_GROUP/providers/Microsoft.Network/virtualNetworks/REPLACE_VNET/subnets/REPLACE_PRIVATE_ENDPOINT_SUBNET'
+param existingPrivateDnsZoneIds = {}
 param image = 'REPLACE_REGISTRY.azurecr.io/semantic-workbench@sha256:REPLACE_DIGEST'
 param entraTenantId = 'REPLACE_TENANT_ID'
 param entraClientId = 'REPLACE_CLIENT_ID'

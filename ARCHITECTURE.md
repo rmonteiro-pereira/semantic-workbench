@@ -736,7 +736,11 @@ published snapshot and have no item comparison operation.
 ### Azure infrastructure
 
 `deploy/bicep/main.bicep` composes resource concerns in `deploy/bicep/modules/`; environment
-parameter files hold non-secret names and settings. `scripts/deploy-bicep.ts` owns parameter
+parameter files hold non-secret names and settings. `modules/private-endpoints.bicep` owns
+Storage file, Key Vault and registry endpoints, private DNS zones, VNet links and endpoint zone
+groups. Private endpoints are enabled by default in a separate existing subnet; the service
+modules disable public access. Central DNS zone IDs suppress zone and link creation. Disabling
+private endpoints preserves public service access. The app waits for private endpoint provisioning. `scripts/deploy-bicep.ts` owns parameter
 compilation, what-if and infrastructure reconciliation while preserving the running image.
 `scripts/deploy-azure.ts` consumes those same parameters for image-delivery target checks.
 `scripts/pipeline-bicep.ts` restricts the infrastructure stage to PR previews and main/tag writes.

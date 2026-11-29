@@ -147,9 +147,32 @@ Switching an existing environment between internal and external requires a plann
 
 The templates do not set `SW_EDGE_HEADER` or `SW_EDGE_SECRET_FILE`. Container Apps ingress is
 already the only way into the app, and its secret volumes are root-owned, which the edge-file
-check refuses by design. The Storage account, Key Vault and registry keep their public endpoints,
-protected by HTTPS and Azure role assignments; if the company network requires private endpoints
-and private DNS for them, add those before the first deployment.
+check refuses by design.
+
+`enablePrivateEndpoints=true` (the default) disables public network access to Storage, Key Vault
+and the registry, with default-deny Storage and Key Vault ACLs. Supply `privateEndpointSubnetId`
+for a dedicated existing subnet, separate from the delegated Container Apps infrastructure subnet.
+The template creates one endpoint each for Azure Files (`file`), Key Vault (`vault`) and ACR
+(`registry`). It creates the cloud-specific private DNS zones (in Azure public cloud:
+`privatelink.file.core.windows.net`, `privatelink.vaultcore.azure.net`, `privatelink.azurecr.io`),
+links each to the VNet derived from the endpoint subnet ID, and attaches endpoint DNS zone groups.
+
+For centrally managed DNS, set `existingPrivateDnsZoneIds` to an object containing all three
+keys: `file`, `vault`, and `registry`, each with the full existing zone resource ID. The template
+then creates no zones or VNet links and attaches only zone groups to those IDs. The network team
+must maintain the central zones' links to the VNet. Configure DNS forwarding from the company
+network to the private zones through the approved Azure DNS resolver or DNS forwarding service.
+The Container Apps VNet must also resolve the services to their private endpoint addresses.
+
+With private endpoints enabled, the pipeline agent that pushes images and the operator who writes
+Key Vault secrets must have network and DNS access to the private endpoints: use a self-hosted or
+VNet-injected agent, or a jump host for secret administration. A Microsoft-hosted agent can no
+longer push to the registry. Set up this access before bootstrap, including SMB connectivity from
+the Container Apps subnet to the Azure Files endpoint. RBAC permissions remain required.
+
+`enablePrivateEndpoints=false` retains public HTTPS endpoints, RBAC and the disabled registry
+admin user; no private endpoint, private DNS zone, link or zone group is deployed. The endpoint
+subnet parameter may be empty in this mode. This flag is independent of app ingress `internal`.
 
 ### First deployment
 
@@ -193,7 +216,8 @@ needs scoped resource creation and role-assignment rights.
 Image delivery reads the same file when `BICEP_PARAMETERS` is set, rejects drift against the
 variable group and derives the expected ingress setting from `internal`. Existing manual delivery
 without that variable retains external-ingress preflight. The offline Bicep tests compile every
-file and inspect ARM security properties when `az bicep version` succeeds; without the compiler,
+file and inspect ARM security properties using the standalone `bicep` on PATH or the Azure CLI
+installation under the user's `.azure/bin` directory; without the compiler,
 they skip with a reason. They never install a compiler or contact an Azure deployment endpoint.
 
 ## MCP over HTTPS from a work machine
