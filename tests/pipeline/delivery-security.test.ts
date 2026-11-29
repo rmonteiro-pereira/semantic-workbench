@@ -464,7 +464,8 @@ describe('service connection gates', () => {
 
   test('deployment and rollback install production dependencies only', () => {
     for (const file of [mainPipeline, 'azure-pipelines-rollback.yml']) {
-      const input = edit(file, 'production: true', 'production: false');
+      const anchor = file === mainPipeline ? 'production: true\n                - template: deploy/azure-devops/templates/deploy-steps.yml' : 'production: true';
+      const input = edit(file, anchor, anchor.replace('production: true', 'production: false'));
       expect(() => lintRules(input)).toThrow('production dependencies only');
     }
     const setup = 'deploy/azure-devops/templates/setup-steps.yml';
@@ -476,9 +477,12 @@ describe('service connection gates', () => {
 describe('dry-run plan', () => {
   const plan = (run: string) => buildPlan(lintRules(readPipelineInput()), readSampleVariables(), run);
 
-  test('a pull-request run enables no step with a service connection', () => {
+  test('a pull-request run enables only the infrastructure what-if connection', () => {
     const steps = plan('pr');
-    expect(steps.filter(step => step.kind === 'azure' && step.enabled)).toEqual([]);
+    const connected = steps.filter(step => step.kind === 'azure' && step.enabled);
+    expect(connected.map(step => step.command)).toEqual(['bun run infra:azure -- what-if']);
+    expect(connected[0].stage).toBe('Infrastructure');
+    expect(steps.some(step => step.enabled && step.command === 'bun run infra:azure -- deploy')).toBe(false);
     expect(steps.some(step => step.kind === 'azure')).toBe(true);
   });
 
@@ -542,7 +546,7 @@ describe('deployment roles and documents', () => {
     const guide = readFileSync('deploy/README.md', 'utf8');
     expect(guide).toContain('**Branch control on the three service connections is mandatory.**');
     expect(guide).toContain('Verify branch protection');
-    expect(guide).toContain('| `sw-azure-deploy` | `refs/tags/v*` | off |');
+    expect(guide).toContain('| `sw-azure-deploy` | `refs/heads/main`, `refs/tags/v*`, approved `refs/pull/*` | off |');
     expect(guide).toContain('| `sw-azure-push` | `refs/heads/main`, `refs/tags/v*` | on |');
     expect(guide).toContain('| `sw-azure-pull` | `refs/tags/v*` | off |');
     expect(guide).toContain('Tags have no branch policies');
@@ -552,7 +556,7 @@ describe('deployment roles and documents', () => {
     expect(guide).toContain('**Create tag** for the path\n   `refs/tags/v*` to Allow for the release operator only');
     expect(guide).toContain('check\n   that it is the commit of the merged pull request on `main`');
     expect(guide).toContain('Do not grant **Contributor** on the\n   container app');
-    expect(guide).toContain('External HTTPS only');
+    expect(guide).toContain('HTTPS only, target port 4310');
     expect(guide).not.toContain('Service connections may also have branch control');
   });
 

@@ -6,7 +6,7 @@ import { gateSuites } from '../../scripts/gate-suites';
 for (const run of ['pr', 'main', 'tag:v0.4.0-alpha.1']) {
   test(`expands the actual pipeline for ${run}`, () => {
     const plan = buildPlan(lintRules(readPipelineInput()), readSampleVariables(), run);
-    expect([...new Set(plan.map(step => step.stage))]).toEqual(['Validate', 'Image', 'Deploy']);
+    expect([...new Set(plan.map(step => step.stage))]).toEqual(['Validate', 'Image', 'Infrastructure', 'Deploy']);
     const deploy = plan.filter(step => step.stage === 'Deploy' && !step.command.includes('playwright install') && step.command !== 'bun install --frozen-lockfile');
     expect(deploy.every(step => step.enabled === run.startsWith('tag:'))).toBe(true);
     const deployAzure = plan.filter(step => step.stage === 'Deploy' && step.kind === 'azure');

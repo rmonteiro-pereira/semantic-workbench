@@ -1,3 +1,4 @@
+import { readDeploymentParameters, validateDeploymentParameters } from './deploy-bicep';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -219,4 +220,27 @@ function revisionName(value: unknown): string {
   const name = object(value, 'update').properties?.latestRevisionName;
   if (typeof name !== 'string' || !name) throw Error('Azure update returned no revision name');
   return name;
+}
+
+/** Reads deployment names from the same environment parameters used by infrastructure. */
+export async function bicepTarget(target: Target, path: string, command = runCommand): Promise<Target> {
+  const parameters = await readDeploymentParameters(path, command);
+  validateDeploymentParameters(parameters);
+  const names = parameters.names.value;
+  const values = {
+    ACR_NAME: names.registry,
+    ACA_ENVIRONMENT: names.environment,
+    ACA_NAME: names.app,
+    APP_IDENTITY_NAME: names.identity,
+    KEY_VAULT_NAME: names.vault,
+    ENTRA_TENANT_ID: parameters.entraTenantId.value,
+    ENTRA_CLIENT_ID: parameters.entraClientId.value,
+    SW_PUBLIC_URL: parameters.publicUrl.value,
+  };
+  for (const [name, value] of Object.entries(values)) {
+    if (target[name as keyof Target] !== value) {
+      throw Error(`Bicep parameters differ from variable group: ${name}`);
+    }
+  }
+  return { ...target, ...values, ACA_INTERNAL: String(parameters.internal.value) };
 }
