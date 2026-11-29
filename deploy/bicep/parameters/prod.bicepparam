@@ -19,7 +19,7 @@ param entraTenantId = 'REPLACE_TENANT_ID'
 param entraClientId = 'REPLACE_CLIENT_ID'
 param publicUrl = 'https://REPLACE_HOST.example.invalid'
 param bootstrapAdmins = ['REPLACE_VERIFIED_ADMIN']
-param allowedPrincipals = ['REPLACE_ENTRA_PRINCIPAL_ID']
+param allowedPrincipals = ['REPLACE_VERIFIED_ADDRESS_OR_STABLE_ID']
 param secretNames = {
   SW_SESSION_KEY: 'REPLACE_SESSION_SECRET_NAME'
   SW_OIDC_CLIENT_SECRET: 'REPLACE_OIDC_SECRET_NAME'

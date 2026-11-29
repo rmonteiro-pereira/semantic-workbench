@@ -11,6 +11,7 @@ param entraTenantId string
 param entraClientId string
 param publicUrl string
 param bootstrapAdmins array
+param allowedPrincipals array
 param secretNames object
 
 var settings = {
@@ -28,6 +29,7 @@ var settings = {
   SW_API_AUDIENCE: entraClientId
   SW_OIDC_ISSUER: 'https://login.microsoftonline.com/${entraTenantId}/v2.0'
   SW_BOOTSTRAP_ADMINS: join(bootstrapAdmins, ',')
+  SW_ALLOWED_PRINCIPALS: join(allowedPrincipals, ',')
 }
 
 resource app 'Microsoft.App/containerApps@2026-07-01' = {

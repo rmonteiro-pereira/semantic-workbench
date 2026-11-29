@@ -100,6 +100,7 @@ Configure the app using **Revisions**, **Scale**, **Ingress**, **Volumes**, **Id
 | Credential | Certificate (preferred): `SW_OIDC_CLIENT_CERTIFICATE_KEY` secret reference and `SW_OIDC_CLIENT_CERTIFICATE_THUMBPRINT`; or `SW_OIDC_CLIENT_ASSERTION=managed-identity`; or `SW_OIDC_CLIENT_SECRET` secret reference |
 | Agents | `SW_API_AUDIENCE=<client>` (the `aud` of version 2 access tokens) |
 | Sessions | `SW_SESSION_KEY` references `sw-session-key` |
+| Sign-in admission | `SW_ALLOWED_PRINCIPALS` is an optional comma-separated list of verified addresses or stable identity IDs; non-listed people are refused at sign-in |
 | Bootstrap | `SW_BOOTSTRAP_ADMINS` contains at least one verified address or stable tenant/object ID |
 
 Use **Container Apps → Edit and deploy** for these settings. CLI counterparts are
@@ -130,10 +131,11 @@ Container Apps secret names, and each mapping must use a distinct secret name. T
 credential path uses an Entra client secret stored in the vault.
 
 `bootstrapAdmins` contains the verified addresses or stable IDs described in the settings table.
-`allowedPrincipals` records the principal object IDs for the separate Entra enterprise application
-assignment step; the deployment returns this list for the operator. It does not enforce entry
-access or create Workbench grants. Set **Assignment required?** and assign these principals as
-explained under [Entry and internal permissions](#entry-and-internal-permissions).
+`allowedPrincipals` maps verified e-mail addresses or stable identity IDs to the comma-separated
+`SW_ALLOWED_PRINCIPALS` sign-in allow-list. An empty array disables that additional restriction.
+Admission creates no Workbench grant; project and administrative permissions remain separate.
+Entra enterprise application assignments are also separate; see
+[Entry and internal permissions](#entry-and-internal-permissions).
 
 The subnet must be dedicated and delegated to `Microsoft.App/environments`, with the address
 space, DNS and outbound access required by Container Apps. `internal=true` creates an environment

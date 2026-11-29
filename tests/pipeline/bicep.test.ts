@@ -73,6 +73,9 @@ test.skipIf(!compilerPresent)('compiled ARM preserves network, secret, role and 
   expect(app.properties.configuration.ingress.allowInsecure).toBe(false);
   expect(app.properties.configuration.ingress.targetPort).toBe(4310);
   expect(registry.properties.adminUserEnabled).toBe(false);
+  const appTemplate = moduleTemplate(root, 'container-app');
+  expect(appTemplate.variables.settings.SW_ALLOWED_PRINCIPALS).toBe("[join(parameters('allowedPrincipals'), ',')]");
+  expect(modules.find(module => module.name === 'container-app').properties.parameters.allowedPrincipals.value).toBe("[parameters('allowedPrincipals')]");
   expect(environment.properties.vnetConfiguration.infrastructureSubnetId).toBe("[parameters('subnetId')]");
   expect(app.identity.type).toBe('UserAssigned');
   expect(Object.keys(app.identity.userAssignedIdentities)).toEqual(["[parameters('identityId')]"]);

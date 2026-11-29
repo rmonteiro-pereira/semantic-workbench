@@ -13,7 +13,7 @@ param entraClientId string
 param publicUrl string
 @minLength(1)
 param bootstrapAdmins array
-@description('Entra enterprise application assignments to configure separately; these are not Workbench grants.')
+@description('Verified e-mail addresses or stable identity IDs admitted at sign-in; empty disables the additional allow-list.')
 param allowedPrincipals array
 @description('Environment variable names mapped to existing Key Vault secret names; must include SW_SESSION_KEY and SW_OIDC_CLIENT_SECRET.')
 param secretNames object
@@ -90,9 +90,9 @@ module app 'modules/container-app.bicep' = if (provisionApp) {
     entraClientId: entraClientId
     publicUrl: publicUrl
     bootstrapAdmins: bootstrapAdmins
+    allowedPrincipals: allowedPrincipals
     secretNames: secretNames
   }
 }
 
 output appName string = names.app
-output entryPrincipals array = allowedPrincipals
