@@ -1,8 +1,9 @@
 // Reads the server's environment once at start-up. Local mode needs nothing; server mode needs a
 // complete identity provider configuration, and any missing or unsafe value stops the start.
-// Reading is pure except for one probe: SW_BRAND_DIR is checked with statSync so a folder that is
-// named but missing is reported with the other problems instead of silently showing the default.
+// Configured brand folders and private edge credentials are checked before listening, so missing
+// or unsafe files are reported with the other configuration problems.
 import { statSync } from 'node:fs';
+import { readIngressSettings, type IngressSettings } from './ingress';
 
 import { readObservability, type ObservabilitySettings } from './observability/settings';
 import { readUsageSettings, type UsageSettings } from './usage/usage-settings';
@@ -48,6 +49,8 @@ export type LocalConfig = CommonConfig & { mode: 'local' };
 /** Configuration of the team mode with OpenID Connect sign-in. */
 export type ServerConfig = CommonConfig & {
   mode: 'server';
+  /** Optional admission controls applied before routing and session creation. */
+  ingress: IngressSettings;
   /** External origin of the workbench, without a trailing slash. */
   publicUrl: string;
   oidc: {
@@ -199,6 +202,7 @@ function readServer(env: Env, common: CommonConfig, problems: ConfigProblem[]): 
   return {
     ...common,
     mode: 'server',
+    ingress: readIngressSettings(env, problems),
     publicUrl: publicUrl ?? '',
     oidc: {
       issuer,

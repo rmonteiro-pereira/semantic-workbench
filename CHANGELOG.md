@@ -6,6 +6,10 @@ not configure a production deployment.
 
 ## Unreleased
 
+- Optional sign-in allow-list for verified addresses or stable IDs, with session-free audited refusals.
+- Optional private edge header admission before routing, with a health probe exemption.
+- HSTS on every server-mode response, including probes and listener errors.
+
 - Server MCP person connections: registered programs, session-bound opaque tokens, scope filtering,
   replay revocation, personal connection controls and Admin registration/revocation sections.
   The stdio bridge uses a private rotating token file. Receipt retries follow the current

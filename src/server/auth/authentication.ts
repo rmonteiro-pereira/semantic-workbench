@@ -277,6 +277,7 @@ export async function createServerAuthentication(ws: Workspace, config: ServerCo
   }
   async function callback(request: Request): Promise<Response> {
     let returnTo = '/';
+    let refusedPrincipal: Principal | null = null;
     let response: Response;
     try {
       const attempt = attempts.consume(readCookie(request, cookieName(config.publicUrl, 'auth')));
@@ -284,7 +285,13 @@ export async function createServerAuthentication(ws: Workspace, config: ServerCo
       const url = new URL(request.url);
       const callbackUrl = new URL('/auth/callback' + url.search, config.publicUrl);
       const identity = await withSpan('auth.callback.token-exchange', {}, () => client.callback(callbackUrl, attempt));
-      const principal = await withSpan('auth.callback.resolve-principal', {}, () => principalFor(identity.principal, identity.tokens, request));
+      const candidate = identity.principal;
+      const allowed = config.ingress.allowedPrincipals;
+      if (allowed && !allowed.ids.includes(candidate.id) && !(candidate.verifiedEmail && allowed.emails.includes(candidate.verifiedEmail.toLowerCase()))) {
+        refusedPrincipal = { ...candidate, grants: [], deactivated: false };
+        throw new SignInError('principal-not-allowed');
+      }
+      const principal = await withSpan('auth.callback.resolve-principal', {}, () => principalFor(candidate, identity.tokens, request));
       recordDirectoryFailure(principal, request);
       ws.state.recordUser(principal, new Date().toISOString());
       const denied = principal.deactivated || !principal.grants.length;
@@ -312,7 +319,7 @@ export async function createServerAuthentication(ws: Workspace, config: ServerCo
       logFailure(request, failure);
       const refused = recordOrRefuse({
         action: 'signIn',
-        principal: null,
+        principal: refusedPrincipal,
         outcome: 'refused',
         reason: failure.reason,
         request,

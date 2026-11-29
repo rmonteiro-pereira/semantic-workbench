@@ -4,6 +4,7 @@ import { log } from './observability/log';
 
 /** What the listener needs from the process that starts it. */
 export type ListenerSettings = {
+  serverMode?: boolean;
   hostname: string;
   port: number;
   fetch: (request: Request) => Response | Promise<Response>;
@@ -28,7 +29,8 @@ export function serveOptions(settings: ListenerSettings) {
     idleTimeout: IDLE_TIMEOUT_SECONDS,
     error: (error: Error) => {
       log.failure('http.listener-error', error);
-      return Response.json({ error: 'Internal error.' }, { status: 500 });
+      const headers = settings.serverMode ? { 'Strict-Transport-Security': 'max-age=31536000' } : undefined;
+      return Response.json({ error: 'Internal error.' }, { status: 500, headers });
     },
   };
 }
