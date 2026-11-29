@@ -47,12 +47,19 @@
   border-radius: 6px;
   background: var(--color-surface);
 }
-/* A select keeps the native element and its arrow for keyboard and screen-reader use, but takes
-   the app's type and colours instead of the browser's own font. */
-.admin-scope select {
-  font-family: var(--font-sans);
+/* Every Admin text field, whether a plain input, a wrapping field or a select, writes in the face
+   the workbench gives its inputs and at the size of the label above it, so fields side by side
+   read alike. */
+.admin-scope input:not([type='checkbox'], [type='radio']),
+.admin-scope select,
+.admin-scope textarea {
+  font-family: system-ui, sans-serif;
   font-size: inherit;
   line-height: inherit;
+}
+/* A select keeps the native element and its arrow for keyboard and screen-reader use, but takes
+   the app's colours instead of the browser's own. */
+.admin-scope select {
   color: var(--color-text);
 }
 .admin-scope select:hover:not(:disabled) {
@@ -542,9 +549,6 @@
   resize: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: var(--font-sans);
-  font-size: inherit;
-  line-height: inherit;
 }
 /* The whole chosen value, written under a select that is too narrow to show it. */
 .admin-field-choice {

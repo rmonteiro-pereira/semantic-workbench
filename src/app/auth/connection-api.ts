@@ -7,7 +7,9 @@ export type { ConnectionView };
 /** Reads connection metadata and rejects malformed successful replies. */
 export async function loadConnections(administrator = false): Promise<ConnectionView[]> {
   const response = await apiFetch(administrator ? '/api/admin/connections' : '/api/connections');
-  if (response.status !== 200) throw new Error('Connections could not be loaded. Try again.');
+  // The message is only the reason: the section status already says the connections did not load
+  // and offers the retry, so repeating either would read twice.
+  if (response.status !== 200) throw new Error(`The server answered with status ${response.status}.`);
   const body: unknown = await response.json();
   if (!Array.isArray(body)) throw new Error('The server returned invalid connections.');
   return body.map(entry => {
