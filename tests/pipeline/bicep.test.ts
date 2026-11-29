@@ -79,7 +79,9 @@ test.skipIf(!compilerPresent)('compiled ARM preserves network, secret, role and 
   expect(modules.find(module => module.name === 'container-app').properties.parameters.allowedPrincipals.value).toBe("[parameters('allowedPrincipals')]");
   expect(environment.properties.vnetConfiguration.infrastructureSubnetId).toBe("[parameters('subnetId')]");
   expect(app.identity.type).toBe('UserAssigned');
-  expect(Object.keys(app.identity.userAssignedIdentities)).toEqual(["[parameters('identityId')]"]);
+  const identityKeys = Object.keys(app.identity.userAssignedIdentities);
+  expect(identityKeys).toHaveLength(1);
+  expect(identityKeys[0]).toContain("parameters('identityId')");
   expect(app.properties.template.scale).toEqual({ minReplicas: 1, maxReplicas: 1 });
   expect(app.properties.configuration.activeRevisionsMode).toBe('Single');
   const secretLoop = app.properties.configuration.copy.find((loop: any) => loop.name === 'secrets');

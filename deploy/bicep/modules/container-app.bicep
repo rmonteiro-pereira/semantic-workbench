@@ -27,10 +27,57 @@ var settings = {
   SW_ENTRA_TENANT_ID: entraTenantId
   SW_OIDC_CLIENT_ID: entraClientId
   SW_API_AUDIENCE: entraClientId
-  SW_OIDC_ISSUER: 'https://login.microsoftonline.com/${entraTenantId}/v2.0'
+  SW_OIDC_ISSUER: '${environment().authentication.loginEndpoint}${entraTenantId}/v2.0'
   SW_BOOTSTRAP_ADMINS: join(bootstrapAdmins, ',')
   SW_ALLOWED_PRINCIPALS: join(allowedPrincipals, ',')
 }
+
+// Bicep allows loops only at the top of a variable or property value, so the
+// container's environment and probes are built here and referenced below.
+var plainSettings = [
+  for entry in items(settings): {
+    name: entry.key
+    value: entry.value
+  }
+]
+
+var secretSettings = [
+  for entry in items(secretNames): {
+    name: entry.key
+    secretRef: entry.value
+  }
+]
+
+var probeChecks = [
+  {
+    type: 'Startup'
+    path: '/healthz'
+    failures: 60
+  }
+  {
+    type: 'Liveness'
+    path: '/healthz'
+    failures: 3
+  }
+  {
+    type: 'Readiness'
+    path: '/readyz'
+    failures: 3
+  }
+]
+
+var probes = [
+  for probe in probeChecks: {
+    type: probe.type
+    httpGet: {
+      path: probe.path
+      port: 4310
+      scheme: 'HTTP'
+    }
+    periodSeconds: 10
+    failureThreshold: probe.failures
+  }
+]
 
 resource app 'Microsoft.App/containerApps@2026-07-01' = {
   name: name
@@ -56,11 +103,13 @@ resource app 'Microsoft.App/containerApps@2026-07-01' = {
           identity: identityId
         }
       ]
-      secrets: [for entry in items(secretNames): {
+      secrets: [
+        for entry in items(secretNames): {
           name: entry.value
           keyVaultUrl: '${vaultUri}secrets/${entry.value}'
           identity: identityId
-        }]
+        }
+      ]
     }
     template: {
       scale: {
@@ -75,45 +124,14 @@ resource app 'Microsoft.App/containerApps@2026-07-01' = {
             cpu: 1
             memory: '2Gi'
           }
-          env: concat([for entry in items(settings): {
-              name: entry.key
-              value: entry.value
-            }], [for entry in items(secretNames): {
-              name: entry.key
-              secretRef: entry.value
-            }])
+          env: concat(plainSettings, secretSettings)
           volumeMounts: [
             {
               volumeName: 'workspace'
               mountPath: '/data'
             }
           ]
-          probes: [for probe in [
-              {
-                type: 'Startup'
-                path: '/healthz'
-                failures: 60
-              }
-              {
-                type: 'Liveness'
-                path: '/healthz'
-                failures: 3
-              }
-              {
-                type: 'Readiness'
-                path: '/readyz'
-                failures: 3
-              }
-            ]: {
-              type: probe.type
-              httpGet: {
-                path: probe.path
-                port: 4310
-                scheme: 'HTTP'
-              }
-              periodSeconds: 10
-              failureThreshold: probe.failures
-            }]
+          probes: probes
         }
       ]
       volumes: [
