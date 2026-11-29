@@ -50,10 +50,15 @@ The endpoint, the metadata, `/oauth/authorize` and `/oauth/token` are served onl
 start (already). Registered client redirects are HTTPS, or loopback HTTP for a program on the person's own machine,
 as the native-app OAuth standard (RFC 8252) requires: a command-line client cannot receive an HTTPS callback.
 
-### US3 Only the edge may reach the app (P2)
+### US3 Only the edge may reach the app, and only listed people may sign in (P1)
 
 An optional setting names a header and a secret file; when set, the server refuses any request without the header
 value (constant-time comparison), so a port reachable from the host network cannot bypass the edge.
+
+An optional allow-list `SW_ALLOWED_PRINCIPALS` (verified e-mail addresses or stable identity ids, comma
+separated): when set, a person who signs in but is not on it is refused at the sign-in callback, no session is
+created and the refusal is audited. A provider may not be able to restrict who signs in (a Keycloak realm that
+brokers Google sign-ins for several apps), so the Workbench must be able to.
 
 ### US4 Deploy on Azure in the company network (P1)
 
