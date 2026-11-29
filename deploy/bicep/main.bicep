@@ -4,6 +4,12 @@ param location string = resourceGroup().location
 param names object
 param subnetId string
 param internal bool = true
+@description('Use private endpoints and disable public access to Storage, Key Vault and the registry.')
+param enablePrivateEndpoints bool = true
+@description('Existing dedicated private endpoint subnet, separate from the Container Apps infrastructure subnet.')
+param privateEndpointSubnetId string = ''
+@description('Optional central DNS zone IDs keyed by file, vault and registry. Supply all three to avoid creating zones and links.')
+param existingPrivateDnsZoneIds object = {}
 @description('Disable only for first-time provisioning before the approved image and vault secrets exist.')
 param provisionApp bool = true
 @minLength(1)
@@ -39,6 +45,7 @@ module environment 'modules/environment.bicep' = {
 module storage 'modules/storage.bicep' = {
   name: 'storage'
   params: {
+    enablePrivateEndpoints: enablePrivateEndpoints
     location: location
     name: names.storage
     shareName: names.share
@@ -49,6 +56,7 @@ module storage 'modules/storage.bicep' = {
 module vault 'modules/key-vault.bicep' = {
   name: 'key-vault'
   params: {
+    enablePrivateEndpoints: enablePrivateEndpoints
     location: location
     name: names.vault
     tenantId: entraTenantId
@@ -57,8 +65,20 @@ module vault 'modules/key-vault.bicep' = {
 module registry 'modules/registry.bicep' = {
   name: 'registry'
   params: {
+    enablePrivateEndpoints: enablePrivateEndpoints
     location: location
     name: names.registry
+  }
+}
+module privateEndpoints 'modules/private-endpoints.bicep' = if (enablePrivateEndpoints) {
+  name: 'private-endpoints'
+  params: {
+    location: location
+    subnetId: privateEndpointSubnetId
+    storageId: storage.outputs.id
+    vaultId: vault.outputs.id
+    registryId: registry.outputs.id
+    existingPrivateDnsZoneIds: existingPrivateDnsZoneIds
   }
 }
 module identity 'modules/identity.bicep' = {
@@ -93,6 +113,9 @@ module app 'modules/container-app.bicep' = if (provisionApp) {
     allowedPrincipals: allowedPrincipals
     secretNames: secretNames
   }
+  dependsOn: [
+    privateEndpoints
+  ]
 }
 
 output appName string = names.app

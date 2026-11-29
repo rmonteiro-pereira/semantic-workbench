@@ -1,3 +1,4 @@
+param enablePrivateEndpoints bool = true
 param location string
 param name string
 param shareName string
@@ -12,6 +13,11 @@ resource account 'Microsoft.Storage/storageAccounts@2025-08-01' = {
     name: 'Standard_LRS'
   }
   properties: {
+    publicNetworkAccess: enablePrivateEndpoints ? 'Disabled' : 'Enabled'
+    networkAcls: {
+      defaultAction: enablePrivateEndpoints ? 'Deny' : 'Allow'
+      bypass: 'AzureServices'
+    }
     supportsHttpsTrafficOnly: true
     minimumTlsVersion: 'TLS1_2'
     allowBlobPublicAccess: false
@@ -50,3 +56,5 @@ resource mount 'Microsoft.App/managedEnvironments/storages@2026-07-01' = {
 }
 
 output registeredMountName string = mountName
+
+output id string = account.id

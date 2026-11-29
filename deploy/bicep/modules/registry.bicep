@@ -1,3 +1,4 @@
+param enablePrivateEndpoints bool = true
 param location string
 param name string
 
@@ -8,6 +9,7 @@ resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' = {
     name: 'Premium'
   }
   properties: {
+    publicNetworkAccess: enablePrivateEndpoints ? 'Disabled' : 'Enabled'
     adminUserEnabled: false
     roleAssignmentMode: 'LegacyRegistryPermissions'
     policies: {
@@ -20,3 +22,5 @@ resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' = {
 }
 
 output server string = registry.properties.loginServer
+
+output id string = registry.id
