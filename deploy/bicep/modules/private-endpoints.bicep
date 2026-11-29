@@ -111,7 +111,8 @@ resource vaultZoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups
 }
 
 resource registryZone 'Microsoft.Network/privateDnsZones@2024-06-01' = if (createZones) {
-  name: 'privatelink.${environment().suffixes.acrLoginServer}'
+  // acrLoginServer starts with a dot (.azurecr.io), like keyvaultDns.
+  name: 'privatelink${environment().suffixes.acrLoginServer}'
   location: 'global'
 }
 

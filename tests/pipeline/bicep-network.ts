@@ -28,7 +28,7 @@ function networkValue(value: any, template: any, settings: Record<string, any>):
     last: (values: string[]) => values.at(-1),
     split: (input: string, separator: string) => input.split(separator),
     replace: (input: string, search: string, replacement: string) => input.replace(search, replacement),
-    environment: () => ({ suffixes: { storage: 'core.windows.net', keyvaultDns: '.vault.azure.net', acrLoginServer: 'azurecr.io' } }),
+    environment: () => ({ suffixes: { storage: 'core.windows.net', keyvaultDns: '.vault.azure.net', acrLoginServer: '.azurecr.io' } }),
   };
   return runInNewContext(value.slice(1, -1).replace(/\bif\(/g, 'choose('), functions, { timeout: 100 });
 }
