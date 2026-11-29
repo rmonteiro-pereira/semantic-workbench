@@ -274,3 +274,17 @@ machine, which confirms their earlier failures were load. No timeout or limit wa
 
 Compile-scale alone, candidate against `main`: tessera 24.67 s against 23.18 s and 23.43 s; the compile test's
 whole-test time 66 s against 65.6 s and 66.5 s. Both well inside the 30 s limit on both sides.
+
+## Targeted gate on `c633fbc0`, after the settings fixes from the final journey (2026-11-29)
+
+`c633fbc0` adds `f30b5024` to `98e990e4`: four source files in Admin and Agent connections (one load-failure sentence
+and one retry action; one face for every Admin text field). Results in `out/gate-021-fix/` (not committed).
+
+| Step | Exit |
+| --- | --- |
+| `bun --bun run check` | 0 |
+| `bun --bun run build` | 0 |
+| Admin, auth and connections unit tests (`tests/admin-*`, `tests/agent-connections-dialog.test.tsx`, `tests/connections`, `tests/auth`) | 0 (1,055 pass, 0 fail) |
+| `test:auth`, `test:ui` | 0 |
+| `test:responsive` | 1, inherited: the same graph-transform assertion fails on `main` |
+| `test:admin` | 1 once: the dry-run result did not appear within the suite's 6 s while midgard ran at load 3.8 from other lanes. Run alone twice right after: exit 0 both times (107 s, 108 s). The wait was not changed. |
