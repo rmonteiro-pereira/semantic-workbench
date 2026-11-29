@@ -9,9 +9,9 @@ const schemaBytes = readFileSync('deploy/azure-devops/schema/service-schema.json
 const schema = JSON.parse(schemaBytes.toString());
 const template = 'deploy/azure-devops/templates/validate-jobs.yml';
 
-test('schema provenance and absence of GitHub automation', () => {
+test('schema provenance and pinned GitHub CI', () => {
   expect(createHash('sha256').update(schemaBytes).digest('hex')).toBe('f00a9630f6550204148634d9a13f634b5750a225559886effe09a751482f0459');
-  expect(existsSync('.github/workflows/')).toBe(false);
+  expect(existsSync('.github/workflows/ci.yml')).toBe(true);
   expect(existsSync('.github/dependabot.yml')).toBe(false);
   expect(readFileSync('scripts/container-check.ts', 'utf8')).toContain("import { gateSuites } from './gate-suites'");
   expect(gateSuites.length).toBeGreaterThan(0);

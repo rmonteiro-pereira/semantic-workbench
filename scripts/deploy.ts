@@ -78,7 +78,7 @@ export function preflight(app: AppSettings, target: Target) {
     ['SW_TRUSTED_PROXY_HOPS', app.env.SW_TRUSTED_PROXY_HOPS === '1'],
     ['SW_PORT', (app.env.SW_PORT ?? '4310') === '4310'],
     ['ingress port', app.port === 4310],
-    ['ingress external', app.ingress.external],
+    ['ingress external', app.ingress.external === (target.ACA_INTERNAL !== 'true')],
     ['ingress HTTPS only', !app.ingress.allowInsecure],
     ['ingress transport', ['auto', 'http', 'http2'].includes(app.ingress.transport)],
     ['ingress CORS', app.ingress.corsOrigins.every(origin => origin === target.SW_PUBLIC_URL)],
@@ -205,7 +205,11 @@ async function main() {
     fakeRelease = fake.fakeRelease;
   } else {
     target = validateTarget(process.env);
-    client = (await import('./deploy-azure')).azureClient(target);
+    const azure = await import('./deploy-azure');
+    if (process.env.BICEP_PARAMETERS) {
+      target = await azure.bicepTarget(target, process.env.BICEP_PARAMETERS);
+    }
+    client = azure.azureClient(target);
   }
   const sourceRef = process.env.SOURCE_REF ?? (values.fake ? 'refs/tags/v0.4.0-alpha.1' : '');
   if (positionals[0] === 'rollback') {

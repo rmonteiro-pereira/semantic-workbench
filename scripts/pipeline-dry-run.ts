@@ -1,3 +1,4 @@
+import { fullValidationJobs } from './pipeline-ci';
 import { readFileSync } from 'node:fs';
 import { dirname, posix } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -175,9 +176,11 @@ function expandJobs(jobs: PipelineNode[], file: string, expansion: Expansion): {
     const path = templatePath(file, job.template);
     if (!documents[path]) throw Error(`Missing template: ${path}`);
     const supplied = Object.fromEntries(Object.entries(job.parameters ?? {}).map(([key, value]) => [key, expand(String(value), parameters, variables)]));
-    return expandJobs(documents[path].jobs, path, {
+    const defaults = Object.fromEntries((documents[path].parameters ?? []).map((parameter: PipelineNode) => [parameter.name, parameter.default]));
+    const jobs = path.endsWith('/validate-jobs.yml') ? fullValidationJobs(documents[path]) : documents[path].jobs;
+    return expandJobs(jobs, path, {
       ...expansion,
-      parameters: { ...parameters, ...supplied },
+      parameters: { ...parameters, ...defaults, ...supplied },
     });
   });
 }
@@ -237,10 +240,10 @@ function planJobs(stage: PipelineNode, expansion: Expansion, placement: StagePla
   });
 }
 
-/** Refuses a plan in which a pull-request validation run would use an Azure service connection. */
+/** Restricts pull-request Azure access to the infrastructure what-if operation. */
 export function assertNoAzureStepsOnPullRequest(plan: PlanStep[], branch: string): void {
   if (!branch.startsWith('refs/pull/')) return;
-  const exposed = plan.filter(step => step.kind === 'azure' && step.enabled);
+  const exposed = plan.filter(step => step.kind === 'azure' && step.enabled && !(step.stage === 'Infrastructure' && step.command === 'bun run infra:azure -- what-if'));
   if (exposed.length) {
     throw Error(`Pull-request runs must not use a service connection: ${exposed[0].command}`);
   }
@@ -287,6 +290,7 @@ export function buildPlan(documents: Record<string, PipelineNode>, sample: Pipel
   const variables = {
     ...sample.variables,
     'Build.SourceBranch': kind.branch,
+    'Build.Reason': kind.branch.startsWith('refs/pull/') ? 'PullRequest' : 'IndividualCI',
     'Build.SourceBranchName': kind.name,
     'System.JobId': 'dry-run',
     'Build.SourceVersion': 'a'.repeat(40),

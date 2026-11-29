@@ -1,9 +1,11 @@
 // Builds the options of the HTTP listener, so what the production server does at its edge is
 // plain data that tests can read.
 import { log } from './observability/log';
+import { HSTS_HEADER } from './static';
 
 /** What the listener needs from the process that starts it. */
 export type ListenerSettings = {
+  serverMode?: boolean;
   hostname: string;
   port: number;
   fetch: (request: Request) => Response | Promise<Response>;
@@ -28,7 +30,8 @@ export function serveOptions(settings: ListenerSettings) {
     idleTimeout: IDLE_TIMEOUT_SECONDS,
     error: (error: Error) => {
       log.failure('http.listener-error', error);
-      return Response.json({ error: 'Internal error.' }, { status: 500 });
+      const headers = settings.serverMode ? { [HSTS_HEADER.name]: HSTS_HEADER.value } : undefined;
+      return Response.json({ error: 'Internal error.' }, { status: 500, headers });
     },
   };
 }

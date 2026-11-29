@@ -7,6 +7,9 @@ guide is the canonical reference for light/dark behavior, palette changes and de
 
 ## The tokens
 
+`--size-touch-target` sets the shared minimum interactive target to 44 px. Server-rendered
+authentication actions use it in both themes.
+
 Names say what a color is for. A name that ends in `-soft` is a tinted background, `-border` is a
 line, `-text` is writing in that hue, and a bare hue name is a solid color for icons, lines and
 fills.

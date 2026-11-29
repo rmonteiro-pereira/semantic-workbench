@@ -66,6 +66,10 @@ const api = await startAuthApi(
   },
 );
 const browser = await chromium.launch();
+if (process.env.CI) {
+  mkdirSync('out/ci', { recursive: true });
+  await browser.startTracing(undefined, { path: 'out/ci/connections-trace.json', screenshots: true });
+}
 const context = await browser.newContext();
 const page = await context.newPage();
 const target = { url, issuer: provider.issuer, graphUrl: provider.graphUrl, kind: 'entra' as const };
@@ -219,7 +223,11 @@ try {
   await Bun.write(join(output, 'manifest.json'), JSON.stringify({ screens: manifest, browser: browser.version(), widths: [320, 768, 1280], themes: ['light', 'dark'] }, null, 2));
   console.log(`Connections browser check: ${manifest.length} screens passed; consent redirects, masked setup result, dialog and Admin states.`);
 } finally {
-  await browser.close();
+  try {
+    if (process.env.CI) await browser.stopTracing();
+  } finally {
+    await browser.close();
+  }
   await api.stop();
   await provider.stop();
   callback.stop(true);

@@ -3392,7 +3392,12 @@ ${publish}`;
       'condition: succeeded()',
       /main or tags only/,
     ],
-    ['azure-pipelines.yml', 'production: true', 'production: false', /production dependencies only/],
+    [
+      'azure-pipelines.yml',
+      'production: true\n                - template: deploy/azure-devops/templates/deploy-steps.yml',
+      'production: false\n                - template: deploy/azure-devops/templates/deploy-steps.yml',
+      /production dependencies only/,
+    ],
     [
       'azure-pipelines-rollback.yml',
       '                    ROLLBACK_TARGET: ${{ parameters.target }}\n',

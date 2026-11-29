@@ -4,7 +4,9 @@ trigger:
     include: [main]
   tags:
     include: ['v*']
-pr: none
+pr:
+  branches:
+    include: [main]
 parameters:
   - name: variableGroup
     type: string
@@ -21,6 +23,9 @@ parameters:
   - name: deployEnvironment
     type: string
     default: production
+  - name: bicepParameters
+    type: string
+    default: deploy/bicep/parameters/prod.bicepparam
   - name: agentPool
     type: string
     default: ''
@@ -36,17 +41,55 @@ pool:
     vmImage: ${{ parameters.vmImage }}
 stages:
   - stage: Validate
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
     jobs:
       - template: deploy/azure-devops/templates/validate-jobs.yml
   - stage: Image
     dependsOn: Validate
+    condition: in(dependencies.Validate.result, 'Succeeded', 'Skipped')
     jobs:
       - template: deploy/azure-devops/templates/image-jobs.yml
         parameters:
           acrServiceConnection: ${{ parameters.acrServiceConnection }}
           acrPullServiceConnection: ${{ parameters.acrPullServiceConnection }}
-  - stage: Deploy
+  - stage: Infrastructure
     dependsOn: Image
+    condition: and(succeeded(), or(eq(variables['Build.Reason'], 'PullRequest'), eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/tags/v')))
+    jobs:
+      - deployment: infrastructure
+        environment: ${{ parameters.deployEnvironment }}
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: deploy/azure-devops/templates/setup-steps.yml
+                  parameters:
+                    browsers: false
+                    production: true
+                - task: AzureCLI@2
+                  displayName: Bicep pull request what-if
+                  condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+                  inputs:
+                    azureSubscription: ${{ parameters.deployServiceConnection }}
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: false
+                    inlineScript: bun run infra:azure -- what-if
+                  env:
+                    BICEP_PARAMETERS: ${{ parameters.bicepParameters }}
+                - task: AzureCLI@2
+                  displayName: Reconcile Bicep before image promotion
+                  condition: and(succeeded(), or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), startsWith(variables['Build.SourceBranch'], 'refs/tags/v')))
+                  inputs:
+                    azureSubscription: ${{ parameters.deployServiceConnection }}
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: false
+                    inlineScript: bun run infra:azure -- deploy
+                  env:
+                    BICEP_PARAMETERS: ${{ parameters.bicepParameters }}
+  - stage: Deploy
+    dependsOn: [Image, Infrastructure]
     condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/tags/v'))
     lockBehavior: runLatest
     variables:
@@ -65,3 +108,4 @@ stages:
                 - template: deploy/azure-devops/templates/deploy-steps.yml
                   parameters:
                     deployServiceConnection: ${{ parameters.deployServiceConnection }}
+                    bicepParameters: ${{ parameters.bicepParameters }}

@@ -79,7 +79,7 @@ for this rebuildable index when the durable data root is a network share.
 | `SW_OIDC_ISSUER` | Provider issuer; HTTPS outside loopback development |
 | `SW_OIDC_CLIENT_ID` | Workbench application/client ID |
 | `SW_SESSION_KEY` | 32 random bytes encoded as base64 |
-| `SW_BOOTSTRAP_ADMINS` | Nonempty comma-separated verified addresses or stable IDs |
+| `SW_BOOTSTRAP_ADMINS` | Nonempty comma-separated verified addresses or stable IDs, in the same format as `SW_ALLOWED_PRINCIPALS`; an empty entry or an entry with spaces stops startup |
 
 Generate a session key once and retain it securely:
 
@@ -140,6 +140,24 @@ federated credential and the platform identity endpoint; the string alone does n
 | `SW_GRAPH_URL` | `https://graph.microsoft.com`; permitted directory endpoint |
 | `SW_API_AUDIENCE` | Unset/empty; refuses all agent bearer tokens |
 | `SW_TRUSTED_PROXY_HOPS` | `0`; whole number from 0 to 5 |
+| `SW_ALLOWED_PRINCIPALS` | Unset allows current sign-in behavior; comma-separated verified e-mail addresses (case-insensitive) or exact stable identity IDs |
+| `SW_EDGE_HEADER` | Optional HTTP header name; requires `SW_EDGE_SECRET_FILE` |
+| `SW_EDGE_SECRET_FILE` | Optional private file holding the exact edge header value; requires `SW_EDGE_HEADER` |
+
+An explicitly empty allow-list or an empty entry is invalid. Unlisted people receive a sign-in
+refusal with no session and one audit record. An unverified address never matches an address entry;
+a stable identity ID can still match. The list applies equally to Entra and Keycloak/generic OIDC.
+Existing roles still determine access after admission.
+
+The edge file must be a readable regular file owned by the server user, with no group or other
+permissions (for example mode `0600`). Symlinks are refused. Write one nonempty printable ASCII
+value without whitespace or a trailing newline. The value is loaded at startup; restart after
+rotation. Never log it. Requests missing the exact value receive an empty `403` before routing;
+only `/healthz` is exempt, so configure readiness probes to send the header. Header names are
+case-insensitive, values are case-sensitive, and values are compared in constant time after hashing.
+These admission settings apply in server mode. Every server response includes
+`Strict-Transport-Security: max-age=31536000`, including API, OAuth, metadata, probes and errors.
+Local mode does not add HSTS.
 
 Default OIDC scopes are `openid profile email offline_access`. Entra adds
 `api://<client ID>/access_as_user` so its access token can support on-behalf-of exchange.
@@ -231,7 +249,7 @@ Exporter usage-reporting switches are set by application code, not required oper
 
 ## Container defaults and build identity
 
-The image sets `DATA_DIR=/data`, `SW_CACHE_DIR=/tmp/sw-cache`, `SW_SERVE_STATIC=1`,
+The image uses a temporary `sw-cache` directory for `SW_CACHE_DIR` and sets `DATA_DIR=/data`, `SW_SERVE_STATIC=1`,
 `SW_IN_CONTAINER=1` and `SW_PORT=4310`. Local mode retains loopback binding and host networking.
 A network-facing shared server sets `SW_MODE=server`, a public HTTPS origin and the intended host,
 commonly `0.0.0.0` behind its configured ingress.

@@ -1,140 +1,234 @@
+parameters:
+  - name: profile
+    type: string
+    default: full
+    values: [full, ci]
 jobs:
-  - job: verify
-    steps:
-      - template: setup-steps.yml
-      - bash: bun run ci:validate -- --step verify
-      - task: PublishTestResults@2
-        condition: always()
-        inputs:
-          testResultsFormat: JUnit
-          testResultsFiles: out/ci/*.xml
-          failTaskOnFailedTests: true
-  - job: mutation
-    steps:
-      - template: setup-steps.yml
-      - bash: bun run ci:validate -- --step mutation
-      - task: PublishTestResults@2
-        condition: always()
-        inputs:
-          testResultsFormat: JUnit
-          testResultsFiles: out/ci/*.xml
-          failTaskOnFailedTests: true
-  - job: browser
-    strategy:
-      matrix:
-        auth:
-          suite: test:auth
-        two_editors:
-          suite: test:two-editors
-        admin:
-          suite: test:admin
-        ui:
-          suite: test:ui
-        responsive:
-          suite: test:responsive
-        edges:
-          suite: test:edges
-        grouping_validation:
-          suite: test:grouping-validation
-        overview_areas:
-          suite: test:overview-areas
-        published_snapshot:
-          suite: test:published-snapshot
-        examples_ui:
-          suite: test:examples:ui
-        projects:
-          suite: test:projects
-        trash:
-          suite: test:trash
-        sidebar:
-          suite: test:sidebar
-        metrics:
-          suite: test:metrics
-        graph:
-          suite: test:graph
-        editor:
-          suite: test:editor
-        item_edit:
-          suite: test:item-edit
-        item_diff:
-          suite: test:item-diff
-        addresses:
-          suite: test:addresses
-        mcp:
-          suite: test:mcp:browser
-        rdf_edit:
-          suite: test:rdf-edit
-        validation:
-          suite: test:validation
-        scm:
-          suite: test:scm
-        odcs:
-          suite: test:odcs
-        lineage:
-          suite: test:lineage
-        autosave:
-          suite: test:autosave
-        sql:
-          suite: test:sql
-        git_setup:
-          suite: test:git-setup
-        monorepo:
-          suite: test:monorepo
-        dialogs:
-          suite: test:dialogs
-        telemetry:
-          suite: test:telemetry
-        terminology:
-          suite: test:terminology
-        mappings_layout:
-          suite: test:mappings-layout
-        clipping:
-          suite: test:clipping
-        mapping_graph:
-          suite: test:mapping-graph
-        back_history:
-          suite: test:back-history
-        tessera:
-          suite: test:tessera
-        usage_traffic:
-          suite: test:usage-traffic
-        proposals:
-          suite: test:proposals
-        theme:
-          suite: test:theme
-        brand:
-          suite: test:brand
-        connections:
-          suite: test:connections
-        attributes:
-          suite: test:attributes
-        compile:
-          suite: test:compile
-        mesh:
-          suite: test:mesh
-        acp:
-          suite: test:acp
-    steps:
-      - template: setup-steps.yml
-      - bash: bun run ci:validate -- --step browser --suite $(suite)
-      - task: PublishTestResults@2
-        condition: always()
-        inputs:
-          testResultsFormat: JUnit
-          testResultsFiles: out/ci/*.xml
-          failTaskOnFailedTests: true
-      - task: PublishPipelineArtifact@1
-        condition: failed()
-        inputs:
-          targetPath: out/ci/screenshots
-          artifact: screenshots-$(System.JobId)
-  - job: pipeline
-    steps:
-      - template: setup-steps.yml
-      - bash: bun run ci:validate -- --step pipeline
-      - task: PublishTestResults@2
-        condition: always()
-        inputs:
-          testResultsFormat: JUnit
-          testResultsFiles: out/ci/*.xml
-          failTaskOnFailedTests: true
+  - ${{ if eq(parameters.profile, 'full') }}:
+      - job: verify
+        steps:
+          - template: setup-steps.yml
+            parameters:
+              bicep: true
+          - bash: bun run ci:validate -- --step verify
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/*.xml
+              failTaskOnFailedTests: true
+      - job: mutation
+        steps:
+          - template: setup-steps.yml
+          - bash: bun run ci:validate -- --step mutation
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/*.xml
+              failTaskOnFailedTests: true
+      - job: browser
+        strategy:
+          matrix:
+            auth:
+              suite: test:auth
+            two_editors:
+              suite: test:two-editors
+            admin:
+              suite: test:admin
+            ui:
+              suite: test:ui
+            responsive:
+              suite: test:responsive
+            edges:
+              suite: test:edges
+            grouping_validation:
+              suite: test:grouping-validation
+            overview_areas:
+              suite: test:overview-areas
+            published_snapshot:
+              suite: test:published-snapshot
+            examples_ui:
+              suite: test:examples:ui
+            projects:
+              suite: test:projects
+            trash:
+              suite: test:trash
+            sidebar:
+              suite: test:sidebar
+            metrics:
+              suite: test:metrics
+            graph:
+              suite: test:graph
+            editor:
+              suite: test:editor
+            item_edit:
+              suite: test:item-edit
+            item_diff:
+              suite: test:item-diff
+            addresses:
+              suite: test:addresses
+            mcp:
+              suite: test:mcp:browser
+            rdf_edit:
+              suite: test:rdf-edit
+            validation:
+              suite: test:validation
+            scm:
+              suite: test:scm
+            odcs:
+              suite: test:odcs
+            lineage:
+              suite: test:lineage
+            autosave:
+              suite: test:autosave
+            sql:
+              suite: test:sql
+            git_setup:
+              suite: test:git-setup
+            monorepo:
+              suite: test:monorepo
+            dialogs:
+              suite: test:dialogs
+            telemetry:
+              suite: test:telemetry
+            terminology:
+              suite: test:terminology
+            mappings_layout:
+              suite: test:mappings-layout
+            clipping:
+              suite: test:clipping
+            mapping_graph:
+              suite: test:mapping-graph
+            back_history:
+              suite: test:back-history
+            tessera:
+              suite: test:tessera
+            usage_traffic:
+              suite: test:usage-traffic
+            proposals:
+              suite: test:proposals
+            theme:
+              suite: test:theme
+            brand:
+              suite: test:brand
+            connections:
+              suite: test:connections
+            attributes:
+              suite: test:attributes
+            compile:
+              suite: test:compile
+            mesh:
+              suite: test:mesh
+            acp:
+              suite: test:acp
+        steps:
+          - template: setup-steps.yml
+          - bash: bun run ci:validate -- --step browser --suite $(suite)
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/*.xml
+              failTaskOnFailedTests: true
+          - task: PublishPipelineArtifact@1
+            condition: failed()
+            inputs:
+              targetPath: out/ci/screenshots
+              artifact: screenshots-$(System.JobId)
+      - job: pipeline
+        steps:
+          - template: setup-steps.yml
+          - bash: bun run ci:validate -- --step pipeline
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/*.xml
+              failTaskOnFailedTests: true
+  - ${{ if eq(parameters.profile, 'ci') }}:
+      - job: check
+        timeoutInMinutes: '15'
+        steps:
+          - template: setup-steps.yml
+            parameters:
+              browsers: false
+          - bash: bun run check
+          - bash: bun run pipeline:lint
+          - bash: bun run build
+      - job: unit
+        timeoutInMinutes: '15'
+        strategy:
+          matrix:
+            shard1:
+              shard: 1
+            shard2:
+              shard: 2
+            shard3:
+              shard: 3
+            shard4:
+              shard: 4
+            shard5:
+              shard: 5
+            shard6:
+              shard: 6
+            shard7:
+              shard: 7
+            shard8:
+              shard: 8
+        steps:
+          - template: setup-steps.yml
+            parameters:
+              browsers: true
+              bicep: true
+          - bash: bun test ./tests --shard=$(shard)/8 --reporter=junit --reporter-outfile=out/ci/unit.xml --coverage --coverage-reporter=lcov --coverage-dir=out/ci/coverage
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/unit.xml
+              failTaskOnFailedTests: true
+              failTaskOnMissingResultsFile: true
+          - task: PublishCodeCoverageResults@2
+            condition: always()
+            inputs:
+              summaryFileLocation: out/ci/coverage/lcov.info
+              failIfCoverageEmpty: true
+      - job: browser
+        timeoutInMinutes: '15'
+        strategy:
+          matrix:
+            auth:
+              suite: test:auth
+            connections:
+              suite: test:connections
+        steps:
+          - template: setup-steps.yml
+          - bash: bun run ci:validate -- --step browser --suite $(suite)
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/*.xml
+              failTaskOnFailedTests: true
+              failTaskOnMissingResultsFile: true
+          - task: PublishPipelineArtifact@1
+            condition: failed()
+            inputs:
+              targetPath: out/ci
+              artifact: browser-$(System.JobId)
+      - job: bicep
+        timeoutInMinutes: '15'
+        steps:
+          - template: setup-steps.yml
+            parameters:
+              browsers: false
+              bicep: true
+          - bash: bun test ./tests/pipeline/bicep.test.ts --reporter=junit --reporter-outfile=out/ci/bicep.xml
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFormat: JUnit
+              testResultsFiles: out/ci/bicep.xml
+              failTaskOnFailedTests: true
+              failTaskOnMissingResultsFile: true

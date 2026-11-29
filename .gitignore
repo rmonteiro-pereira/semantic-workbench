@@ -9,7 +9,8 @@ out/
 specs/004-ui-polish/screenshots/before/
 .claude/
 .github/*
-# Only the SemVer tagging workflow is tracked; the rest of .github stays local.
+# Only the tracked workflows are kept; the rest of .github stays local.
 !.github/workflows/
 .github/workflows/*
+!.github/workflows/ci.yml
 !.github/workflows/version.yml

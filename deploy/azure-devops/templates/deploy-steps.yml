@@ -1,6 +1,8 @@
 parameters:
   - name: deployServiceConnection
     type: string
+  - name: bicepParameters
+    type: string
 steps:
   - task: AzureCLI@2
     displayName: Rescan approved digest
@@ -21,6 +23,7 @@ steps:
       addSpnToEnvironment: false
       inlineScript: bun run deploy:azure
     env:
+      BICEP_PARAMETERS: ${{ parameters.bicepParameters }}
       SOURCE_REF: $(Build.SourceBranch)
       BUILD_COMMIT: $(Build.SourceVersion)
       IMAGE_DIGEST: $(imageDigest)

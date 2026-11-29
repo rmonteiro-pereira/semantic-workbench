@@ -3,8 +3,7 @@
 Use this guide to prepare an Azure Container Apps target, its identity and storage, and the
 Azure DevOps pipelines that deliver an approved image. These are operator-run instructions:
 reading them, running the app or passing the local quality gate does not provision resources or
-deploy anything. Start target acceptance with fixture data. Resources are provisioned explicitly;
-this repository is not an infrastructure-as-code package.
+deploy anything. Start target acceptance with fixture data. Resources are provisioned explicitly with the Bicep templates below or the portal instructions.
 
 Before starting, read [server operation](../docs/server-mode.md),
 [runtime configuration](../docs/configuration.md) and the
@@ -84,7 +83,7 @@ Configure the app using **Revisions**, **Scale**, **Ingress**, **Volumes**, **Id
 | --- | --- |
 | Revision mode | Single |
 | Replicas | Minimum 1, maximum 1; never scale this shared Git workspace horizontally |
-| Ingress | External HTTPS only, target port 4310: `external` true, `allowInsecure` false, no CORS policy (or only `SW_PUBLIC_URL` as the allowed origin), transport `auto`, `http` or `http2` |
+| Ingress | HTTPS only, target port 4310: `external` false with Bicep `internal=true`, otherwise true; `allowInsecure` false, no CORS policy (or only `SW_PUBLIC_URL` as the allowed origin), transport `auto`, `http` or `http2` |
 | Probes | HTTP liveness `/healthz`, readiness `/readyz`, port 4310; allow startup recovery |
 | Volume | AzureFile or NfsAzureFile mounted at `/data`, using the registered share |
 | Identity | Attach `id-sw-app`; registry pull uses this same identity |
@@ -101,6 +100,7 @@ Configure the app using **Revisions**, **Scale**, **Ingress**, **Volumes**, **Id
 | Credential | Certificate (preferred): `SW_OIDC_CLIENT_CERTIFICATE_KEY` secret reference and `SW_OIDC_CLIENT_CERTIFICATE_THUMBPRINT`; or `SW_OIDC_CLIENT_ASSERTION=managed-identity`; or `SW_OIDC_CLIENT_SECRET` secret reference |
 | Agents | `SW_API_AUDIENCE=<client>` (the `aud` of version 2 access tokens) |
 | Sessions | `SW_SESSION_KEY` references `sw-session-key` |
+| Sign-in admission | `SW_ALLOWED_PRINCIPALS` is an optional comma-separated list of verified addresses or stable identity IDs; non-listed people are refused at sign-in |
 | Bootstrap | `SW_BOOTSTRAP_ADMINS` contains at least one verified address or stable tenant/object ID |
 
 Use **Container Apps → Edit and deploy** for these settings. CLI counterparts are
@@ -112,6 +112,106 @@ For optional agent audience, GitHub OAuth, committer and group configuration use
 platform references. Deployment preflight names drift before promoting or updating an image,
 including ingress that allows plain HTTP, a CORS policy for another origin, and an app
 `SW_PUBLIC_URL` that differs from the variable group.
+
+## Deploy no Azure (Bicep)
+
+Use `bicep/main.bicep` to provision the resource group contents. It composes monitoring,
+a subnet-attached Container Apps environment, SMB Azure Files, RBAC Key Vault, a registry,
+a user-assigned identity with its two resource-scoped roles, and the container app. The resource
+group, VNet subnet, Entra registrations, enterprise application assignments and secret contents
+are prerequisites managed separately. No template accepts or stores a secret value.
+
+Replace every placeholder in `bicep/parameters/dev.bicepparam` or `prod.bicepparam` before use.
+Keep the `names` object consistent with the existing variable group's registry, app, environment,
+identity and vault names. `image` must identify an approved image by `@sha256:` digest in that
+registry. `secretNames` maps environment variable names to existing Key Vault secret names;
+include `SW_SESSION_KEY` and `SW_OIDC_CLIENT_SECRET`. Optional telemetry secrets can use
+`APPLICATIONINSIGHTS_CONNECTION_STRING` and `SW_TELEMETRY_ACTOR_SALT`. Names must be valid
+Container Apps secret names, and each mapping must use a distinct secret name. The default
+credential path uses an Entra client secret stored in the vault.
+
+`bootstrapAdmins` contains the verified addresses or stable IDs described in the settings table.
+`allowedPrincipals` maps verified e-mail addresses or stable identity IDs to the comma-separated
+`SW_ALLOWED_PRINCIPALS` sign-in allow-list. An empty array disables that additional restriction.
+Admission creates no Workbench grant; project and administrative permissions remain separate.
+Entra enterprise application assignments are also separate; see
+[Entry and internal permissions](#entry-and-internal-permissions).
+
+The subnet must be dedicated and delegated to `Microsoft.App/environments`, with the address
+space, DNS and outbound access required by Container Apps. `internal=true` creates an environment
+with an internal load balancer and sets app ingress `external=false`; no public IP resource is provisioned. That
+app is reachable only inside its Container Apps environment. A work machine needs an approved
+HTTPS gateway in that environment and private network routing/DNS to reach it. Such a gateway
+is separate infrastructure. With `internal=false`, ingress is external and still HTTPS only.
+Switching an existing environment between internal and external requires a planned replacement.
+
+The templates do not set `SW_EDGE_HEADER` or `SW_EDGE_SECRET_FILE`. Container Apps ingress is
+already the only way into the app, and its secret volumes are root-owned, which the edge-file
+check refuses by design. The Storage account, Key Vault and registry keep their public endpoints,
+protected by HTTPS and Azure role assignments; if the company network requires private endpoints
+and private DNS for them, add those before the first deployment.
+
+### First deployment
+
+For a new target, first provision the supporting resources with the app disabled. Then populate
+the Key Vault through the approved secret-management procedure, push the approved digest to
+the new registry, and wait for managed-identity role propagation before enabling the app:
+
+```sh
+az deployment group create --resource-group <resource-group> --template-file deploy/bicep/main.bicep \
+  --parameters deploy/bicep/parameters/dev.bicepparam provisionApp=false
+az deployment group create --resource-group <resource-group> --template-file deploy/bicep/main.bicep \
+  --parameters deploy/bicep/parameters/dev.bicepparam provisionApp=true
+```
+
+After bootstrap, preview or reconcile an existing target:
+
+```sh
+BICEP_PARAMETERS=deploy/bicep/parameters/dev.bicepparam ACA_RESOURCE_GROUP=<resource-group> \
+  bun run infra:azure -- what-if
+BICEP_PARAMETERS=deploy/bicep/parameters/dev.bicepparam ACA_RESOURCE_GROUP=<resource-group> \
+  bun run infra:azure -- deploy
+```
+
+`infra:azure` compiles the chosen parameters and runs `az deployment group what-if` or `create`.
+Deployment reads the running image digest and preserves it while reconciling infrastructure;
+it refuses a missing app. Compiled parameters stay under ignored `out/bicep/` and are not committed.
+The registry uses registry-level RBAC so the assigned AcrPull role applies.
+Storage keys are resolved inside ARM into the platform mount configuration; app secrets remain
+Key Vault references. The share uses SMB with `uid=1000,gid=1000`, and the rebuildable cache uses
+the container's ephemeral disk. SMB filename restrictions described above still apply.
+
+The pipeline parameter `bicepParameters` selects the environment file, defaulting to prod. The
+Infrastructure stage runs what-if on pull requests and deploys on main and release tags before
+the tag-only image promotion stage. It retains `semantic-workbench-target`, `sw-azure-deploy`
+and the protected deployment environment. Azure Repos requires a branch build-validation policy
+for PR execution; YAML PR triggers apply to supported repository providers. Authorize the service
+connection for trusted PR validation and keep environment approvals in place. What-if does not
+apply changes, but its identity needs Azure what-if permissions; the deployment identity also
+needs scoped resource creation and role-assignment rights.
+
+Image delivery reads the same file when `BICEP_PARAMETERS` is set, rejects drift against the
+variable group and derives the expected ingress setting from `internal`. Existing manual delivery
+without that variable retains external-ingress preflight. The offline Bicep tests compile every
+file and inspect ARM security properties when `az bicep version` succeeds; without the compiler,
+they skip with a reason. They never install a compiler or contact an Azure deployment endpoint.
+
+## MCP over HTTPS from a work machine
+
+Connect from a machine that can resolve and reach the approved HTTPS Workbench URL. An Admin
+first registers a person-connection program in Workbench with the exact loopback callback URI
+and grants the person the required project access. Use that program ID and its registered port:
+
+```sh
+claude mcp add --transport http workbench https://<host>/api/mcp --client-id <program> --callback-port <port>
+```
+
+Register `http://localhost:<port>/callback` on the Workbench program, matching the client's actual
+loopback callback exactly. This program registration is separate from the Entra Web registration
+used for Workbench sign-in. Complete the browser sign-in and consent flow as the person. The
+client receives a Workbench connection token; no Entra client secret or provider token belongs
+in this command. For an endpoint on the company network, network routing, private DNS and the approved HTTPS
+gateway must be available from the work machine before connecting.
 
 ### Entra App Registration
 
@@ -182,7 +282,7 @@ Microsoft Entra admin center under **App registrations → New registration**:
 Where each value of the registration goes:
 
 | App Registration value | Container app setting | Pipeline variable |
-| --- | --- | --- |
+   | --- | --- | --- |
 | Directory (tenant) ID | `SW_ENTRA_TENANT_ID`; `SW_OIDC_ISSUER=https://login.microsoftonline.com/<tenant>/v2.0` (national clouds: `login.microsoftonline.us`, `login.chinacloudapi.cn` or `login.partner.microsoftonline.cn`; no port) | `ENTRA_TENANT_ID` (preflight compares both) |
 | Application (client) ID | `SW_OIDC_CLIENT_ID`, `SW_API_AUDIENCE` | `ENTRA_CLIENT_ID` (preflight compares `SW_OIDC_CLIENT_ID`) |
 | Redirect URI origin | `SW_PUBLIC_URL` | `SW_PUBLIC_URL` |
@@ -373,12 +473,16 @@ with the portal settings table. Confirm the final inspected template matches eve
    custom role with only the environment join action on the environment, and
    **Managed Identity Operator** on `id-sw-app` when assigning
    that identity. Record the final roles and scopes in the trial report; do not grant
-   subscription-wide Contributor.
+   subscription-wide Contributor. Infrastructure reconciliation additionally needs scoped creation
+   rights for the resources in the Bicep template and role-assignment write rights on the target
+   group. The image-only custom role alone cannot provision infrastructure; restrict these added
+   privileges to the target resource group and require the protected environment's approvals.
 4. Create environment `production` under **Pipelines → Environments**. Configure named approvers,
-   branch control permitting only `refs/tags/v*`, and an exclusive lock. Both YAML stages use
+   branch control permitting `refs/heads/main`, `refs/tags/v*` and approved `refs/pull/*` validation runs, and an exclusive lock. Delivery stages use
    `lockBehavior: runLatest`, so the latest waiting run proceeds. The same environment protects
    rollback. Approvers open the run, find the tag's commit (`Build.SourceVersion`) and check
-   that it is the commit of the merged pull request on `main` before approving.
+   that it is the commit of the merged pull request on `main` before approving release delivery.
+   Approve infrastructure previews only for trusted PR changes; approve main infrastructure changes separately.
    `deploy:check-version` already refuses a commit that is not an ancestor of `origin/main`;
    the approver's check covers what that script cannot know, that the commit is the release.
    **Branch control on the three service connections is mandatory.** Pull-request build
@@ -387,15 +491,16 @@ with the portal settings table. Confirm the final inspected template matches eve
    Approvals and checks → Branch control**, allow only these refs:
 
    | Connection | Allowed branches | Verify branch protection |
-   | --- | --- | --- |
-   | `sw-azure-deploy` | `refs/tags/v*` | off |
+   | ----------------- | --------------------------------------------------------- | ------------------------ |
+   | `sw-azure-deploy` | `refs/heads/main`, `refs/tags/v*`, approved `refs/pull/*` | off |
    | `sw-azure-push` | `refs/heads/main`, `refs/tags/v*` | on |
    | `sw-azure-pull` | `refs/tags/v*` | off |
 
    Tags have no branch policies, so Verify branch protection would block a connection that
-   only tag runs use; for those two, the allowed refs and the Create tag permission of step 1
-   are the protection. Only the push connection also serves `main`, whose branch policy of
-   step 8 the check verifies. The trial confirms this (step 10).
+   serves tags. For deploy, named environment approvals must also protect main and trusted PR
+   infrastructure runs. The pull connection remains tag-only. The push connection verifies
+   main branch protection through the policy in step 8. The trial confirms these checks.
+
 5. Create **Library → Variable groups → semantic-workbench-target**. Enter every value below,
    none marked secret. Restrict this group and all three service connections to the two imported
    pipelines; disable access for all pipelines.
@@ -406,12 +511,12 @@ with the portal settings table. Confirm the final inspected template matches eve
    version rather than assuming `ubuntu-latest` will keep the same preinstalled tools forever.
 7. Import `azure-pipelines.yml` and `azure-pipelines-rollback.yml` from the mirror. Set parameters
    `variableGroup`, `acrServiceConnection`, `acrPullServiceConnection`,
-   `deployServiceConnection`, `deployEnvironment`, `agentPool`, `vmImage` to target names.
+   `deployServiceConnection`, `deployEnvironment`, `bicepParameters`, `agentPool`, `vmImage` to target names.
    Never replace them with runtime connection macros.
 8. In **Repos → Branches → main → Branch policies**, require build validation with the main
-   pipeline for pull requests. Validate and Image must pass before completion.
+   pipeline for pull requests. Validate, Image and the Infrastructure what-if must pass before completion.
 9. Use the Azure DevOps Runs API with `previewRun: true` for each imported pipeline, selecting
-   the tag ref for rollback. Inspect the returned expanded YAML: Validate, Image, tag-only
+   the tag ref for rollback. Inspect the returned expanded YAML: Validate, Image, Infrastructure, tag-only
    Deploy; manual Rollback; no external identity service. This portal/API action is owner-only.
 
 | Variable | Target value |

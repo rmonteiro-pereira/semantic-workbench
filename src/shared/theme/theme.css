@@ -8,6 +8,7 @@
    a bare hue name = a solid colour that works for icons, lines, fills and large text. */
 :root {
   color-scheme: light;
+  --size-touch-target: 44px;
 
   /* Surfaces: the page, panels and cards, and states drawn on them. */
   --color-surface: #ffffff;
