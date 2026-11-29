@@ -34,6 +34,12 @@ and changes no file format and no promotion rule.
   `rdfs:label`, `skos:prefLabel`, `skos:altLabel`, `skos:definition`). No new property in Tessera.
 - **Inbox in the app only**: no e-mail, since a mail channel needs a provider choice.
 
+## Pending main's ruling
+
+Settings tier C from the 021 settings review (44 px touch targets, the design-system Select everywhere, one
+list pattern, one button hierarchy) was assigned to "feature 022" on 26 Nov. Main decides whether it joins
+this branch, becomes 023 or runs as a parallel lane; this spec changes when that ruling arrives.
+
 ## Out of scope (owner decisions or later releases)
 
 Approval required to promote and an approver role; alternative labels as a Tessera property; the real
