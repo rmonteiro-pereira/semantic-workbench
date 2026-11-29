@@ -460,11 +460,12 @@ export type Scm = ReturnType<typeof createScm>;
 /** Classifies a commit and its optional push without treating partial success as success. */
 export function classifyCommitResult(value: unknown): OperationOutcome {
   if (!value || typeof value !== 'object') return 'failed';
-  const hasCommit = 'commit' in value && typeof value.commit === 'string' && value.commit.trim().length > 0;
+  // Staged commits answer with `committed`; selected-file commits answer with only the new commit id.
+  const declinedCommit = 'committed' in value && value.committed === false;
+  const hasCommit = !declinedCommit && 'commit' in value && typeof value.commit === 'string' && value.commit.trim().length > 0;
   if (!hasCommit) {
     const reason = 'reason' in value ? value.reason : undefined;
-    const refused = 'committed' in value && value.committed === false;
-    if (refused && typeof reason === 'string' && ['no-identity', 'merging', 'nothing'].includes(reason)) return 'refused';
+    if (declinedCommit && typeof reason === 'string' && ['no-identity', 'merging', 'nothing'].includes(reason)) return 'refused';
     return 'failed';
   }
   if (!('pushed' in value)) return 'ok';

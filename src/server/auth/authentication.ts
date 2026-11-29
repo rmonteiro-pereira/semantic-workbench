@@ -1,5 +1,6 @@
 // Composes provider identity, durable sessions and the existing access boundary.
 import { asSignInError, SignInError } from './sign-in-error';
+import { matchesPrincipalList } from './principal-list';
 import { hkdfSync } from 'node:crypto';
 import { join } from 'node:path';
 import type { ServerConfig } from '../config';
@@ -286,9 +287,9 @@ export async function createServerAuthentication(ws: Workspace, config: ServerCo
       const callbackUrl = new URL('/auth/callback' + url.search, config.publicUrl);
       const identity = await withSpan('auth.callback.token-exchange', {}, () => client.callback(callbackUrl, attempt));
       const candidate = identity.principal;
-      const allowed = config.ingress.allowedPrincipals;
-      if (allowed && !allowed.ids.includes(candidate.id) && !(candidate.verifiedEmail && allowed.emails.includes(candidate.verifiedEmail.toLowerCase()))) {
-        refusedPrincipal = { ...candidate, grants: [], deactivated: false };
+      const allowed = config.allowedPrincipals;
+      if (allowed && !matchesPrincipalList(candidate, allowed)) {
+        refusedPrincipal = unadmittedPrincipal(candidate);
         throw new SignInError('principal-not-allowed');
       }
       const principal = await withSpan('auth.callback.resolve-principal', {}, () => principalFor(candidate, identity.tokens, request));
@@ -443,3 +444,11 @@ export async function createServerAuthentication(ws: Workspace, config: ServerCo
 }
 /** Authentication services used by HTTP middleware and the live-update route. */
 export type ServerAuthentication = Awaited<ReturnType<typeof createServerAuthentication>>;
+
+/**
+ * The identity of someone refused by the sign-in allow-list, for the audit record only. It carries
+ * no grants because the directory and the grants were never consulted for them.
+ */
+function unadmittedPrincipal(identity: NormalizedPrincipal): Principal {
+  return { ...identity, grants: [], deactivated: false };
+}

@@ -63,6 +63,9 @@ test('exact-files commit bodies share the commit and optional push outcome rule'
   expect(classifyCommitResult({ ...committed, pushed: { ok: true, message: 'Pushed.' } })).toBe('ok');
   expect(classifyCommitResult({ ...committed, commit: '   ' })).toBe('failed');
   expect(classifyCommitResult({ ...committed, pushed: {} })).toBe('failed');
+  // A body that says no commit was made is not a success, even if it also names a commit id.
+  expect(classifyCommitResult({ committed: false, commit: 'revision', reason: 'nothing' })).toBe('refused');
+  expect(classifyCommitResult({ committed: false, commit: 'revision' })).toBe('failed');
 });
 
 test('registered response classifiers distinguish Git refusals from ordinary server failures', async () => {

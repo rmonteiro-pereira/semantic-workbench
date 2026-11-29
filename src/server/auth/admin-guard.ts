@@ -4,12 +4,13 @@ import { createAccessControl } from './authorize';
 import { PolicyLoadError } from './cedar';
 import type { Bootstrap, GrantOptions } from './grants';
 import type { NormalizedPrincipal } from './principal';
+import { matchesPrincipalList } from './principal-list';
 
 /** A recorded human identity with the last successful sign-in time. */
 export type RecordedUser = Pick<NormalizedPrincipal, 'id' | 'kind' | 'groups' | 'groupsResolved' | 'verifiedEmail'> & { lastSignInAt: string };
 /** Matches emergency identities without trusting an unverified address or display name. */
 export function isBootstrapAdmin(principal: Pick<NormalizedPrincipal, 'id' | 'verifiedEmail'>, bootstrap: Bootstrap): boolean {
-  return bootstrap.ids.includes(principal.id) || Boolean(principal.verifiedEmail && bootstrap.emails.some(email => email.toLowerCase() === principal.verifiedEmail!.toLowerCase()));
+  return matchesPrincipalList(principal, bootstrap);
 }
 
 /** Settings of the last-Admin check: who signed in, the recovery identities and the clock. */

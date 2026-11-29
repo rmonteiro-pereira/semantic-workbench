@@ -121,7 +121,6 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --size-touch-target: 44px;
     --color-surface: #1a2422;
     --color-surface-page: #121918;
     --color-surface-sunken: #0f1514;
@@ -202,7 +201,6 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --size-touch-target: 44px;
   --color-surface: #1a2422;
   --color-surface-page: #121918;
   --color-surface-sunken: #0f1514;

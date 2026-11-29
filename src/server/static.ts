@@ -58,6 +58,9 @@ export async function serveStatic(request: Request, root = 'dist', publicUrl?: s
   return new Response(request.method === 'HEAD' ? null : file, { headers });
 }
 
+/** The one Strict-Transport-Security policy: browsers use only HTTPS for this host for a year. */
+export const HSTS_HEADER = { name: 'Strict-Transport-Security', value: 'max-age=31536000' } as const;
+
 /** Supplies the shared browser policy for HTML, API and static responses. */
 export function securityHeaders(publicUrl?: string, providerOrigin?: string, frameAncestors?: string): Headers {
   const headers = new Headers({
@@ -67,7 +70,7 @@ export function securityHeaders(publicUrl?: string, providerOrigin?: string, fra
     'Cache-Control': 'no-cache',
   });
   if (publicUrl?.startsWith('https://')) {
-    headers.set('Strict-Transport-Security', 'max-age=31536000');
+    headers.set(HSTS_HEADER.name, HSTS_HEADER.value);
   }
   return headers;
 }

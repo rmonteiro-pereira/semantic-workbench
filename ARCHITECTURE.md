@@ -125,10 +125,14 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   telemetry and the listener.
   `src/server/config.ts` is the typed runtime configuration boundary. Startup diagnostics live in
   `src/server/startup-log.ts`; signal and hot-reload cleanup live in `src/server/shutdown.ts`.
-- Server admission settings are validated at startup by `src/server/ingress.ts`, through the config
-  module. The listener applies the private edge-header check before probes and routing and adds
-  HSTS to every server-mode response. The shared sign-in callback applies the optional principal
-  allow-list before resolving directory groups or creating a session.
+- `src/server/edge-settings.ts` reads the optional edge credential at startup, and
+  `src/server/edge-admission.ts` wraps the listener in server mode: it refuses requests without the
+  edge header before probes and routing, and adds HSTS (`HSTS_HEADER` in `src/server/static.ts`) to
+  every response.
+- `src/server/auth/principal-list.ts` parses and matches the people named in a setting. The
+  recovery Admins (`SW_BOOTSTRAP_ADMINS`) and the sign-in allow-list (`SW_ALLOWED_PRINCIPALS`) share
+  it. The shared sign-in callback applies the allow-list before resolving directory groups or
+  creating a session.
 - `src/server/handler.ts` composes health/static handling and route dispatch.
   `src/server/request.ts` owns bounded body/path parsing. `src/server/serve-options.ts` owns listener
   behavior, and `src/server/routes/http.ts` maps typed failures to HTTP responses.

@@ -26,7 +26,7 @@ for (const providerKind of ['entra', 'keycloak', 'generic'] as const) {
       const allowed = { emails: [] as string[], ids: [] as string[] };
       if (scenario === 'email' || scenario === 'unverified') allowed.emails = [email.toLowerCase()];
       if (scenario === 'id') allowed.ids = [signed.principal.id];
-      transport.config.ingress.allowedPrincipals = scenario === 'unset' ? null : allowed;
+      transport.config.allowedPrincipals = scenario === 'unset' ? null : allowed;
       if (scenario === 'unverified') transport.changeClaims({ email_verified: false, xms_edov: false, upn: 'guest#EXT#', preferred_username: 'guest#EXT#' });
       const auth = await createServerAuthentication(fixture.ws, transport.config, client);
       const handler = createHandler(fixture.ws, auth);

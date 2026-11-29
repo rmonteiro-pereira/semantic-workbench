@@ -6,10 +6,6 @@ not configure a production deployment.
 
 ## Unreleased
 
-- Optional sign-in allow-list for verified addresses or stable IDs, with session-free audited refusals.
-- Optional private edge header admission before routing, with a health probe exemption.
-- HSTS on every server-mode response, including probes and listener errors.
-
 - Server MCP person connections: registered programs, session-bound opaque tokens, scope filtering,
   replay revocation, personal connection controls and Admin registration/revocation sections.
   The stdio bridge uses a private rotating token file. Receipt retries follow the current
@@ -21,6 +17,9 @@ not configure a production deployment.
   identity-based registry pulls and Key Vault references; PR what-if and main infrastructure
   reconciliation share environment parameters with image delivery.
 - Instructions for person MCP connections over HTTPS from a work machine.
+- Optional sign-in allow-list for verified addresses or stable IDs, with session-free audited refusals.
+- Optional private edge header admission before routing, with a health probe exemption.
+- HSTS on every server-mode response, including probes and listener errors.
 
 - Ossie 0.3.0 draft base: Ossie 0.3.0 is not released, so the workbench adopts `0.3.0.dev0` as a
   draft base pinned at Apache Ossie commit `34e4d3752b8b`, labelled "Ossie 0.3.0 draft". The pinned

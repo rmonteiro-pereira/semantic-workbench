@@ -79,7 +79,7 @@ for this rebuildable index when the durable data root is a network share.
 | `SW_OIDC_ISSUER` | Provider issuer; HTTPS outside loopback development |
 | `SW_OIDC_CLIENT_ID` | Workbench application/client ID |
 | `SW_SESSION_KEY` | 32 random bytes encoded as base64 |
-| `SW_BOOTSTRAP_ADMINS` | Nonempty comma-separated verified addresses or stable IDs |
+| `SW_BOOTSTRAP_ADMINS` | Nonempty comma-separated verified addresses or stable IDs, in the same format as `SW_ALLOWED_PRINCIPALS`; an empty entry or an entry with spaces stops startup |
 
 Generate a session key once and retain it securely:
 

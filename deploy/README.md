@@ -145,6 +145,14 @@ HTTPS gateway in that environment and private network routing/DNS to reach it. S
 is separate infrastructure. With `internal=false`, ingress is external and still HTTPS only.
 Switching an existing environment between internal and external requires a planned replacement.
 
+The templates do not set `SW_EDGE_HEADER` or `SW_EDGE_SECRET_FILE`. Container Apps ingress is
+already the only way into the app, and its secret volumes are root-owned, which the edge-file
+check refuses by design. The Storage account, Key Vault and registry keep their public endpoints,
+protected by HTTPS and Azure role assignments; if the company network requires private endpoints
+and private DNS for them, add those before the first deployment.
+
+### First deployment
+
 For a new target, first provision the supporting resources with the app disabled. Then populate
 the Key Vault through the approved secret-management procedure, push the approved digest to
 the new registry, and wait for managed-identity role propagation before enabling the app:

@@ -41,8 +41,7 @@ export async function runInfrastructure(operation: 'what-if' | 'deploy', path: s
   // Main reconciles infrastructure around the running digest so release smoke can still restore it.
   if (operation === 'deploy') {
     const app = parameters.names.value.app;
-    const current = await command(['az', 'containerapp', 'show', '--resource-group', group, '--name', app, '--query', 'properties.template.containers[0].image', '-o', 'tsv'], true);
-    parameters.image = { value: current.trim() };
+    parameters.image = { value: await runningImage(group, app, command) };
     validateDeploymentParameters(parameters);
   }
   await mkdir('out/bicep', { recursive: true });
@@ -50,6 +49,19 @@ export async function runInfrastructure(operation: 'what-if' | 'deploy', path: s
   await writeFile(compiledPath, JSON.stringify({ parameters }));
   const action = operation === 'deploy' ? 'create' : 'what-if';
   await command(['az', 'deployment', 'group', action, '--resource-group', group, '--template-file', 'deploy/bicep/main.bicep', '--parameters', `@${compiledPath}`], false);
+}
+
+// Reconciliation keeps the running image, so it needs an app that already exists. A new target is
+// provisioned first through the bootstrap steps, and a missing app says so instead of a raw az error.
+async function runningImage(group: string, app: string, command: typeof runCommand): Promise<string> {
+  try {
+    const image = await command(['az', 'containerapp', 'show', '--resource-group', group, '--name', app, '--query', 'properties.template.containers[0].image', '-o', 'tsv'], true);
+    return image.trim();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!/ResourceNotFound|was not found|could not be found/i.test(message)) throw error;
+    throw Error(`Container app ${app} is not provisioned in ${group}; follow "First deployment" in deploy/README.md for a new target.`);
+  }
 }
 
 async function main() {
