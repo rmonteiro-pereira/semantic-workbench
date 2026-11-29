@@ -54,3 +54,21 @@ test('file save demotion and unsupported acceptance statuses are explicit', asyn
   expect(classifyFileSave({ path: 'file.yaml', hash: '' })).toBe('failed');
   expect(await operationClassifiers.cloneAcceptance(Response.json({ op: 'job', name: 'Repository', slug: 'repository' }, { status: 202 }))).toBe('failed');
 });
+
+test('exact-files commit bodies share the commit and optional push outcome rule', async () => {
+  const committed = { commit: 'revision', altered: [] };
+  expect(classifyCommitResult(committed)).toBe('ok');
+  expect(await operationClassifiers.commit(Response.json(committed))).toBe('ok');
+  expect(classifyCommitResult({ ...committed, pushed: { ok: false, message: 'Rejected.' } })).toBe('degraded');
+  expect(classifyCommitResult({ ...committed, pushed: { ok: true, message: 'Pushed.' } })).toBe('ok');
+  expect(classifyCommitResult({ ...committed, commit: '   ' })).toBe('failed');
+  expect(classifyCommitResult({ ...committed, pushed: {} })).toBe('failed');
+});
+
+test('registered response classifiers distinguish Git refusals from ordinary server failures', async () => {
+  for (const classifier of Object.values(operationClassifiers)) {
+    const refusal = Response.json({ error: 'Git failed.' }, { status: 500, headers: { 'X-Workbench-Failure': 'git-refused' } });
+    expect(await classifier(refusal)).toBe('refused');
+    expect(await classifier(Response.json({ error: 'Git failed.' }, { status: 500 }))).toBe('failed');
+  }
+});
