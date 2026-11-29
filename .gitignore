@@ -8,4 +8,8 @@ out/
 .bun-cache-repair/
 specs/004-ui-polish/screenshots/before/
 .claude/
-.github/
+.github/*
+# Only the SemVer tagging workflow is tracked; the rest of .github stays local.
+!.github/workflows/
+.github/workflows/*
+!.github/workflows/version.yml
