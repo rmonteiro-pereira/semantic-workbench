@@ -108,9 +108,12 @@ export function AgentConnections({ administrator = false }: { administrator?: bo
           </p>
         </Modal>
       )}
-      <button type="button" disabled={busy} onClick={reload}>
-        Refresh connections
-      </button>
+      {/* After a failed load the status above carries the only retry. */}
+      {!loadError && (
+        <button type="button" disabled={busy} onClick={reload}>
+          Refresh connections
+        </button>
+      )}
     </div>
   );
 }

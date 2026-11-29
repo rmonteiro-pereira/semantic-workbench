@@ -114,7 +114,8 @@ export function AgentProgramsSection() {
         <button onClick={addProgram} disabled={!data}>
           Add agent program
         </button>
-        <button onClick={reload}>Reload agent programs</button>
+        {/* After a failed load the status below carries the only retry. */}
+        {!error && <button onClick={reload}>Reload agent programs</button>}
       </div>
       <SectionStatus subject="agent programs" loading={!data && !error} error={error} onRetry={reload} />
       <SavedNote at={savedAt} />
