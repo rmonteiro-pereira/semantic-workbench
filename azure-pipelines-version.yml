@@ -1,0 +1,57 @@
+# Azure DevOps equivalent of .github/workflows/version.yml for the semantic-workbench mirror.
+# Every push to main gets the next SemVer tag (vX.Y.Z), with the same rules as on GitHub.
+# The pipeline identity needs "Contribute" and "Create tag" permission on the repository.
+trigger:
+  branches:
+    include:
+      - main
+
+# Tag pushes made with the build token must not start another run.
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  # Full history is needed to find the last tag and read the commits after it.
+  - checkout: self
+    fetchDepth: 0
+    persistCredentials: true
+
+  - bash: |
+      set -euo pipefail
+
+      # A commit that already carries a version tag needs nothing more (re-runs, manual tags).
+      if git tag --points-at HEAD | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "HEAD already has a version tag."
+        exit 0
+      fi
+
+      latest=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+
+      if [ -z "$latest" ]; then
+        next="v0.1.0"
+      else
+        # Merge commits are ignored because their text only repeats the branch name.
+        messages=$(git log --no-merges --format='%s%n%b' "$latest..HEAD")
+
+        # Anything that is not a breaking change or a feature is a patch.
+        bump="patch"
+        if grep -Eq '^[a-z]+(\([^)]*\))?!:|^BREAKING[ -]CHANGE|\[major\]' <<<"$messages"; then
+          bump="major"
+        elif grep -Eq '^feat(\([^)]*\))?:|\[minor\]' <<<"$messages"; then
+          bump="minor"
+        fi
+
+        IFS=. read -r major minor patch <<<"${latest#v}"
+        case "$bump" in
+          major) next="v$((major + 1)).0.0" ;;
+          minor) next="v${major}.$((minor + 1)).0" ;;
+          patch) next="v${major}.${minor}.$((patch + 1))" ;;
+        esac
+      fi
+
+      echo "Tagging $next (previous: ${latest:-none})."
+      git tag "$next"
+      git push origin "$next"
+    displayName: Create SemVer tag
