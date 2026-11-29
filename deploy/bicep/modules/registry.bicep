@@ -9,6 +9,7 @@ resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' = {
   }
   properties: {
     adminUserEnabled: false
+    roleAssignmentMode: 'LegacyRegistryPermissions'
     policies: {
       retentionPolicy: {
         days: 30

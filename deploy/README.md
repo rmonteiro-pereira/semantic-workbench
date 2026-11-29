@@ -168,6 +168,7 @@ BICEP_PARAMETERS=deploy/bicep/parameters/dev.bicepparam ACA_RESOURCE_GROUP=<reso
 `infra:azure` compiles the chosen parameters and runs `az deployment group what-if` or `create`.
 Deployment reads the running image digest and preserves it while reconciling infrastructure;
 it refuses a missing app. Compiled parameters stay under ignored `out/bicep/` and are not committed.
+The registry uses registry-level RBAC so the assigned AcrPull role applies.
 Storage keys are resolved inside ARM into the platform mount configuration; app secrets remain
 Key Vault references. The share uses SMB with `uid=1000,gid=1000`, and the rebuildable cache uses
 the container's ephemeral disk. SMB filename restrictions described above still apply.
