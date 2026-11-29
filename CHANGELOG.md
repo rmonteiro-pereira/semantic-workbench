@@ -13,6 +13,11 @@ not configure a production deployment.
 
 ### Added
 
+- Azure Bicep deployment with subnet-attached Container Apps environments, persistent Azure Files,
+  identity-based registry pulls and Key Vault references; PR what-if and main infrastructure
+  reconciliation share environment parameters with image delivery.
+- Instructions for person MCP connections over HTTPS from a work machine.
+
 - Ossie 0.3.0 draft base: Ossie 0.3.0 is not released, so the workbench adopts `0.3.0.dev0` as a
   draft base pinned at Apache Ossie commit `34e4d3752b8b`, labelled "Ossie 0.3.0 draft". The pinned
   files are checked by SHA-256. See `tests/tessera/pinned-schema-hashes.test.ts`.

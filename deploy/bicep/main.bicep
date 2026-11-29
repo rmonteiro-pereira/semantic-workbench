@@ -1,0 +1,98 @@
+targetScope = 'resourceGroup'
+
+param location string = resourceGroup().location
+param names object
+param subnetId string
+param internal bool = true
+@description('Disable only for first-time provisioning before the approved image and vault secrets exist.')
+param provisionApp bool = true
+@minLength(1)
+param image string
+param entraTenantId string
+param entraClientId string
+param publicUrl string
+@minLength(1)
+param bootstrapAdmins array
+@description('Entra enterprise application assignments to configure separately; these are not Workbench grants.')
+param allowedPrincipals array
+@description('Environment variable names mapped to existing Key Vault secret names; must include SW_SESSION_KEY and SW_OIDC_CLIENT_SECRET.')
+param secretNames object
+
+module monitoring 'modules/monitoring.bicep' = {
+  name: 'monitoring'
+  params: {
+    location: location
+    name: names.monitoring
+  }
+}
+module environment 'modules/environment.bicep' = {
+  name: 'environment'
+  params: {
+    location: location
+    name: names.environment
+    subnetId: subnetId
+    internal: internal
+    workspaceId: monitoring.outputs.id
+    customerId: monitoring.outputs.customerId
+  }
+}
+module storage 'modules/storage.bicep' = {
+  name: 'storage'
+  params: {
+    location: location
+    name: names.storage
+    shareName: names.share
+    environmentName: environment.outputs.environmentName
+    mountName: names.mount
+  }
+}
+module vault 'modules/key-vault.bicep' = {
+  name: 'key-vault'
+  params: {
+    location: location
+    name: names.vault
+    tenantId: entraTenantId
+  }
+}
+module registry 'modules/registry.bicep' = {
+  name: 'registry'
+  params: {
+    location: location
+    name: names.registry
+  }
+}
+module identity 'modules/identity.bicep' = {
+  name: 'identity'
+  params: {
+    location: location
+    name: names.identity
+    registryName: names.registry
+    vaultName: names.vault
+  }
+  dependsOn: [
+    registry
+    vault
+  ]
+}
+module app 'modules/container-app.bicep' = if (provisionApp) {
+  name: 'container-app'
+  params: {
+    location: location
+    name: names.app
+    environmentId: environment.outputs.id
+    internal: internal
+    image: image
+    identityId: identity.outputs.id
+    registryServer: registry.outputs.server
+    vaultUri: vault.outputs.uri
+    mountName: storage.outputs.registeredMountName
+    entraTenantId: entraTenantId
+    entraClientId: entraClientId
+    publicUrl: publicUrl
+    bootstrapAdmins: bootstrapAdmins
+    secretNames: secretNames
+  }
+}
+
+output appName string = names.app
+output entryPrincipals array = allowedPrincipals
