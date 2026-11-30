@@ -67,6 +67,10 @@ The registry contains **17 kinds**. The portable conformance corpus contains **4
 Consumers parse and format through the shared API, resolve relative forms against an explicit absolute base, and keep
 labels separate from locators. Use the result's found/ambiguous/missing status explicitly. Never persist a volatile
 locator as history, guess identity from matching names, or pass an unfiltered history to an untrusted reader.
+Glossary terms use structured item locators for Ossie, Tessera and ODCS. Named RDF resources use
+their existing IRIs as glossary locators. Structured items without a representable locator are
+omitted from the glossary.
+
 File-stored references cannot contain snapshot suffixes. RDF/SHACL and built-ins remain outside this structured-format
 grammar.
 
@@ -259,6 +263,3 @@ An ontology unit can contain concepts from its root and its declared parts. Thei
 keep the source file path. Moving an unchanged concept between declared parts in a batch save
 records a migration from its previous address. A compiled mesh bundle records the output
 names alongside their source addresses in the version 2 bundle manifest.
-
-Glossary terms use structured item locators for Ossie, Tessera and ODCS. Named RDF resources use
-their existing IRIs as glossary locators.

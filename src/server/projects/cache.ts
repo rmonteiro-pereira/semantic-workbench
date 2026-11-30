@@ -2,9 +2,11 @@
 // are recreated from source files.
 import { Database } from 'bun:sqlite';
 import { rmSync } from 'node:fs';
+import type { GlossaryTerm } from '../../shared/glossary/term';
+import { GLOSSARY_SCHEMA, putGlossary } from './glossary-index';
 import type { Issue } from '../../shared/validation/diagnostics';
 /** Schema version required for the rebuildable SQLite cache. */
-export const CACHE_VERSION = 4;
+export const CACHE_VERSION = 5;
 /** The copy id of the published state, which local mode and Viewers read. */
 export const PUBLISHED_COPY = '';
 /** Indexed file metadata, validation status, visibility, and Git state. */
@@ -52,7 +54,7 @@ function open(path: string) {
       db.close();
       throw Error('stale cache');
     }
-    db.exec('PRAGMA journal_mode=WAL;' + SCHEMA + `PRAGMA user_version=${CACHE_VERSION};`);
+    db.exec('PRAGMA journal_mode=WAL;' + SCHEMA + GLOSSARY_SCHEMA + `PRAGMA user_version=${CACHE_VERSION};`);
     return { db, rebuilt: true };
   } catch (error) {
     try {
@@ -82,10 +84,16 @@ const finding = (dbRow: any): Issue => ({
   ...(dbRow.column != null ? { column: dbRow.column } : {}),
 });
 const blobName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
-// A blob's entities are dropped once no file of any copy holds that blob any more.
-function forgetUnusedEntities(db: Database, hashes: string[]) {
-  const unused = db.query('DELETE FROM entities WHERE hash=? AND NOT EXISTS (SELECT 1 FROM files WHERE hash=?)');
-  for (const hash of new Set(hashes)) unused.run(hash, hash);
+// A blob remains searchable while any working copy still has it.
+function forgetUnusedBlobs(db: Database, hashes: string[]) {
+  const inUse = db.query('SELECT 1 FROM files WHERE hash=? LIMIT 1');
+  const entities = db.query('DELETE FROM entities WHERE hash=?');
+  const glossary = db.query('DELETE FROM glossary_terms WHERE hash=?');
+  for (const hash of new Set(hashes)) {
+    if (inUse.get(hash)) continue;
+    entities.run(hash);
+    glossary.run(hash);
+  }
 }
 const hashesOf = (db: Database, where: string, values: string[]) => (db.query(`SELECT DISTINCT hash FROM files WHERE ${where}`).all(...values) as any[]).map(r => r.hash as string);
 /** The index of one working copy: the same operations for every copy, keyed by its id. */
@@ -118,7 +126,7 @@ function copyIndex(db: Database, copy: string) {
       const findings = (db.query('SELECT * FROM findings WHERE copy=? AND project=? AND path=? ORDER BY rowid').all(fileRow.copy, project, path) as any[]).map(finding);
       return { file: row(fileRow), findings };
     },
-    put: db.transaction((file: CachedFile, entities: CachedEntity[], findings: Issue[]) => {
+    put: db.transaction((file: CachedFile, entities: CachedEntity[], findings: Issue[], terms?: GlossaryTerm[]) => {
       const replaced = hashesOf(db, 'copy=? AND project=? AND path=?', [copy, file.project, file.path]);
       db.query('INSERT OR REPLACE INTO files VALUES(?,?,?,?,?,?,?,?,?,?,?)').run(
         copy,
@@ -138,20 +146,21 @@ function copyIndex(db: Database, copy: string) {
       db.query('DELETE FROM entities WHERE hash=? AND name=?').run(file.hash, name);
       const entity = db.query('INSERT OR IGNORE INTO entities VALUES(?,?,?,?,?)');
       for (const cachedEntity of entities) entity.run(file.hash, name, cachedEntity.id, cachedEntity.name, cachedEntity.kind);
+      if (terms) putGlossary(db, file.hash, name, terms);
       const insert = db.query('INSERT INTO findings VALUES(?,?,?,?,?,?,?,?,?)');
       for (const issue of findings) insert.run(copy, file.project, file.path, issue.severity, issue.code, issue.path, issue.line ?? null, issue.column ?? null, issue.message);
-      forgetUnusedEntities(db, replaced);
+      forgetUnusedBlobs(db, replaced);
     }),
     remove: db.transaction((project: string, path: string) => {
       const removed = hashesOf(db, 'copy=? AND project=? AND path=?', [copy, project, path]);
       for (const table of ['files', 'findings']) db.query(`DELETE FROM ${table} WHERE copy=? AND project=? AND path=?`).run(copy, project, path);
-      forgetUnusedEntities(db, removed);
+      forgetUnusedBlobs(db, removed);
     }),
     removeProject: db.transaction((project: string) => {
       const removed = hashesOf(db, 'copy=? AND project=?', [copy, project]);
       for (const table of ['files', 'findings']) db.query(`DELETE FROM ${table} WHERE copy=? AND project=?`).run(copy, project);
       if (copy === PUBLISHED_COPY) db.query('DELETE FROM suggestions WHERE file_project=?').run(project);
-      forgetUnusedEntities(db, removed);
+      forgetUnusedBlobs(db, removed);
     }),
   };
 }
@@ -178,13 +187,13 @@ export function createCache(path: string) {
     removeCopy: db.transaction((copy: string) => {
       const removed = hashesOf(db, 'copy=?', [copy]);
       for (const table of ['files', 'findings']) db.query(`DELETE FROM ${table} WHERE copy=?`).run(copy);
-      forgetUnusedEntities(db, removed);
+      forgetUnusedBlobs(db, removed);
     }),
     /** Drops one project from every person's working copy, for a project leaving the workspace. */
     removeProjectFromCopies: db.transaction((project: string) => {
       const removed = hashesOf(db, 'copy<>? AND project=?', [PUBLISHED_COPY, project]);
       for (const table of ['files', 'findings']) db.query(`DELETE FROM ${table} WHERE copy<>? AND project=?`).run(PUBLISHED_COPY, project);
-      forgetUnusedEntities(db, removed);
+      forgetUnusedBlobs(db, removed);
     }),
     close: () => db.close(),
   };

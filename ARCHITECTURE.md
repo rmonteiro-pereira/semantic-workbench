@@ -186,7 +186,8 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
 - `src/shared/glossary/` extracts names, descriptions, labels and synonyms from parsed documents.
   Structured terms use the item address registry, and named RDF resources use their IRIs.
 - `scanner.ts`, `cache.ts` and `watcher.ts` maintain derived models/findings and detect disk
-  changes. Cache rows are not another authoritative copy of the definitions.
+  changes. `glossary-index.ts` stores terms and their full-text fields by content hash and
+  basename in the same rebuildable cache. Cache rows are not another authoritative copy of the definitions.
 - `published-initialization.ts` adopts the existing default-branch tip on first open without
   touching the checkout or index. Only server startup repairs the detached published checkout,
   after validating that existing changes can be preserved. Defaults resolve from the remembered name, remote HEAD, then an existing configured initial branch,
