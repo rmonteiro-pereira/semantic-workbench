@@ -569,7 +569,10 @@ the bundle outside the source trees.
   reuse this infrastructure with resolver-derived cards/lines. `LineageCanvas.tsx` composes
   `useLineageWalk.ts` (recorded walk, centre, hops), `useLineageReach.ts` (which cards show),
   `useLineageLayout.ts` (ELK worker, card measurements), `useLineagePierce.ts` (full pierce worker),
-  `useLineageViewport.ts` (first view, Fit, card anchoring), `LineageEdge.tsx` and `LineageToolbar.tsx`.
+  `useLineageViewport.ts` (first view, Fit, card anchoring),
+  `useLineageRows.ts` (row budgets and focus), `useLineageLines.ts` (bundling and rendered edges),
+  `useLineageGeometry.ts` (first framing and incremental positions), `useLineageNodes.ts` (cards and callbacks),
+  `useLineageSummary.ts` (selected path and legends), `LineageEdge.tsx` and `LineageToolbar.tsx`.
   `LineageOverviewCard.tsx` renders compact name-only cards shared by lineage and mapping canvases.
   `LineageLegend.tsx` owns the shared asset and line legend for those canvases; line appearance comes from `graph/edge-styles.ts`.
 - `docs/graph-design.md` describes the Network (fCoSE) and Layered (ELK) layouts, worker routing, card measurement,
