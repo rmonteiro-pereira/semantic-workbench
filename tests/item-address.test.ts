@@ -76,6 +76,12 @@ test('relative resolution requires an absolute base and preserves the intended l
   expect(resolveAddress(base)).toEqual({ ok: true, address: base });
 });
 
+test('relative resolution reports a length failure when joining two valid locators exceeds the bound', () => {
+  const relative = parsed('sw1:#concept:' + 'x'.repeat(4080));
+  const base = parsed('sw1:project/definition.yaml');
+  expect(resolveAddress(relative, base)).toEqual({ ok: false, reason: 'length' });
+});
+
 test('prefix replacement matches whole segments and keeps descendants and snapshots', () => {
   const from = parsed('sw1:p/a#ontology:O/concept:Customer');
   const to = parsed('sw1:p/a#ontology:O/concept:Client');

@@ -39,3 +39,13 @@ test('pull and branch switch record no inferred rename and an undone rename reso
     project.dispose();
   }
 });
+
+test('a Tessera part resolves both its standalone locator and its readable root name', () => {
+  const source = JSON.stringify({ tessera: 3, tessera_part: true, ontology: [{ concept: 'Customer', type: 'EntityType' }] });
+  const context = { projectExists: () => true, readFile: () => ({ source }), partOntologyName: () => 'Retail' };
+  for (const root of ['ontology:#0', 'ontology:Retail']) {
+    const locator = parseAddress(`sw1:shop/customer.yaml#${root}/concept:Customer`);
+    if (!locator.ok) throw new Error(locator.reason);
+    expect(resolveCurrentItem(context, locator.address, LOCAL_READER).status).toBe('found');
+  }
+});

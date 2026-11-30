@@ -32,7 +32,9 @@ export function resolveCurrentItem(context: AddressReadContext, address: Address
     const document = context.readFile(project, path, reader);
     const model = inspect(document.source, posix.basename(path));
     if (!('document' in model)) return { status: 'missing' };
-    const name = model.document[PART_PROPERTY] === true ? context.partOntologyName?.(project, path, reader) : undefined;
+    const root = address.chain[0];
+    // A glossary locator can use the standalone part's position without looking up its root.
+    const name = model.document[PART_PROPERTY] === true && 'name' in root ? context.partOntologyName?.(project, path, reader) : undefined;
     const data = name ? { ...model.document, name } : model.document;
     const result = resolveInModel(data, address, { project, document: address.document });
     return result.status === 'found' ? { ...result, source: document.source } : result;

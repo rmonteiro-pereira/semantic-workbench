@@ -153,7 +153,12 @@ export function resolveAddress(address: Address, base?: Address): AddressResult 
   if (address.form === 'document-relative' && !base.document) return { ok: false, reason: 'form' };
   const resolved: Address = { ...address, form: 'absolute', project: base.project };
   if (address.form === 'document-relative') resolved.document = base.document;
-  return parseAddress(formatAddress(resolved));
+  try {
+    return parseAddress(formatAddress(resolved));
+  } catch (error) {
+    if (error instanceof AddressError) return { ok: false, reason: error.reason };
+    throw error;
+  }
 }
 
 /** Matches complete path and item segments rather than textual name prefixes. */
