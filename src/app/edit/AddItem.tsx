@@ -171,9 +171,9 @@ export function AddItem({ doc: originalDoc, base: originalBase, document: origin
   const valueOf = (spec: FieldSpec) => String(raw[spec.key] ?? '');
   let saveStatus;
   if (saving) {
-    saveStatus = 'Saving…';
+    saveStatus = 'Saving';
   } else if (pending) {
-    saveStatus = 'Checking…';
+    saveStatus = 'Checking';
   } else {
     saveStatus = 'Save to file';
   }

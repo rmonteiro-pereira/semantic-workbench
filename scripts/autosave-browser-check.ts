@@ -66,7 +66,7 @@ try {
     await saved;
     const waited = Date.now() - started;
     expect(waited).toBeGreaterThan(700);
-    await expect(saveState()).toHaveText('Saved to file · 1 uncommitted change', {
+    await expect(saveState()).toHaveText('Saved', {
       timeout: 5000,
     });
     expect(read(file)).toBe(before.replace('Customer in the order-to-cash process.', 'Buyer of record.'));
@@ -99,7 +99,7 @@ try {
     await expect(saveState()).toHaveText(/^Not saved: \d+ errors?$/, { timeout: 5000 });
     expect(read(file)).toBe(disk);
     await fillEditor(editor(), disk);
-    await expect(saveState()).toHaveText(/^Saved to file/, { timeout: 5000 });
+    await expect(saveState()).toHaveText(/^Saved/, { timeout: 5000 });
     await expect.poll(() => api.ws.state.drafts().length, { timeout: 5000 }).toBe(0);
   });
   await check('a file changed on disk meanwhile: the save is refused, the diff opens and autosave waits for the choice', async () => {
@@ -120,7 +120,7 @@ try {
     await expect(dialog.getByRole('group', { name: 'Your version and the current file' })).toContainText('Changed in a terminal.');
     await page.screenshot({ path: '/tmp/workbench-autosave-stale.png' });
     await dialog.getByRole('button', { name: 'Keep my version and save over it' }).click();
-    await expect(saveState()).toHaveText(/^Saved to file/, { timeout: 5000 });
+    await expect(saveState()).toHaveText(/^Saved/, { timeout: 5000 });
     expect(read(file)).toBe(disk.replace('Buyer of record.', 'My wording.'));
   });
   await check('Commit commits only the ticked files in two actions after typing', async () => {
@@ -158,7 +158,7 @@ try {
     await expect(page.locator('main > .status')).toContainText(/^Committed [0-9a-f]{7} \(1 file\)/);
     expect(sh(dir, ['show', '--name-only', '--format=%s', 'HEAD']).trim().split('\n').filter(Boolean)).toEqual([`Update ${file}`, file]);
     expect(sh(dir, ['status', '--porcelain']).trim()).toBe('?? notes.ossie.yaml');
-    await expect(saveState()).toHaveText('Saved to file · 1 uncommitted change', {
+    await expect(saveState()).toHaveText('Saved', {
       timeout: 5000,
     });
   });
@@ -192,7 +192,7 @@ try {
     const saved = putDone();
     await fillEditor(editor(), committed.replace('My wording.', 'Temporary wording.'));
     await saved;
-    await expect(saveState()).toHaveText(/^Saved to file/, { timeout: 5000 });
+    await expect(saveState()).toHaveText(/^Saved/, { timeout: 5000 });
     await page.getByRole('button', { name: 'Commit', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Commit' });
     await dialog.getByRole('button', { name: `Revert ${file} to last commit` }).click();

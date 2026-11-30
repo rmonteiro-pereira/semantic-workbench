@@ -546,7 +546,7 @@ export function FullGraph(props: Props) {
       )}
       {!error && (busy || opening.checking) && (
         <div className="full-graph-loading" role="status">
-          Arranging {display.entities.length} graph nodes…
+          Arranging {display.entities.length} graph nodes
         </div>
       )}
       <TrafficLegend />

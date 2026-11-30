@@ -21,8 +21,9 @@ semantic definition; they are not copied into an ontology, mapping or agent requ
 
 1. Choose **Add project → Load an example → Mapped commerce**. It loads separate ontology, semantic and mapping
    documents, plus the ODCS contract used by their metrics.
-2. In **Mappings**, select Revenue to inspect its binding to `gross_revenue`. Customer and Region
-   expose nested referent/link mappings to fields and physical sources, with source evidence.
+2. In **Mappings**, select Revenue to see `gross_revenue` among its metrics. Customer and Region
+   list the datasets and fields their nested referent/link mappings reach. The **AI context** card
+   is what `GET /api/agent/context` returns for the selected concept.
 3. Choose All concepts, open **Show query**, and select `gross_revenue` with
    `customers.region`. Preview the composed query; the stored metric and declared join determine
    it rather than a predefined query or replacement formula.
@@ -209,8 +210,8 @@ original mapping trees, resolved bindings, semantic fields/metrics/dependencies,
 AI metadata, revisions, evidence and findings.
 Repeated `concept` query parameters can limit selected roots/targets; the necessary metric
 formulas/fields remain included and full datasets/joins remain available for traversal.
-The Mappings tab's **AI context** panel shows exactly what this endpoint returns for the selected
-concept.
+Without `concept`, the complete assembled context is returned with `boundMetricIds` added;
+unmapped fields and metrics are not filtered out.
 
 Plan accepts `{project, mappingId, concepts?, metrics: [metricId], dimensions: [fieldId]}`. It returns a SQL
 preview, original expressions, joins, sources, bindings and revision provenance. Keys such as
@@ -279,8 +280,9 @@ For “show revenue by customer region”:
   query filters or treated as fully implemented population semantics.
 
 Each entry of `documents` in a context or plan names the file it reads, its revision and a `role`:
-`mapping`, `ontology` or `semantic`. A reference that does not resolve has no entry, so look a
-document up by its role and not by its position.
+`mapping`, `ontology`, `semantic` or `source`. A `source` is a data contract whose objects the
+datasets read. A reference that does not resolve has no entry, so look a document up by its role
+and not by its position.
 
 ## Metric explanation: explains, never executes
 

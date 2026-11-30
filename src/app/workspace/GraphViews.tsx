@@ -82,6 +82,8 @@ type Props = {
   handleNeighborhoodGraphOpenKpis: (concept: string) => void;
   crossFile: (entity: import('../../shared/core/model').Entity) => import('../graph/NeighborhoodGraph').CrossFileTarget[];
   crossTo: (crossFileTarget: import('../graph/NeighborhoodGraph').CrossFileTarget) => void;
+  /** Posts a short message to the workspace's status line. */
+  onStatus: (message: string) => void;
 };
 /** Renders graph views. */
 export function GraphViews({
@@ -123,6 +125,7 @@ export function GraphViews({
   handleNeighborhoodGraphOpenKpis,
   crossFile,
   crossTo,
+  onStatus,
 }: Props) {
   useTrafficScope(current?.project, current?.path, model?.name);
   const graph = useGraphChanges(model, current);
@@ -245,6 +248,7 @@ export function GraphViews({
       onOpenKpis={handleNeighborhoodGraphOpenKpis}
       crossFile={crossFile}
       onCrossFile={crossTo}
+      onStatus={onStatus}
     />
   );
 }

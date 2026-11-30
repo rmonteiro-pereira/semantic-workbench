@@ -4,7 +4,7 @@ import { api } from '../projects/api';
 
 /** Names the saved authoring view and the readable project's settled production commit. */
 export function PublishedPreview({ project, revisionKey }: { project: string; revisionKey: string }) {
-  const [publication, setPublication] = useState({ project: '', text: 'loading…' });
+  const [publication, setPublication] = useState({ project: '', text: 'loading' });
   useEffect(() => {
     let active = true;
     if (!project) return;
@@ -23,5 +23,5 @@ export function PublishedPreview({ project, revisionKey }: { project: string; re
       active = false;
     };
   }, [project, revisionKey]);
-  return <p className="mapping-heading-note">Preview of your working copy · Published: {publication.project === project ? publication.text : 'loading…'}. Exported context is a preview.</p>;
+  return <p className="mapping-heading-note">Preview of your working copy · Published: {publication.project === project ? publication.text : 'loading'}. Exported context is a preview.</p>;
 }

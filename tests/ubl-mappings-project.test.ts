@@ -1,7 +1,7 @@
 // Loads the UBL example into its own project and checks what the Mappings tab reads for it.
 import { expect, test } from 'bun:test';
 import { agentContextPath } from '../src/app/mappings/agent-paths';
-import { mappingsOfProject } from '../src/app/mappings/mapping-choice';
+import { mappingsOfProject } from '../src/app/mappings/mapping-scope';
 import type { RuntimeContext } from '../src/server/agent/runtime';
 import { LOCAL_READER } from '../src/server/projects/reader';
 import { publishFixture } from './helpers/published-workspace';

@@ -351,8 +351,13 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   pick the data file and runs it in a worker (`shacl-run.ts`) that is stopped after 30 s. `src/shared/odcs/foreign-keys.ts`
   resolves contract relationships. These modules are reused by browser and server logic.
 - `src/shared/mappings/` owns mapping schemas and built-ins; `src/app/mappings/` the mapping
-  explorer, which reads the agent catalog, context and plan only through the `api.agent*` methods in
-  `src/app/projects/api.ts`. `src/shared/core/` holds the model and document references; `src/app/core/export.ts`
+  explorer. `MappingExplorer.tsx` chooses the mappings covering the open file (`mapping-scope.ts`),
+  or all project mappings when none covers it, and isolates each mapping's load errors.
+  `MappingSection.tsx` composes `ConceptList.tsx` and `ConceptDetail.tsx`; `DatasetBindings.tsx`
+  shows the binding lineage from `binding-lineage.ts`. `mapping-view.ts` builds the rows and cards.
+  `useConceptContext.ts` and `useQueryComposer.ts` read context and query previews only through
+  the `api.agent*` methods in `src/app/projects/api.ts`.
+  `src/shared/core/` holds the model and document references; `src/app/core/export.ts`
   the export projection.
 - `schemas/` contains pinned standards and application schemas. `scripts/compile-schemas.ts`
   produces checked-in, formatted standalone browser validators grouped by schema family in

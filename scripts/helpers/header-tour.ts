@@ -318,7 +318,7 @@ export async function settingsPanelProblems(page: Page): Promise<string[]> {
 export async function moreActionsWork(page: Page): Promise<void> {
   await openNewMenu(page);
   const newMenu = page.getByRole('menu', { name: 'New', exact: true });
-  await expect(newMenu.getByRole('menuitem', { name: 'Add concept…', exact: true })).toBeVisible();
+  await expect(newMenu.getByRole('menuitem', { name: 'Add concept', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(newMenu).toHaveCount(0);
   const download = page.waitForEvent('download');

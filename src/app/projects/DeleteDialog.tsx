@@ -45,7 +45,7 @@ function RemovedList({ target, impact, projects, name }: { target: DeleteTarget;
         {target.path} in {name(target.project)}
       </li>
     );
-  if (!impact) return <li>Loading…</li>;
+  if (!impact) return <li>Loading</li>;
   return (
     <>
       {impact.removes.files.map(file => (
@@ -214,8 +214,8 @@ async function runDeletion(target: DeleteTarget, removing: boolean, name: (slug:
 function actionText(target: DeleteTarget, removing: boolean, busy: boolean) {
   // Clearing names its own action: the body says the projects move to the trash, so "Delete" would contradict it.
   if (target.kind === 'clear') return busy ? 'Clearing the workspace' : 'Clear workspace';
-  if (removing) return busy ? 'Removing…' : 'Remove from workspace';
-  return busy ? 'Deleting…' : 'Delete';
+  if (removing) return busy ? 'Removing' : 'Remove from workspace';
+  return busy ? 'Deleting' : 'Delete';
 }
 
 /** Shows deletion impact and requires an explicit delete action. */

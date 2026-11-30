@@ -2,6 +2,7 @@ import { checkGraphTitleLayer } from './helpers/graph-title-checks';
 import { expect, type Browser, type Page } from '@playwright/test';
 import { appUrl } from './helpers/base-url';
 import { revealGraphControls, showEveryEntity } from './helpers/graph-options';
+import { clippedTextProblems, cutTextProblems, sidewaysOverflowProblems } from './helpers/clipped-text';
 import { routeApi, type IsolatedApi } from './helpers/isolated-api';
 import { groupRelationships } from '../src/app/graph/graph-view';
 import { inspect } from '../src/shared/core/model';
@@ -28,18 +29,14 @@ async function openGraph(page: Page, api: IsolatedApi, filename = 'ubl.ontology.
 }
 
 async function nameProblems(page: Page) {
-  return page.evaluate(() => {
+  const geometry = await page.evaluate(() => {
     const problems: string[] = [];
     for (const card of document.querySelectorAll<HTMLElement>('.full-graph .full-entity')) {
       const name = card.querySelector<HTMLElement>('strong')!;
       const cardBox = card.getBoundingClientRect();
       const nameBox = name.getBoundingClientRect();
       const text = name.textContent ?? '';
-      const style = getComputedStyle(name);
       if (text.includes('…') || text.includes('...')) problems.push(`${text} ends with an ellipsis`);
-      if (style.textOverflow === 'ellipsis') problems.push(`${text} uses text-overflow ellipsis`);
-      if ((name.scrollWidth > name.clientWidth + 1 && style.overflowX !== 'visible') || (name.scrollHeight > name.clientHeight + 1 && style.overflowY !== 'visible'))
-        problems.push(`${text} is clipped by its own box`);
       const outside = nameBox.left < cardBox.left - 1 || nameBox.right > cardBox.right + 1 || nameBox.top < cardBox.top - 1 || nameBox.bottom > cardBox.bottom + 1;
       if (outside) problems.push(`${text} overflows its card`);
       const nodeWidth = card.closest<HTMLElement>('.react-flow__node')!.getBoundingClientRect().width;
@@ -47,6 +44,7 @@ async function nameProblems(page: Page) {
     }
     return problems;
   });
+  return [...geometry, ...(await cutTextProblems(page, '.full-graph .full-entity strong'))];
 }
 
 async function areaBoxes(page: Page): Promise<Box[]> {
@@ -111,19 +109,20 @@ export async function checkTiles(page: Page, api: IsolatedApi) {
   ).toHaveCSS('opacity', '0.35');
 }
 
-// The drop-down arrow of a select takes about this much of its width.
+/** Width a select keeps for its arrow, which its text never reaches. */
 const SELECT_ARROW_WIDTH = 18;
 
+/** The toolbar controls that sit outside the toolbar's frame, plus any cut or sideways-scrolling text. */
 async function toolbarProblems(page: Page) {
-  return page.evaluate(SELECT_ARROW_WIDTH => {
+  const outsideFrame = await page.evaluate(SELECT_ARROW_WIDTH => {
     const problems: string[] = [];
     const toolbar = document.querySelector<HTMLElement>('.full-graph-tools')!;
     const frame = toolbar.getBoundingClientRect();
     if (toolbar.scrollWidth > toolbar.clientWidth + 1) problems.push('the toolbar scrolls sideways');
     for (const control of toolbar.querySelectorAll<HTMLElement>('button, select')) {
       const box = control.getBoundingClientRect();
-      const label = control.textContent?.trim() || control.getAttribute('aria-label') || control.tagName;
       if (box.width === 0) continue;
+      const label = control.textContent?.trim() || control.getAttribute('aria-label') || control.tagName;
       const controlFrame = control.closest('.compact-controls-panel')?.getBoundingClientRect() ?? frame;
       if (box.left < controlFrame.left - 1 || box.right > controlFrame.right + 1 || box.right > window.innerWidth + 1) problems.push(`${label} is cut off by the toolbar`);
       if (control.scrollWidth > control.clientWidth + 1) problems.push(`${label} has a clipped label`);
@@ -142,6 +141,9 @@ async function toolbarProblems(page: Page) {
     }
     return problems;
   }, SELECT_ARROW_WIDTH);
+  const cut = await clippedTextProblems(page, '.full-graph-tools');
+  const sideways = await sidewaysOverflowProblems(page, '.full-graph-tools');
+  return [...outsideFrame, ...cut, ...sideways];
 }
 
 export async function checkToolbar(page: Page, api: IsolatedApi) {

@@ -8,7 +8,7 @@ import { IMPORTS_PROPERTY } from '../../shared/tessera/additions/imports';
 import { PART_PROPERTY } from '../../shared/tessera/additions/part';
 import { combineUnit } from '../../shared/tessera/unit-model';
 import { readUnitStructure } from '../../shared/tessera/unit-structure';
-import type { StoredDocument } from './context-types';
+import { contextDocument, type ContextDocument, type StoredDocument } from './context-types';
 type UnitEvidence = ReadonlyMap<string, { doc: StoredDocument; path: (string | number)[] }>;
 
 /** Holds an agent-safe definition and optional evidence for its original part files. */
@@ -67,6 +67,15 @@ export function parseDocuments(documents: StoredDocument[]): Parsed[] {
   }
   const parsed = new Map([...projects.values()].flatMap(composeAgentUnits).map(entry => [entry.doc.id, entry]));
   return documents.flatMap(doc => parsed.get(doc.id) ?? []);
+}
+
+/** Finds the data contracts whose objects the datasets read by physical name or name. */
+export function physicalSourceDocuments(parsed: Parsed[], datasets: any[]): ContextDocument[] {
+  const sources = new Set(datasets.map(dataset => dataset?.source).filter((source): source is string => typeof source === 'string'));
+  return parsed
+    .filter(parsedDocument => parsedDocument.data?.kind === 'DataContract')
+    .filter(parsedDocument => (Array.isArray(parsedDocument.data.schema) ? parsedDocument.data.schema : []).some((object: any) => sources.has(object?.physicalName ?? object?.name)))
+    .map(parsedDocument => contextDocument('source', parsedDocument.doc));
 }
 // References can target standalone models or models inside legacy wrappers by logical name.
 export function targets(parsed: Parsed[], kind: 'ontology' | 'semantic'): Target[] {

@@ -70,6 +70,7 @@ type Props = {
   setWizard: React.Dispatch<React.SetStateAction<boolean | KpiSummary>>;
   editKpi: (kpiSummary: KpiSummary) => void;
   editMappingItem: (docId: string, path: Path) => void;
+  openSourceAtPath: (docId: string, path: Path) => void;
   commitImports: (drafts: ImportDraft[]) => Promise<void>;
   sample: string;
   sourceEditor: React.RefObject<CodeEditorHandle | null>;
@@ -156,6 +157,7 @@ export function WorkspaceCanvas({
   setWizard,
   editKpi,
   editMappingItem,
+  openSourceAtPath,
   commitImports,
   sample,
   sourceEditor,
@@ -274,8 +276,12 @@ export function WorkspaceCanvas({
           onLoadExample={() => void loadExample('mapped-commerce')}
           onEditItem={editMappingItem}
           onOpenSource={openMappingSource}
+          onOpenSourceAt={openSourceAtPath}
           currentId={current?.id}
+          currentFilename={current?.filename}
           currentProject={project}
+          projectName={projects.find(info => info.slug === project)?.name ?? project}
+          projectFiles={docs}
           revisionKey={projectRevisionKey(docs, project)}
           dirty={!!current && source !== current.source}
         />
@@ -402,6 +408,7 @@ export function WorkspaceCanvas({
         handleNeighborhoodGraphOpenKpis={handleNeighborhoodGraphOpenKpis}
         crossFile={crossFile}
         crossTo={crossTo}
+        onStatus={setMessage}
       />
     );
   }

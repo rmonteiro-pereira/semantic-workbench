@@ -17,8 +17,8 @@ export async function runSyncAction(page: Page, name: string) {
   await remoteActions(page).getByRole('button', { name }).click();
 }
 
-/** The Remote… button of the Source control panel, which opens the remote form directly. */
-export const remoteButton = (page: Page) => page.getByRole('region', { name: 'Source Control' }).getByRole('button', { name: 'Remote…' });
+/** The Remote button of the Source control panel, which opens the remote form directly. */
+export const remoteButton = (page: Page) => page.getByRole('region', { name: 'Source Control' }).getByRole('button', { name: 'Remote', exact: true });
 
 /** The remote dialog in either of its steps: the form or the review of a file move. */
 export const remoteDialog = (page: Page) => page.getByRole('dialog', { name: /remote|file move/i });

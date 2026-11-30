@@ -353,7 +353,7 @@ try {
     await page.getByRole('button', { name: 'Repair in Source' }).click();
     await expect(editor).toContainText('Invalid');
     await fillEditor(editor, original);
-    await expect(page.getByRole('status', { name: 'Save state' })).toHaveText(/^Saved to file/, {
+    await expect(page.getByRole('status', { name: 'Save state' })).toHaveText(/^Saved/, {
       timeout: 5000,
     });
     await page.getByRole('button', { name: /^Validation details/ }).click();
@@ -447,7 +447,7 @@ try {
     const editor = page.getByLabel('Definition source');
     const original = await editorValue(editor);
     await fillEditor(editor, original.replace('Mapped commerce ontology', 'Missing ontology'));
-    await expect(page.getByRole('status', { name: 'Save state' })).toHaveText(/^Saved to file/, {
+    await expect(page.getByRole('status', { name: 'Save state' })).toHaveText(/^Saved/, {
       timeout: 5000,
     });
     await page.locator('.tabs').getByRole('button', { name: 'Mappings', exact: true }).click();
@@ -458,7 +458,7 @@ try {
     await page.screenshot({ path: screenshotPath('/tmp/workbench-mapping-unresolved.png') });
     await page.locator('.tabs').getByRole('button', { name: 'Source', exact: true }).click();
     await fillEditor(editor, original);
-    await expect(page.getByRole('status', { name: 'Save state' })).toHaveText(/^Saved to file/, {
+    await expect(page.getByRole('status', { name: 'Save state' })).toHaveText(/^Saved/, {
       timeout: 5000,
     });
     await page.locator('.tabs').getByRole('button', { name: 'Mappings', exact: true }).click();
