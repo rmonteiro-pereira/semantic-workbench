@@ -15,7 +15,8 @@ not configure a production deployment.
 
 - Glossary term extraction from Ossie, Tessera, ODCS and RDF documents, with a rebuildable
   full-text index for names, labels, synonyms and definitions. The glossary API supports
-  accent-insensitive search and alphabetical pages, scoped to the reader's files and projects.
+  case- and accent-insensitive Unicode search and alphabetical pages scoped to the reader's files
+  and projects.
 
 - Private endpoints enabled by default for Azure Files, Key Vault and the registry, with public
   access disabled, dedicated subnet parameters and private DNS or existing central DNS zones.

@@ -245,7 +245,8 @@ mode/readiness/Git information from `/api/status`.
 
 Omit `project` to read across all projects visible to the caller. Search requires 1–256
 characters after trimming whitespace. Its `limit` defaults to 50 and accepts integers from 1 to
-100. Search matches whole words in a name, label, synonym or definition. For alphabetical lists,
+100. Search folds case and diacritics before matching whole words in a name, label, synonym or
+definition. For alphabetical lists,
 pass the returned cursor to continue with the same project filter. A null cursor ends the list.
 A malformed cursor or a cursor whose source version is no longer readable returns 400.
 

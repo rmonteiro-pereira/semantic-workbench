@@ -176,7 +176,8 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   Structured terms use the item address registry, and named RDF resources use their IRIs.
 - `scanner.ts`, `cache.ts` and `watcher.ts` maintain derived models/findings and detect disk
   changes. `glossary-index.ts` stores terms and their full-text fields by content hash and
-  basename in the same rebuildable cache. Cache rows are not another authoritative copy of the definitions.
+  basename in the same rebuildable cache. The index folds Unicode case and diacritics before
+  tokenization and preserves original names and definitions in result metadata.
 - `projects/glossary.ts` reads that index through the workspace's reader-scoped document inventory.
   `routes/glossary.ts` validates search and page parameters. A mesh term is indexed in its source
   file only, so a consumer's imports never widen glossary visibility.
