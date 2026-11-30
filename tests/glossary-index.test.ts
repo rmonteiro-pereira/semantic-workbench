@@ -50,3 +50,22 @@ test('blob text survives shared-copy metadata changes and is removed with the la
   ws.cache.removeCopy('personal');
   expect(ws.cache.db.query("SELECT rowid FROM glossary_text WHERE glossary_text MATCH 'receita'").all()).toEqual([]);
 });
+
+test('search folds decomposed accents, Greek sigma variants and Cyrillic diacritics', async () => {
+  using fixture = await testWorkspace();
+  const source = `
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+<https://example.org/athens> skos:prefLabel "Αθήνα" .
+<https://example.org/market> skos:prefLabel "Market" ; skos:altLabel "Αθήνα" .
+<https://example.org/way> skos:prefLabel "οδός" .
+<https://example.org/fir> skos:prefLabel "ёлка" .
+`;
+  await fixture.seed([{ path: 'vocabulary.ttl', source }], 'Glossary');
+  const db = fixture.ws.cache.db;
+  const files = fixture.ws.documentIndexFor('glossary', LOCAL_READER);
+  const names = (query: string) => searchGlossary(db, files, query, 10).map(term => term.name);
+  expect(names('αθηνα')).toEqual(['Αθήνα', 'Market']);
+  expect(names('Αθη\u0301να')).toEqual(['Αθήνα', 'Market']);
+  expect(names('ΟΔΟΣ')).toEqual(['οδός']);
+  expect(names('елка')).toEqual(['ёлка']);
+});

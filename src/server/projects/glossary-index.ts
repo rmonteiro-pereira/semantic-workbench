@@ -23,7 +23,8 @@ CREATE TRIGGER glossary_term_delete AFTER DELETE ON glossary_terms BEGIN
 END;`;
 
 function fold(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  // The FTS tokenizer strips Latin accents. Other scripts need the same normalization before tokenization.
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ς', 'σ');
 }
 
 /** Replaces an indexed blob's vocabulary inside the caller's cache transaction. */
@@ -33,7 +34,10 @@ export function putGlossary(db: Database, hash: string, basename: string, terms:
   const insertField = db.query('INSERT INTO glossary_fields(term, text) VALUES (?,?)');
   for (const [ordinal, term] of terms.entries()) {
     const item = insertTerm.run(hash, basename, ordinal, JSON.stringify(term.address), term.kind, term.name, fold(term.name), term.definition, term.status);
-    for (const text of [term.name, ...term.labels, ...term.synonyms, term.definition]) if (text.trim()) insertField.run(item.lastInsertRowid, text);
+    for (const text of [term.name, ...term.labels, ...term.synonyms, term.definition]) {
+      const searchableText = fold(text);
+      if (searchableText.trim()) insertField.run(item.lastInsertRowid, searchableText);
+    }
   }
 }
 
@@ -72,7 +76,8 @@ function unpack(rows: (Omit<IndexedTerm, 'address'> & { address: string })[]): I
 
 /** Searches indexed terms in the supplied file set, putting exact names first. */
 export function searchGlossary(db: Database, files: readonly GlossaryFile[], query: string, limit: number): IndexedTerm[] {
-  const tokens = query.match(/[\p{L}\p{N}\p{M}\p{Co}]+/gu);
+  const exact = fold(query);
+  const tokens = exact.match(/[\p{L}\p{N}\p{Co}]+/gu);
   if (!tokens?.length) return [];
   const match = tokens.map(token => `"${token}"`).join(' AND ');
   const rows = db
@@ -81,7 +86,7 @@ export function searchGlossary(db: Database, files: readonly GlossaryFile[], que
     WHERE term.id IN (SELECT field.term FROM glossary_text JOIN glossary_fields AS field ON field.id=glossary_text.rowid WHERE glossary_text MATCH $match)
     ORDER BY term.sort_name=$exact DESC, ${POSITION} LIMIT $limit
   `)
-    .all({ $files: fileParameter(files), $match: match, $exact: fold(query), $limit: limit });
+    .all({ $files: fileParameter(files), $match: match, $exact: exact, $limit: limit });
   return unpack(rows);
 }
 
