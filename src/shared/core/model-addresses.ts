@@ -32,8 +32,8 @@ function segmentOf(kind: ItemKind, value: any, index: number): ItemSegment {
   return { kind, name };
 }
 
-/** Lists every structured item in document order, including unnamed and nested children. */
-export function addressesOfModel(model: any, document?: AddressDocument): AddressedItem[] {
+/** Lists structured item locators in document order, optionally omitting unaddressable branches. */
+export function addressesOfModel(model: any, document?: AddressDocument, options?: { omitUnaddressable?: boolean }): AddressedItem[] {
   const items: AddressedItem[] = [];
   const texts: string[] = [];
   const counts = new Map<string, number>();
@@ -45,6 +45,7 @@ export function addressesOfModel(model: any, document?: AddressDocument): Addres
     try {
       text = formatAddress(address);
     } catch (error) {
+      if (options?.omitUnaddressable) return;
       throw new UnaddressableItemError(path, error);
     }
     texts.push(text);

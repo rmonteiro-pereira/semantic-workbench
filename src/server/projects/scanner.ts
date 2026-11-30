@@ -4,6 +4,8 @@ import { ADDRESS_HISTORY_FILE } from './address-migrations';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { Parser } from 'node-sql-parser';
+import { extractGlossary } from '../../shared/glossary/extract';
+import type { GlossaryTerm } from '../../shared/glossary/term';
 import { DEPENDENCY_MANIFEST_PATH, parseDependencyManifest } from '../../shared/tessera/dependency-manifest';
 import { validateInput } from '../../shared/validation/input';
 import { rdfSyntax } from '../../shared/validation/rdf';
@@ -52,6 +54,7 @@ export type Indexed = {
   file: CachedFile;
   entities: { id: string; name: string; kind: string }[];
   findings: Issue[];
+  terms: GlossaryTerm[];
 };
 /** Validates bytes without writing, for both indexing and save checks. */
 export function indexBytes(project: string, path: string, bytes: Uint8Array, gitState: FileGitState | 'unknown' = 'unknown', trigger: ValidationTrigger = 'save'): Indexed {
@@ -69,6 +72,7 @@ export function indexBytes(project: string, path: string, bytes: Uint8Array, git
         visible: false,
       },
       entities: [],
+      terms: [],
       findings: [],
     };
   let source: string;
@@ -85,6 +89,7 @@ export function indexBytes(project: string, path: string, bytes: Uint8Array, git
         visible: true,
       },
       entities: [],
+      terms: [],
       findings: [{ severity: 'error', code: 'encoding', path: '/', message: (error as Error).message }],
     };
   }
@@ -100,6 +105,7 @@ export function indexBytes(project: string, path: string, bytes: Uint8Array, git
         visible: true,
       },
       entities: [],
+      terms: [],
       findings: [],
     };
   if (path === DEPENDENCY_MANIFEST_PATH) return indexDependencyManifest(base, source);
@@ -117,6 +123,7 @@ export function indexBytes(project: string, path: string, bytes: Uint8Array, git
     },
     entities: result.model?.entities.map(e => ({ id: e.id, name: e.name, kind: e.kind })) ?? [],
     findings: [...result.issues, ...sql],
+    terms: trigger === 'scan' && result.model ? extractGlossary(result.model) : [],
   };
 }
 function indexDependencyManifest(base: Pick<CachedFile, 'project' | 'path' | 'hash' | 'gitState' | 'indexedAt'>, source: string): Indexed {
@@ -128,7 +135,7 @@ function indexDependencyManifest(base: Pick<CachedFile, 'project' | 'path' | 'ha
     findings.push({ severity: 'error', code: 'tessera-dependency-manifest', path: '/', message: error.message });
   }
   const file: CachedFile = { ...base, serialization: 'json', docType: 'Tessera dependency manifest', layout: null, valid: findings.length === 0, visible: true };
-  return { file, entities: [], findings };
+  return { file, entities: [], findings, terms: [] };
 }
 
 /** Lists a folder's files without Git, skipping the Git metadata folder. */
@@ -153,7 +160,7 @@ export function createScanner(layout: DataLayout, cache: CopyIndex, git: Git, gi
       return [file, cache.entitiesOf(hash, path), known.findings] as const;
     }
     const indexed = indexBytes(slug, path, bytes, gitState, 'scan');
-    return [indexed.file, indexed.entities, indexed.findings] as const;
+    return [indexed.file, indexed.entities, indexed.findings, indexed.terms] as const;
   }
   async function scan(slug: string) {
     const dir = projectDir(layout, slug);

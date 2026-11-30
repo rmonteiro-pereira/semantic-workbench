@@ -57,3 +57,12 @@ test('RDF uses only the requested literal predicates and emits named resource IR
   expect(terms.find(term => term.name === 'Cost')?.address).toBe('urn:example:cost');
   expect(terms.some(term => term.name === 'Anonymous term')).toBe(false);
 });
+
+test('one unaddressable field does not prevent other terms from being extracted', () => {
+  const source = readFileSync('public/examples/ossie/tpcds_semantic_model.yaml', 'utf8');
+  const longName = 'ss_sold_date_sk' + 'x'.repeat(4096);
+  const model = inspect(source.replaceAll('ss_sold_date_sk', longName), 'tpcds_semantic_model.yaml');
+  const terms = extractGlossary(model);
+  expect(terms.some(term => term.name === longName)).toBe(false);
+  expect(terms.some(term => term.name === 'ss_item_sk')).toBe(true);
+});
