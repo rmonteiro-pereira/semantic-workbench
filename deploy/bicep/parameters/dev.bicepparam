@@ -14,6 +14,8 @@ param names = {
 }
 param subnetId = '/subscriptions/REPLACE_SUBSCRIPTION/resourceGroups/REPLACE_NETWORK_GROUP/providers/Microsoft.Network/virtualNetworks/REPLACE_VNET/subnets/REPLACE_SUBNET'
 param internal = true
+// The first deploy with private endpoints needs a self-hosted Azure DevOps agent inside the company network.
+// Without one, set this to false for the first test. See deploy/README.md, "Before the first Azure deploy".
 param enablePrivateEndpoints = true
 param privateEndpointSubnetId = '/subscriptions/REPLACE_SUBSCRIPTION/resourceGroups/REPLACE_NETWORK_GROUP/providers/Microsoft.Network/virtualNetworks/REPLACE_VNET/subnets/REPLACE_PRIVATE_ENDPOINT_SUBNET'
 param existingPrivateDnsZoneIds = {}

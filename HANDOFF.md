@@ -5,6 +5,10 @@ The agent panel uses the real person connection service in server mode. An Admin
 `acp`, and ending a bound connection ends its panel session. This batch adds no runtime dependency.
 The complete release gate and independent security and architecture reviews remain outstanding.
 
+## Deploying at work
+
+The Bicep ships with `enablePrivateEndpoints=true` (the default). With it on, the first Azure deploy needs an Azure DevOps agent running inside the company network (a self-hosted pool) and the DNS forwarding described in [deploy/README.md, Private endpoints](deploy/README.md#private-endpoints). A Microsoft-hosted agent cannot push the image to the registry or write Key Vault secrets. If IT does not have that agent yet, run the first test with `enablePrivateEndpoints=false`. The full steps are in [deploy/README.md](deploy/README.md#before-the-first-azure-deploy).
+
 ## Merge resolutions
 
 The merge joins `015-agent-panel` into `batch-2` with two parents. Both feature branches share

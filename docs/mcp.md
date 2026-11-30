@@ -139,6 +139,12 @@ to remove the local file immediately. If a bridge crashes while rotating a token
 any other instance before removing the adjacent empty lock directory. A lost refresh
 reply can require a new setup credential.
 
+## Deploying the server on Azure
+
+The endpoint ships with server mode; there is no separate deploy for it. Follow [Azure target setup and delivery](../deploy/README.md).
+
+> **Before the first Azure deploy.** The Bicep ships with `enablePrivateEndpoints=true` (the default). With it on, the first Azure deploy needs an Azure DevOps agent running inside the company network (a self-hosted pool) and the DNS forwarding described in [Private endpoints](../deploy/README.md#private-endpoints). A Microsoft-hosted agent cannot push the image to the registry or write Key Vault secrets. If IT does not have that agent yet, run the first test with `enablePrivateEndpoints=false`.
+
 ## Threat model
 
 The capability protects against another page in your browser, a web page using DNS rebinding, another operating-system user without read access to the data folder, and a container that shares the network but not the files. Any `Origin` header is refused, `Host` must be exactly a loopback name with the server's port, and the checks run in this order, stopping at the first failure: method, `Origin`, `Host`, the capability (compared in constant time), then the content type.
