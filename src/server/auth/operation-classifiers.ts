@@ -4,7 +4,7 @@ import { classifyRemoteResult } from '../projects/scm-remote';
 import { classifyCloneAcceptance } from '../projects/clone';
 import { classifyBatchSave, classifyFileSave } from '../projects/workspace/document-save';
 import { classifyImportResult } from '../projects/workspace/import-batch';
-import { statusOutcome, type OperationOutcome, type OutcomeClassifier } from './operation-outcome';
+import { handlerOutcome, type OperationOutcome, type OutcomeClassifier } from './operation-outcome';
 
 /** Semantic classifiers supported by the checked-in operation inventory. */
 export const operationClassifiers = {
@@ -19,6 +19,6 @@ export const operationClassifiers = {
 function responseClassifier<T>(classify: (body: T) => OperationOutcome): OutcomeClassifier {
   return async response => {
     if (response.status === 200) return classify(await response.json());
-    return response.ok ? 'failed' : statusOutcome(response.status);
+    return response.ok ? 'failed' : handlerOutcome(response);
   };
 }

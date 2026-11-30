@@ -179,6 +179,7 @@ export function authRoutes(options: AuthRouteOptions, consent?: GitHubConsent): 
 
 /** The HTTP status of each sign-in failure page; the other reasons keep a plain page. */
 const SIGN_IN_FAILURE_STATUS: Partial<Record<SignInReason, number>> = {
+  'principal-not-allowed': 403,
   'attempt-invalid': 400,
   'token-invalid': 400,
   'tenant-mismatch': 400,
@@ -188,6 +189,7 @@ const SIGN_IN_FAILURE_STATUS: Partial<Record<SignInReason, number>> = {
 /** Renders only safe sign-in reasons, including failures starting from a protected page. */
 export function signInErrorResponse(error: SignInError, publicUrl?: string) {
   const reasons: Record<SignInReason, string> = {
+    'principal-not-allowed': 'This account is not allowed to sign in to this workbench.',
     'tenant-mismatch': 'This account belongs to a different organization. Sign in with your workbench account.',
     'attempt-invalid': 'This sign-in link expired or was already used. Sign in again.',
     'token-invalid': 'Your sign-in could not be verified. Sign in again.',

@@ -1,4 +1,5 @@
 // Matches explicit grants and expands their scopes into role-holder membership without I/O.
+import type { PrincipalList } from './principal-list';
 import type { Grant, GrantScope } from './access-config';
 import type { NormalizedPrincipal } from './principal';
 
@@ -24,7 +25,7 @@ export function roleSource(grant: MatchedGrant, groupName?: string | null): Role
   return source;
 }
 /** Emergency Admin identities configured outside the administration repository. */
-export type Bootstrap = { emails: string[]; ids: string[] };
+export type Bootstrap = PrincipalList;
 /** Provider comparison and deactivation rules applied to grant matching. */
 export type GrantOptions = {
   bootstrap: Bootstrap;

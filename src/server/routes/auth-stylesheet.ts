@@ -20,6 +20,7 @@ const AUTH_LAYOUT =
   '.brand img{flex:none}' +
   'h1{font-size:1.25rem;margin:0 0 0.75rem}p{margin:0 0 0.75rem}' +
   'button,a{font:inherit;display:inline-flex;align-items:center;justify-content:center;' +
+  'box-sizing:border-box;min-height:var(--size-touch-target);' +
   'gap:8px;padding:9px 13px;border:1px solid var(--color-border);border-radius:7px;' +
   'background:var(--color-surface);' +
   'color:inherit;text-decoration:none;cursor:pointer}' +

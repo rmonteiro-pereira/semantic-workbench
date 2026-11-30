@@ -125,6 +125,14 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   telemetry and the listener.
   `src/server/config.ts` is the typed runtime configuration boundary. Startup diagnostics live in
   `src/server/startup-log.ts`; signal and hot-reload cleanup live in `src/server/shutdown.ts`.
+- `src/server/edge-settings.ts` reads the optional edge credential at startup, and
+  `src/server/edge-admission.ts` wraps the listener in server mode: it refuses requests without the
+  edge header before probes and routing, and adds HSTS (`HSTS_HEADER` in `src/server/static.ts`) to
+  every response.
+- `src/server/auth/principal-list.ts` parses and matches the people named in a setting. The
+  recovery Admins (`SW_BOOTSTRAP_ADMINS`) and the sign-in allow-list (`SW_ALLOWED_PRINCIPALS`) share
+  it. The shared sign-in callback applies the allow-list before resolving directory groups or
+  creating a session.
 - `src/server/handler.ts` composes health/static handling and route dispatch.
   `src/server/request.ts` owns bounded body/path parsing. `src/server/serve-options.ts` owns listener
   behavior, and `src/server/routes/http.ts` maps typed failures to HTTP responses.
@@ -292,6 +300,10 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
 - `connection-scope.ts` narrows inventory effects and dynamic Git effects without granting policy access.
 - `operation-outcome.ts` classifies bounded response copies after existence hiding.
   `operation-classifiers.ts` registers pure classifiers owned by SCM, clone and save modules.
+  Commit outcomes use the non-empty `commit` identifier for both selected-file and staged responses;
+  a failed optional push remains `degraded`. The shared response adapter records errors marked
+  `X-Workbench-Failure: git-refused` as `refused`, including HTTP 500 responses, for browser and agent
+  callers alike (`handlerOutcome` in `src/server/auth/operation-outcome.ts`).
 - `replay-sample.ts` fills independent ordinary and non-HTTP read strata in one backward audit scan.
 - `write-access.ts`, `git-access.ts` and `project-creation.ts` authorize concrete write targets,
   repository-wide actions and new-project domains before mutation. Git authorizers also enforce
@@ -720,3 +732,30 @@ The browser-only `items.diff` operation uses the existing history permission and
 It compares structured items from authorized saved files and Git snapshots. The overlay is a
 display aid. Agent operations continue to build context, plans and explanations from the
 published snapshot and have no item comparison operation.
+
+### Azure infrastructure
+
+`deploy/bicep/main.bicep` composes resource concerns in `deploy/bicep/modules/`; environment
+parameter files hold non-secret names and settings. `modules/private-endpoints.bicep` owns
+Storage file, Key Vault and registry endpoints, private DNS zones, VNet links and endpoint zone
+groups. Private endpoints are enabled by default in a separate existing subnet; the service
+modules disable public access. Central DNS zone IDs suppress zone and link creation. Disabling
+private endpoints preserves public service access. The app waits for private endpoint provisioning. `scripts/deploy-bicep.ts` owns parameter
+compilation, what-if and infrastructure reconciliation while preserving the running image.
+`scripts/deploy-azure.ts` consumes those same parameters for image-delivery target checks.
+`scripts/pipeline-bicep.ts` restricts the infrastructure stage to PR previews and main/tag writes.
+Azure infrastructure runs before the existing tag-only image promotion and recovery workflow.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` owns GitHub PR/main checks without deployment credentials.
+`azure-pipelines-ci.yml` owns the mirror's short PR/main test validation through the `ci` profile
+of `deploy/azure-devops/templates/validate-jobs.yml` and the shared setup template. The default
+`full` profile retains the complete delivery gate. `azure-pipelines.yml` skips its Validate stage
+on PRs and allows Image to follow that skipped stage, preserving infrastructure what-if.
+
+`scripts/pipeline-ci.ts` validates short-pipeline policy and supplies the local coverage-task
+schema extension; `scripts/pipeline-lint.ts` applies the pinned Azure schema to both template
+profiles and validates the GitHub workflow separately. `scripts/pipeline-dry-run.ts` expands the
+full delivery profile. Bicep compilation tests fail on a missing compiler in CI. Browser failure
+artifacts include Chromium traces produced by the auth and connections suite entry points.

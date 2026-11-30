@@ -13,6 +13,21 @@ not configure a production deployment.
 
 ### Added
 
+- Private endpoints enabled by default for Azure Files, Key Vault and the registry, with public
+  access disabled, dedicated subnet parameters and private DNS or existing central DNS zones.
+
+- GitHub Actions and Azure DevOps PR/main test pipelines with parallel checks/build, sharded unit
+  tests, auth/connections browser checks and mandatory offline Bicep compilation. Failure artifacts,
+  Azure JUnit results and lcov coverage support diagnosis without deployment credentials.
+
+- Azure Bicep deployment with subnet-attached Container Apps environments, persistent Azure Files,
+  identity-based registry pulls and Key Vault references; PR what-if and main infrastructure
+  reconciliation share environment parameters with image delivery.
+- Instructions for person MCP connections over HTTPS from a work machine.
+- Optional sign-in allow-list for verified addresses or stable IDs, with session-free audited refusals.
+- Optional private edge header admission before routing, with a health probe exemption.
+- HSTS on every server-mode response, including probes and listener errors.
+
 - Ossie 0.3.0 draft base: Ossie 0.3.0 is not released, so the workbench adopts `0.3.0.dev0` as a
   draft base pinned at Apache Ossie commit `34e4d3752b8b`, labelled "Ossie 0.3.0 draft". The pinned
   files are checked by SHA-256. See `tests/tessera/pinned-schema-hashes.test.ts`.

@@ -1,8 +1,10 @@
 // Reads the server's environment once at start-up. Local mode needs nothing; server mode needs a
 // complete identity provider configuration, and any missing or unsafe value stops the start.
-// Reading is pure except for one probe: SW_BRAND_DIR is checked with statSync so a folder that is
-// named but missing is reported with the other problems instead of silently showing the default.
+// Configured brand folders and private edge credentials are checked before listening, so missing
+// or unsafe files are reported with the other configuration problems.
 import { statSync } from 'node:fs';
+import { readPrincipalList, type PrincipalList } from './auth/principal-list';
+import { readEdgeSettings, type EdgeSettings } from './edge-settings';
 
 import { readObservability, type ObservabilitySettings } from './observability/settings';
 import { readUsageSettings, type UsageSettings } from './usage/usage-settings';
@@ -48,6 +50,8 @@ export type LocalConfig = CommonConfig & { mode: 'local' };
 /** Configuration of the team mode with OpenID Connect sign-in. */
 export type ServerConfig = CommonConfig & {
   mode: 'server';
+  /** Optional edge credential checked before routing; null when the edge check is off. */
+  edge: EdgeSettings | null;
   /** External origin of the workbench, without a trailing slash. */
   publicUrl: string;
   oidc: {
@@ -68,7 +72,9 @@ export type ServerConfig = CommonConfig & {
   /** Audiences an agent client's token may carry; empty refuses every bearer token. */
   apiAudience: string[];
   sessionKey: Uint8Array;
-  bootstrapAdmins: { emails: string[]; ids: string[] };
+  bootstrapAdmins: PrincipalList;
+  /** People allowed to sign in at all; null when every provider identity may reach the grant check. */
+  allowedPrincipals: PrincipalList | null;
   committer: { name: string; email: string };
   github: { host: string; clientId: string; clientSecret: string } | null;
   adoOnBehalfOf: boolean;
@@ -190,7 +196,10 @@ function readServer(env: Env, common: CommonConfig, problems: ConfigProblem[]): 
   const clientAuth = readClientAuth(env, provider, problems);
   const tenantId = provider === 'entra' ? required('SW_ENTRA_TENANT_ID') : null;
   const sessionKey = readSessionKey(env.SW_SESSION_KEY?.trim() ?? '', problems);
-  const bootstrapAdmins = readBootstrapAdmins(required('SW_BOOTSTRAP_ADMINS'), problems);
+  const bootstrapValue = required('SW_BOOTSTRAP_ADMINS');
+  const bootstrapAdmins = bootstrapValue ? readPrincipalList('SW_BOOTSTRAP_ADMINS', bootstrapValue, problems) : { emails: [], ids: [] };
+  const allowedValue = env.SW_ALLOWED_PRINCIPALS;
+  const allowedPrincipals = allowedValue === undefined ? null : readPrincipalList('SW_ALLOWED_PRINCIPALS', allowedValue, problems);
   const graphUrl = readGraphUrl(env.SW_GRAPH_URL, loopbackPublicUrl, problems);
   const groupOverage = env.SW_GROUP_OVERAGE || 'directory';
   if (groupOverage !== 'directory' && groupOverage !== 'off') {
@@ -199,6 +208,7 @@ function readServer(env: Env, common: CommonConfig, problems: ConfigProblem[]): 
   return {
     ...common,
     mode: 'server',
+    edge: readEdgeSettings(env, problems),
     publicUrl: publicUrl ?? '',
     oidc: {
       issuer,
@@ -216,6 +226,7 @@ function readServer(env: Env, common: CommonConfig, problems: ConfigProblem[]): 
     apiAudience: readApiAudiences(env.SW_API_AUDIENCE),
     sessionKey,
     bootstrapAdmins,
+    allowedPrincipals,
     committer: {
       name: env.SW_COMMITTER_NAME || 'Semantic Workbench',
       email: env.SW_COMMITTER_EMAIL || 'workbench@localhost',
@@ -384,24 +395,6 @@ function readApiAudiences(value: string | undefined): string[] {
     .split(',')
     .map(entry => entry.trim())
     .filter(Boolean);
-}
-
-function readBootstrapAdmins(value: string, problems: ConfigProblem[]) {
-  const entries = value
-    .split(',')
-    .map(entry => entry.trim())
-    .filter(Boolean);
-  if (value && !entries.length) {
-    problems.push({
-      variable: 'SW_BOOTSTRAP_ADMINS',
-      message: 'must name at least one e-mail address or stable id.',
-    });
-  }
-  // Addresses match the verified address case-insensitively; stable ids match exactly.
-  return {
-    emails: entries.filter(entry => entry.includes('@')).map(entry => entry.toLowerCase()),
-    ids: entries.filter(entry => !entry.includes('@')),
-  };
 }
 
 const MAX_TRUSTED_PROXY_HOPS = 5;

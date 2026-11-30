@@ -1,0 +1,25 @@
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+variables:
+  CI: 'true'
+  BICEP_CHECK_VERSION: 'false'
+parameters:
+  - name: agentPool
+    type: string
+    default: ''
+  - name: vmImage
+    type: string
+    default: ubuntu-latest
+pool:
+  ${{ if ne(parameters.agentPool, '') }}:
+    name: ${{ parameters.agentPool }}
+  ${{ else }}:
+    vmImage: ${{ parameters.vmImage }}
+jobs:
+  - template: deploy/azure-devops/templates/validate-jobs.yml
+    parameters:
+      profile: ci

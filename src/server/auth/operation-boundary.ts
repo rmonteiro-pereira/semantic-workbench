@@ -4,7 +4,7 @@ import { executeOperation } from './operation-execution';
 import { operationClassifiers } from './operation-classifiers';
 import { recordOperation } from '../observability/metrics';
 import { withSpan } from '../observability/tracing';
-import { callResultOf, classifyOutcome, statusOutcome, OPERATION_OUTCOMES, type OperationOutcome, type OutcomeClassifier } from './operation-outcome';
+import { callResultOf, classifyOutcome, handlerOutcome, statusOutcome, OPERATION_OUTCOMES, type OperationOutcome, type OutcomeClassifier } from './operation-outcome';
 import type { Workspace } from '../projects/workspace';
 import { routeVerdict, routeTargets, type RouteVerdict } from './route-verdict';
 import type { RemoteCredentials } from './remote-credentials';
@@ -217,7 +217,7 @@ export function createOperationBoundary(ws: Workspace, options: OperationBoundar
     if (!verdict.decision.allow) return deniedResponse(input, verdict, record);
     const { response, denied } = await runAuthorized(input, scope, verdict, record);
     if (denied) return response;
-    const semanticOutcome = input.classifier ? await classifyOutcome(response, input.classifier) : statusOutcome(response.status);
+    const semanticOutcome = input.classifier ? await classifyOutcome(response, input.classifier) : handlerOutcome(response);
     input.observation.outcome = semanticOutcome;
     const operationId = operationForRow(verdict.row.path)?.id ?? '';
     const result = input.caller.attribution ? await callResultOf(operationId, response) : undefined;

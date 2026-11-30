@@ -17,6 +17,13 @@ export function statusOutcome(status: number, accessRefusal = false): OperationO
   return [409, 412, 428].includes(status) ? 'refused' : 'failed';
 }
 
+/** Maps a handler response to an outcome, counting a Git refusal as refused on every transport. */
+export function handlerOutcome(response: Response): OperationOutcome {
+  // Git refusals keep their legacy 500 status for older clients, but the repository declined the change; it did not fail.
+  if (!response.ok && response.headers.get(FAILURE_CODE_HEADER) === 'git-refused') return 'refused';
+  return statusOutcome(response.status);
+}
+
 async function boundedCopy(response: Response): Promise<Response> {
   if (response.headers.get('Content-Type')?.includes('text/event-stream')) throw Error('Stream responses cannot be classified.');
   if (Number(response.headers.get('Content-Length')) > MAX_CLASSIFIED_RESPONSE_BYTES) throw Error('Response exceeds classification limit.');

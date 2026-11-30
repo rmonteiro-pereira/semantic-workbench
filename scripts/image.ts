@@ -21,7 +21,7 @@ export const targetVariables = [
   'SW_PUBLIC_URL',
 ] as const;
 /** Required target settings validated at the environment boundary. */
-export type Target = Record<(typeof targetVariables)[number], string>;
+export type Target = Record<(typeof targetVariables)[number], string> & { ACA_INTERNAL?: string };
 /** Supported local container runtime. */
 export type Engine = 'docker' | 'podman';
 /** Immutable inputs used to construct image commands. */
