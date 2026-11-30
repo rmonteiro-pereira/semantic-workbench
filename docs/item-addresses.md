@@ -259,3 +259,6 @@ An ontology unit can contain concepts from its root and its declared parts. Thei
 keep the source file path. Moving an unchanged concept between declared parts in a batch save
 records a migration from its previous address. A compiled mesh bundle records the output
 names alongside their source addresses in the version 2 bundle manifest.
+
+Glossary terms use structured item locators for Ossie, Tessera and ODCS. Named RDF resources use
+their existing IRIs as glossary locators.

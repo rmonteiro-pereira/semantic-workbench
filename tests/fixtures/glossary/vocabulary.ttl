@@ -1,0 +1,13 @@
+@prefix ex: <https://example.org/vocabulary#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+ex:NetRevenue a skos:Concept ;
+  rdfs:label "Net revenue"@en ;
+  rdfs:comment "Editorial note" ;
+  skos:prefLabel "Receita líquida"@pt ;
+  skos:altLabel "Vendas líquidas"@pt, ex:Other ;
+  skos:definition "Receita após deduções."@pt .
+
+<urn:example:cost> skos:prefLabel "Cost" .
+ex:Detail ex:value [ skos:prefLabel "Anonymous term" ] .

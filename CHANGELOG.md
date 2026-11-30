@@ -13,6 +13,8 @@ not configure a production deployment.
 
 ### Added
 
+- Glossary term extraction from Ossie, Tessera, ODCS and RDF documents.
+
 - Private endpoints enabled by default for Azure Files, Key Vault and the registry, with public
   access disabled, dedicated subnet parameters and private DNS or existing central DNS zones.
 

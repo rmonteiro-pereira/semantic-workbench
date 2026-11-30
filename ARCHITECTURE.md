@@ -183,6 +183,8 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
 - `routes/item-addresses.ts` validates scoped locator requests and dispatches these services only after the shared
   operation boundary admits their inventoried HTTP or in-process twin; the route authorizes the target file before passing its reader.
 - Shared `grouping-addresses.ts` translates stable assignment keys while keeping renderer IDs at the UI boundary.
+- `src/shared/glossary/` extracts names, descriptions, labels and synonyms from parsed documents.
+  Structured terms use the item address registry, and named RDF resources use their IRIs.
 - `scanner.ts`, `cache.ts` and `watcher.ts` maintain derived models/findings and detect disk
   changes. Cache rows are not another authoritative copy of the definitions.
 - `published-initialization.ts` adopts the existing default-branch tip on first open without
