@@ -236,6 +236,28 @@ trash listings and restores check original paths and matching restore permission
 changes reload affected browser sessions through access events. Non-Admins receive only limited
 mode/readiness/Git information from `/api/status`.
 
+## Glossary API
+
+| Request | Result |
+| --- | --- |
+| `GET /api/glossary/search?q=receita+liquida&project=sales&limit=50` | `{ terms }` with case- and accent-insensitive matches, exact names first. |
+| `GET /api/glossary/terms?project=sales&cursor=…` | `{ terms, cursor }` in alphabetical order, up to 50 terms per page. |
+
+Omit `project` to read across all projects visible to the caller. Search requires 1–256
+characters after trimming whitespace. Its `limit` defaults to 50 and accepts integers from 1 to
+100. Search matches whole words in a name, label, synonym or definition. For alphabetical lists,
+pass the returned cursor to continue with the same project filter. A null cursor ends the list.
+A malformed cursor or a cursor whose source version is no longer readable returns 400.
+
+Each result includes `name`, `kind`, `definition`, `project`, `file`, `status` and `address`.
+A missing definition is an empty string. A missing declared status is null. Structured items
+use `sw1` locators, relative to the returned file if the absolute locator exceeds the grammar
+limit. Named RDF resources use IRIs.
+
+Both routes use the saved file view, including the caller’s personal copy where applicable.
+A term belongs to its source file and provider project. Imported aliases do not create new
+terms in consumers. An absent or unreadable project returns an empty result.
+
 ## Personal working copies and publishing
 
 The authoritative published state is the commit recorded in `state/published.json`, read from Git
@@ -515,6 +537,6 @@ notice. Saved changes and publication requiring that set are refused. A private 
 available. Each reader's set findings are calculated on their own access.
 
 An importing project can use the published concepts it selected from a readable provider
-without accessing the provider's private files. A person who can publish the provider can
+without opening other files in the provider project. A person who can publish the provider can
 see a published importing project's name and domain, its imported public items and the
 resolved version. The publish confirmation explains this disclosure.

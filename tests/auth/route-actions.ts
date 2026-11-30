@@ -14,6 +14,8 @@ export const routeExamples: { method: string; path: string; body?: unknown }[] =
   { method: 'GET', path: '/api/trash' },
   { method: 'GET', path: '/api/suggestions' },
   { method: 'GET', path: '/api/documents' },
+  { method: 'GET', path: '/api/glossary/search' },
+  { method: 'GET', path: '/api/glossary/terms' },
   { method: 'POST', path: '/api/projects' },
   { method: 'POST', path: '/api/import' },
   { method: 'POST', path: '/api/clear' },

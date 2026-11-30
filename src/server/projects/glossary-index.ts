@@ -45,6 +45,7 @@ export type IndexedTerm = Pick<GlossaryTerm, 'kind' | 'name' | 'definition' | 's
   address: Address | string;
   project: string;
   file: string;
+  hash: string;
   sortName: string;
   ordinal: number;
 };
@@ -56,7 +57,7 @@ const FROM_FILES = `
 FROM json_each($files) AS file
 JOIN glossary_terms AS term ON term.hash=json_extract(file.value,'$[2]') AND term.basename=json_extract(file.value,'$[3]')`;
 const SELECT_TERMS = `
-SELECT term.address, term.kind, term.name, term.definition, term.status, term.sort_name AS sortName, term.ordinal,
+SELECT term.address, term.kind, term.name, term.definition, term.status, term.hash, term.sort_name AS sortName, term.ordinal,
        json_extract(file.value,'$[0]') AS project, json_extract(file.value,'$[1]') AS file
 ${FROM_FILES}`;
 const POSITION = 'sortName, name, project, file, ordinal';
@@ -102,4 +103,12 @@ export function listGlossary(db: Database, files: readonly GlossaryFile[], limit
       $ordinal: after?.[4] ?? null,
     });
   return unpack(rows);
+}
+
+/** Finds a page position in a blob already selected by the reader. */
+export function glossaryPosition(db: Database, file: GlossaryFile, ordinal: number): GlossaryPosition | undefined {
+  const term = db
+    .query<{ sortName: string; name: string }, [string, string, number]>('SELECT sort_name AS sortName, name FROM glossary_terms WHERE hash=? AND basename=? AND ordinal=?')
+    .get(file.hash, posix.basename(file.path), ordinal);
+  if (term) return [term.sortName, term.name, file.project, file.path, ordinal];
 }

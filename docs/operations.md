@@ -25,6 +25,8 @@ Regenerate this page with `bun scripts/operation-inventory-table.ts` after revie
 | trash.list | GET /api/trash | read | workspace | read | none | local-edit |
 | suggestions.list | GET /api/suggestions | read | workspace | read | none | local-edit |
 | documents.list | GET /api/documents | read | workspace | read | none | local-edit |
+| glossary.search | GET /api/glossary/search | read | workspace | read | none | never |
+| glossary.terms | GET /api/glossary/terms | read | workspace | read | none | never |
 | projects.create | POST /api/projects | createProject | workspace | localWrite | PROJECT_REQUEST_LIMIT | local-edit |
 | projects.import | POST /api/import | createProject | workspace | localWrite | IMPORT_REQUEST_LIMIT | local-edit |
 | workspace.clear | POST /api/clear | clear | workspace | destroy | TRASH_REQUEST_LIMIT | local-edit |

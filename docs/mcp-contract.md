@@ -154,6 +154,8 @@ the table above. The static page fallback row is not an operation and is left ou
 | `PUT /api/projects/:slug/git/remote` | later: Remaining workspace and source-control operations |  |
 | `DELETE /api/projects/:slug/git/remote` | later: Remaining workspace and source-control operations |  |
 | `GET /api/projects/:slug/usage` | later: Remaining workspace and source-control operations | a person reads usage counts in the browser; a tool for them is a later increment |
+| `GET /api/glossary/search` | not an agent operation | searches the person's editing view |
+| `GET /api/glossary/terms` | not an agent operation | lists terms in the person's editing view |
 | `GET /api/mesh` | later: Remaining workspace and source-control operations | the published mesh graph; agent access is a later increment |
 | `GET /api/mesh/providers` | later: Remaining workspace and source-control operations |  |
 | `GET /api/projects/:slug/dependencies` | later: Remaining workspace and source-control operations |  |
