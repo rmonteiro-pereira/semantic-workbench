@@ -369,7 +369,10 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   `src/app/edit/` holds the item editors, source fragments, insertion/deletion and the RDF patches,
   which additionally verify the intended graph difference.
 - `src/shared/metrics/` resolves dependencies, bindings, extensions and metric saves;
-  `src/app/metrics/` draws the metric views and wizards. `src/shared/sql/` lints SQL and finds its
+  `src/app/metrics/` draws the metric views and wizards. `MetricWizard.tsx` owns step navigation,
+  preview and saving; `metric-wizard-model.ts` reads available models and validates draft steps,
+  `metric-wizard-controls.tsx` supplies field controls, and `MetricWizardSteps.tsx` and
+  `MetricWizardInputs.tsx` render the steps. `src/shared/sql/` lints SQL and finds its
   regions; `src/app/sql/` highlights it in the browser. None of them access a data source.
 - `src/server/agent/explain.ts`, `context.ts`, `runtime.ts` and `sql.ts` produce filtered catalog/context,
   definition-preserving metric explanations and governed query plans. `context.ts` is the entry for resolving a mapping into
