@@ -65,7 +65,7 @@ export function inspectRdf(source: string, filename: string, syntax: string) {
       ?.filter(s => s.predicate.value === predicate)
       .map(s => s.object) ?? [];
   const types = (id: string) => get(id, RDF + 'type').map(t => t.value);
-  const entities: (Entity & { iri: string | null })[] = Array.from(subjects.keys())
+  const entities: Entity[] = Array.from(subjects.keys())
     .filter(id => !types(id).includes(OWL + 'Ontology'))
     .map(id => {
       const ts = types(id);
@@ -99,7 +99,6 @@ export function inspectRdf(source: string, filename: string, syntax: string) {
       }
       return {
         id,
-        iri: subjects.get(id)?.termType === 'NamedNode' ? id : null,
         name:
           get(id, RDFS + 'label')[0]?.value ??
           get(id, SH + 'name')[0]?.value ??
@@ -113,7 +112,11 @@ export function inspectRdf(source: string, filename: string, syntax: string) {
       };
     });
   const prefixes = prefixMap((store as any).namespaces);
-  for (const entity of entities) if (subjects.get(entity.id)?.termType === 'NamedNode') entity.namespace = namespaceOf(entity.id, prefixes);
+  for (const entity of entities) {
+    if (subjects.get(entity.id)?.termType !== 'NamedNode') continue;
+    entity.rdfIri = entity.id;
+    entity.namespace = namespaceOf(entity.id, prefixes);
+  }
   const ids = new Set(entities.map(e => e.id));
   const edges: Relationship[] = [];
   for (const st of store.statements)
