@@ -14,3 +14,10 @@ test('the context address names a concept only when one is selected', () => {
   const address = new URL(agentContextPath('sales', 'a#0', 'Sales order'), 'http://x');
   expect(address.searchParams.get('concept')).toBe('Sales order');
 });
+
+test('the context address names the concept only when one is chosen', () => {
+  const withConcept = new URL(agentContextPath('sales', 'sales/a.mapping.yaml', 'Order'), 'http://x');
+  expect(withConcept.searchParams.getAll('concept')).toEqual(['Order']);
+  const without = new URL(agentContextPath('sales', 'sales/a.mapping.yaml'), 'http://x');
+  expect(without.searchParams.has('concept')).toBe(false);
+});

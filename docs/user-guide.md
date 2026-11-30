@@ -39,7 +39,8 @@ button. Under the name, a muted line gives the project, the kind of file and the
 save that needs action, such as "Not saved: 2 errors", turns red and underlined; selecting it
 opens the findings. On the right are **Commit** (an icon below 1100 px), **More actions** and
 the avatar. **Commit** shows how many files of the project differ from the last commit; while
-there is nothing to commit it is faded, and hover or focus says why. **More actions** holds **New** and **Export**; on a phone the **New** items open
+there is nothing to commit it is faded, and hover or focus says why. Commit is also unavailable
+while the open file's save needs action; fix the save first. **More actions** holds **New** and **Export**; on a phone the **New** items open
 in place, under a **Back** row. On a phone (up to 650 px wide) the row shows the file name, a dot
 for the save state, **Commit** as an icon, **More actions** and the avatar; a save that needs action keeps
 its words beside the dot. Tabs that do not fit scroll sideways with edge cues; keyboard navigation
@@ -335,7 +336,8 @@ walk history remove or restore only that expansion's contribution. **Full pierce
 Outgoing, Incoming or Both directions from the selection or center. It stops at 150 entities;
 frontier markers explain hidden reachable nodes. **Expand further** permits up to 500, and **Stop**
 cancels the worker operation. Each run is one trail step, "All connected to <name>"; repeating the
-same run goes back to that step, and a run that adds nothing new adds no step. The Neighborhood, lineage and mapping views share the
+same run goes back to that step and says "Everything connected to <name> is already shown";
+a run that adds nothing new adds no step. The Neighborhood, lineage and mapping views share the
 same bounded traversal and the same step wording.
 
 The toolbar filters neighbors by **Relationship** and switches **Links between neighbors**,
@@ -354,8 +356,8 @@ cross-file links behind **Other files**.
 The **Group** menu exists only in the Graph toolbar (not in Overview). It offers declared domains,
 IRI namespaces, suggested communities, or definition types, listing only the
 ways that work for the open file, each with a one-line explanation. Automatic selects the first
-applicable mode and the menu footer names the choice. When a file has fewer than two usable ways
-to group, the menu is hidden. Communities are deterministic structural
+applicable mode and the Automatic item names the choice. **Adjust grouping** remains available
+even when the file has fewer than two usable grouping modes. Communities are deterministic structural
 suggestions, not new semantic facts: closely linked entities are joined, and those groups are
 joined again while that keeps links inside areas. Entities with no relationships are grouped by
 type. **Adjust grouping…** changes view state, not source files.
@@ -518,18 +520,25 @@ reason. See [the server governance rules](server-mode.md#governed-content).
 
 ## Ontology mappings and agent context
 
-The **Mappings** view resolves ontology → mapping → semantic model → physical source. Object,
-referent and link mappings retain source evidence and report missing or ambiguous references.
-Bindings are grouped by dataset. The tab scrolls as one page. The concept list starts with 12
-concepts and the binding list with 3 dataset groups, then **Show N more datasets** reveals the
-rest; each group shows its first five bindings and **Show N more** reveals ten at a time, **Show
-fewer** folds them again, and **Show N more concepts** works the same way. The tab lists only the
-mappings of the open file's project, says so when that project has none, and asks you to open a
-project when no file is open. Search includes unbound concepts; empty views offer Source navigation
-for the selected mapping document. **Show query** selects mapped fields/metrics and previews a
-newly composed governed query without running it. **AI context** shows the same context
-`/api/agent/context?concept=` returns for the selected concept (or the whole mapping when none is
-selected), including any `ai_context` the documents declare. **Export agent context** downloads metadata.
+The **Mappings** view follows the open file without a mapping picker. It shows the mapping
+defined in the file, or project mappings reading it as their ontology, semantic model or physical
+source. When none covers the file, all project mappings appear under their names. A project with
+no mappings says so; with no project open, the tab asks you to open one. A failed mapping context
+shows its own error without hiding healthy mappings.
+
+Each mapping connects four layers: **Ontology**, **Mapping**, **Semantic model** and **Physical
+sources**. The concept list starts with seven concepts, with **Show all N concepts** and
+**Find a concept**. The selected concept shows its definition, **Where it lives**, governed metrics
+and **AI context**. Dataset blocks start with three datasets and two bindings per dataset;
+**Show N more datasets**, **Show all N bindings in dataset** and **Show fewer** control the rest.
+Each binding traces Concept → Field → Dataset → Physical source, retaining nested relationship
+steps, its expression and source evidence. **Open in Source** opens the mapping at that binding.
+Conditional population mappings carry a notice to review before composing a query.
+
+The whole tab scrolls as one page. Findings retain their own **Edit item** action. **Show query**
+previews a newly composed governed query without executing it. **AI context** shows what
+`/api/agent/context?concept=` returns, including declared `ai_context`; **Export agent context**
+downloads the metadata. Back restores the concept, expanded datasets and query panel.
 
 For mapping files, **Graph** shows concepts and relationship rows, datasets/fields, metrics and
 resolved mapping lines. Select a row to highlight its bindings and relevant joins. **Unmapped

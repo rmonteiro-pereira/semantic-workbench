@@ -13,3 +13,6 @@ export function hasNothingToCommit(uncommittedFiles: number, saveStatus: Autosav
   const settled = saveStatus === 'clean' || (saveStatus === 'saved' && listRefreshedSinceSave);
   return uncommittedFiles === 0 && settled;
 }
+
+/** Says why Commit is off while the open file's save needs action (see `saveNeedsAction`). */
+export const SAVE_FAILED = 'Commit is off until the file is saved. Open the save state to see why.';

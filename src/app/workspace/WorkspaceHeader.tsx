@@ -4,10 +4,10 @@ import { useCapabilities } from '../auth/Capabilities';
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import React from 'react';
 import type { Doc, ProjectInfo, WorkspaceStatus } from '../projects/api';
-import type { AutosaveStatus } from '../projects/autosave';
+import { saveNeedsAction, type AutosaveStatus } from '../projects/autosave';
 import type { MenuItem } from '../projects/Menu';
 import { HeaderActions } from './HeaderActions';
-import { hasNothingToCommit, NOTHING_TO_COMMIT } from './commit-availability';
+import { hasNothingToCommit, NOTHING_TO_COMMIT, SAVE_FAILED } from './commit-availability';
 import { HeaderTitle } from './HeaderTitle';
 import { SaveStateButton } from './SaveStateButton';
 import type { ValidatedModel } from './types';
@@ -31,8 +31,6 @@ type Props = {
   saveStatus: AutosaveStatus;
   flush: () => Promise<void>;
   saveState: string;
-  /** The save state in few words, drawn instead of `saveState` when the header is narrow. */
-  saveStateShort: string;
   error: string;
   setShowValidation: React.Dispatch<React.SetStateAction<boolean>>;
   openStale: () => Promise<void>;
@@ -56,7 +54,6 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
   saveStatus,
   flush,
   saveState,
-  saveStateShort,
   error,
   setShowValidation,
   openStale,
@@ -65,6 +62,11 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
 }: Props) {
   const access = useCapabilities(current?.project);
   const listRefreshedSinceSave = useListRefreshedSinceSave(saveStatus, projects);
+  const [lastKind, setLastKind] = React.useState<{ fileId: string; kind: string } | null>(null);
+  React.useEffect(() => {
+    if (current && model?.kind) setLastKind({ fileId: current.id, kind: model.kind });
+  }, [current?.id, model?.kind]);
+  const keptKind = lastKind?.fileId === current?.id ? lastKind?.kind : undefined;
   const isPhone = usePhoneScreen();
   function getWorkspaceToggleLabel() {
     if (compact) {
@@ -115,6 +117,8 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
 
   function getCommitTitle() {
     if (status?.gitAvailable === false) return 'Git is not available on this machine';
+    if (saveNeedsAction(saveStatus)) return SAVE_FAILED;
+    if (nothingToCommit) return NOTHING_TO_COMMIT;
     return 'Commit changed files of this project';
   }
 
@@ -125,20 +129,11 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
   const saveStateTitle = `${saveStateLabel} — ${getSaveStateAction()}`;
   const uncommittedFiles = projects.find(project => project.slug === current?.project)?.changes ?? 0;
   const nothingToCommit = !!current && hasNothingToCommit(uncommittedFiles, saveStatus, listRefreshedSinceSave);
-  const commitDisabled = !current || status?.gitAvailable === false || !access.can('commit') || nothingToCommit;
-  const commitTitle = access.control('commit').title ?? (nothingToCommit ? NOTHING_TO_COMMIT : getCommitTitle());
+  const saveFailed = !!current && saveNeedsAction(saveStatus);
+  const commitDisabled = !current || status?.gitAvailable === false || !access.can('commit') || nothingToCommit || saveFailed;
+  const commitTitle = access.control('commit').title ?? getCommitTitle();
 
-  const saveStateButton = (
-    <SaveStateButton
-      variant={isPhone ? 'dot' : 'inline'}
-      status={saveStatus}
-      hasFile={!!current}
-      label={saveStateLabel}
-      shortLabel={saveStateShort}
-      title={saveStateTitle}
-      onClick={handleSaveStateClick}
-    />
-  );
+  const saveStateButton = <SaveStateButton variant={isPhone ? 'dot' : 'inline'} status={saveStatus} hasFile={!!current} label={saveStateLabel} title={saveStateTitle} onClick={handleSaveStateClick} />;
 
   return (
     <>
@@ -158,7 +153,7 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
           fileName={current?.filename ?? null}
           tooltip={model?.name ?? current?.filename ?? ''}
           projectName={projectName}
-          kind={model?.kind ?? 'ODCS + Apache Ossie'}
+          kind={model?.kind ?? keptKind ?? 'ODCS + Apache Ossie'}
           showMeta={!isPhone}
           saveState={saveStateButton}
         />

@@ -16,8 +16,8 @@ export type Evidence = {
   path: (string | number)[];
 };
 /** The part a document plays in a mapping's context. */
-export type DocumentRole = 'mapping' | 'ontology' | 'semantic';
-/** Evidence for a document the context reads, with the role it plays. An unresolved ontology or semantic model has no entry. */
+export type DocumentRole = 'mapping' | 'ontology' | 'semantic' | 'source';
+/** Evidence for a document the context reads, with the role it plays. A source is a data contract the datasets read; unresolved references have no entry. */
 export type ContextDocument = Evidence & { role: DocumentRole };
 /** A context error or warning with optional source evidence. */
 export type Finding = {

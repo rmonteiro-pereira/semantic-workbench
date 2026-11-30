@@ -2,7 +2,7 @@
 import { inspect } from '../../shared/core/model';
 import { rdfSyntax } from '../../shared/validation/rdf';
 import { isMapping } from '../../shared/mappings/mapping-schema';
-import type { StoredDocument } from './context-types';
+import { contextDocument, type ContextDocument, type StoredDocument } from './context-types';
 export function parseDocuments(documents: StoredDocument[]) {
   return documents.map(doc => {
     try {
@@ -15,6 +15,14 @@ export function parseDocuments(documents: StoredDocument[]) {
   });
 }
 export type Parsed = ReturnType<typeof parseDocuments>[number];
+/** Finds the data contracts whose objects the datasets read by physical name or name. */
+export function physicalSourceDocuments(parsed: Parsed[], datasets: any[]): ContextDocument[] {
+  const sources = new Set(datasets.map(dataset => dataset?.source).filter((source): source is string => typeof source === 'string'));
+  return parsed
+    .filter(parsedDocument => parsedDocument.data?.kind === 'DataContract')
+    .filter(parsedDocument => (Array.isArray(parsedDocument.data.schema) ? parsedDocument.data.schema : []).some((object: any) => sources.has(object?.physicalName ?? object?.name)))
+    .map(parsedDocument => contextDocument('source', parsedDocument.doc));
+}
 export type Target = { doc: StoredDocument; data: any; path: (string | number)[] };
 // References can target standalone models or models inside legacy wrappers by logical name.
 export function targets(parsed: Parsed[], kind: 'ontology' | 'semantic'): Target[] {

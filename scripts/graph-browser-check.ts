@@ -219,11 +219,11 @@ try {
     });
   });
   await check('UBL: toolbar search offers results; the chosen one stays the center after the search is cleared', async () => {
-    await page.getByPlaceholder('Find an entity…').fill('Invoice');
+    await page.getByPlaceholder('Find an entity').fill('Invoice');
     const results = page.getByRole('region', { name: 'Search results' });
     await expect(results.getByRole('option').first()).toContainText('Invoice');
     await results.getByRole('button').first().click();
-    await expect(page.getByPlaceholder('Find an entity…')).toHaveValue('');
+    await expect(page.getByPlaceholder('Find an entity')).toHaveValue('');
     await expect.poll(async () => (await neighborhoodState(page)).center).toBe(id(ubl, 'Invoice'));
   });
   await check('UBL Party: nine clicks of Show all connected leave one trail step; cards are whole, apart, labelled in words, and no edge crosses a card', async () => {
@@ -248,6 +248,13 @@ try {
     expect(kinds.some(kind => kind.includes('Entity type'))).toBe(true);
     expect(kinds.some(kind => kind.includes('EntityType'))).toBe(false);
     expect(await neighborhoodCardProblems(page)).toEqual([]);
+    // Everything reachable going outward is already on the canvas after the Both run, so the click says that instead of doing nothing.
+    await page.getByRole('radiogroup', { name: 'Pierce direction' }).getByRole('radio', { name: 'Outgoing' }).click();
+    await pierce.click();
+    await expect(page.locator('main > .status')).toHaveText('Everything connected to Party is already shown');
+    // Pressing it again on the identical view says the same thing instead of staying silent.
+    await pierce.click();
+    await expect(page.locator('main > .status')).toHaveText('Everything connected to Party is already shown');
   });
   await check('UBL OWL: the classes-only projection holds with and without a center; technical resources only on request', async () => {
     await openFile('ubl.owl.ttl');

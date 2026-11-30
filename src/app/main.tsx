@@ -288,7 +288,6 @@ function App() {
             saveStatus={saving.autosave.state.status}
             flush={flushSave}
             saveState={saving.saveState}
-            saveStateShort={saving.saveStateShort}
             error={validationState.result.error}
             setShowValidation={setShowValidation}
             openStale={openStale}
@@ -348,6 +347,7 @@ function App() {
                 setWizard={itemEditing.setWizard}
                 editKpi={itemEditing.editKpi}
                 editMappingItem={itemEditing.editMappingItem}
+                openSourceAtPath={itemEditing.openSourceAtPath}
                 commitImports={imports.commitImports}
                 sample={sample}
                 sourceEditor={sourceEditor}

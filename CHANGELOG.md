@@ -8,14 +8,22 @@ not configure a production deployment.
 
 ### Changed
 
-- Agent context: every document of a context names its `role` (`mapping`, `ontology` or `semantic`),
+- Agent context: every document of a context names its `role` (`mapping`, `ontology`, `semantic` or `source`),
   and the answer lists `boundMetricIds`, the metrics bound directly to the selected concepts
   (including metrics bound straight to a concept).
 - Examples: the Mapped commerce and Subscription billing ontologies describe their value types and
   the commerce entities, so the Mappings AI context and the graph show a definition for each.
+- Mappings follows the open file without a mapping picker. It shows matching mappings or all
+  mappings of the project when none covers the file, with connected layers, concept details,
+  per-binding lineage and source navigation, governed metrics and agent context.
+- The Group menu uses the shared accessible menu while retaining manual grouping corrections.
 
 ### Fixed
 
+- One failed mapping context no longer hides healthy mappings, and Back restores each mapping's
+  concept, dataset expansion and query-panel state after opening another file.
+- Commit is unavailable while the open file's save needs action; an invalid edit keeps the
+  file kind in the header. Repeating an unchanged Full pierce reports that everything is shown.
 - A fresh development server no longer reloads the page while the Network graph loads for the first
   time. `cytoscape` and `cytoscape-fcose`, which only the layout worker imports, are now optimized
   at start-up. This was the cause of the `test:ui` "Fit model" timeout (the v0.6.1 known issue):

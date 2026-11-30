@@ -63,6 +63,21 @@ test('mapping runtime exposes concept → nested mapping → field → physical 
   expect(runtimeContext.aiContext.map(a => a.scope)).toEqual(['ontology', 'semantic model']);
   expect(runtimeContext.concepts.find(c => c.concept === 'Order').identify_by).toEqual(['id']);
 });
+test('physical source documents match physical names or fallback names without listing unrelated contracts', async () => {
+  const contract = parse(await Bun.file('public/examples/commerce/commerce.odcs.yaml').text());
+  const source = context().datasets[0].source;
+  for (const object of [{ name: 'customers', physicalName: source }, { name: source }]) {
+    const definition = { ...contract.schema[0], ...object };
+    if (!('physicalName' in object)) delete definition.physicalName;
+    const docs = [
+      ...fixture,
+      { id: 'contract', filename: 'source.odcs.yaml', revision: 3, source: stringify({ ...contract, schema: [definition] }) },
+      { id: 'unrelated', filename: 'unrelated.odcs.yaml', revision: 1, source: stringify({ ...contract, schema: [{ ...contract.schema[0], name: source, physicalName: 'unrelated' }] }) },
+    ];
+    const resolved = buildContext(docs, '0');
+    expect(resolved.documents.filter(document => document.role === 'source')).toEqual([{ role: 'source', documentId: 'contract', filename: 'source.odcs.yaml', revision: 3, path: [] }]);
+  }
+});
 test('governed metrics are reached by mapping, retain source formulas, and resolve dataset dependencies', () => {
   const runtimeContext = context();
   const metric = runtimeContext.metrics.find(m => m.id === 'gross_revenue')!;
@@ -74,6 +89,14 @@ test('governed metrics are reached by mapping, retain source formulas, and resol
   expect(selected.metrics.map(m => m.id)).toEqual(['gross_revenue']);
   expect(selected.fields.map(f => f.name)).toEqual(['amount']);
   expect(() => selectContext(runtimeContext, ['Unknown'])).toThrow('Unknown concept');
+});
+test('a metric bound straight to a concept is part of that concept context', () => {
+  const runtimeContext = context();
+  const evidence = runtimeContext.bindings[0]!.evidence;
+  const bound = { ...runtimeContext, bindings: [], metricBindings: [{ metric: 'gross_revenue', measures: { concept: 'Revenue' }, findings: [], evidence }] } as unknown as typeof runtimeContext;
+  expect(selectContext(bound, ['Revenue']).metrics.map(m => m.id)).toEqual(['gross_revenue']);
+  expect(selectContext(bound, ['Customer']).metrics).toEqual([]);
+  expect(selectContext(bound, []).metrics.map(m => m.id)).toEqual(['gross_revenue']);
 });
 test('novel revenue by region query composes governed metric and declared join without predefined query', () => {
   const before = structuredClone(fixture);

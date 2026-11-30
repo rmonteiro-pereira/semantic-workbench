@@ -79,6 +79,8 @@ type Props = {
   handleNeighborhoodGraphOpenKpis: (concept: string) => void;
   crossFile: (entity: import('../../shared/core/model').Entity) => import('../graph/NeighborhoodGraph').CrossFileTarget[];
   crossTo: (crossFileTarget: import('../graph/NeighborhoodGraph').CrossFileTarget) => void;
+  /** Posts a short message to the workspace's status line. */
+  onStatus: (message: string) => void;
 };
 /** Renders graph views. */
 export function GraphViews({
@@ -120,6 +122,7 @@ export function GraphViews({
   handleNeighborhoodGraphOpenKpis,
   crossFile,
   crossTo,
+  onStatus,
 }: Props) {
   const looks = useMemo(() => groupLooks(groupingOverview), [groupingOverview]);
   // The Group menu sits in the graph's own tool row, beside Fit and the layout controls.
@@ -228,6 +231,7 @@ export function GraphViews({
       onOpenKpis={handleNeighborhoodGraphOpenKpis}
       crossFile={crossFile}
       onCrossFile={crossTo}
+      onStatus={onStatus}
     />
   );
 }

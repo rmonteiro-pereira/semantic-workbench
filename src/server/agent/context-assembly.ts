@@ -7,7 +7,7 @@ import { resolveBindings } from '../../shared/metrics/bindings';
 import { columnRefs, parseExpression } from './sql';
 import { BadRequestError } from '../projects/errors';
 import { contextDocument, evidence, fieldKey, policy, type BindingKind, type Evidence, type Finding, type RuntimeContext, type RuntimeField, type RuntimeMetric } from './context-types';
-import { identity, targets, type Entry, type Parsed, type Target } from './context-documents';
+import { identity, physicalSourceDocuments, targets, type Entry, type Parsed, type Target } from './context-documents';
 /** Everything the assembly steps share: the parsed catalog, the mapping entry and the findings being collected. */
 type Assembly = {
   parsed: Parsed[];
@@ -96,6 +96,7 @@ function emptyContext(assembly: Assembly, { ontologyTarget, semanticTarget }: Re
       contextDocument('mapping', entry.doc, entry.path),
       ...(ontologyTarget ? [contextDocument('ontology', ontologyTarget.doc)] : []),
       ...(semanticTarget ? [contextDocument('semantic', semanticTarget.doc, semanticPrefix)] : []),
+      ...(semanticTarget ? physicalSourceDocuments(assembly.parsed, model.datasets ?? []) : []),
     ],
     mapping: {
       conceptMappings: entry.data.concept_mappings,

@@ -54,6 +54,8 @@ export type NeighborhoodGraphProps = {
   onOpenKpis?: (concept: string) => void;
   crossFile?: (entity: Entity) => CrossFileTarget[];
   onCrossFile?: (target: CrossFileTarget) => void;
+  /** Posts a short message to the workspace's status line. */
+  onStatus?: (message: string) => void;
 };
 /** Displays the current graph center and its expandable neighborhood. */
 export function NeighborhoodGraph(props: NeighborhoodGraphProps) {
@@ -229,6 +231,7 @@ function NeighborhoodCanvas(props: NeighborhoodGraphProps) {
     });
     if (repeatedIndex >= 0) {
       props.onWalkTo(repeatedIndex);
+      props.onStatus?.(`Everything connected to ${nameOf(from)} is already shown`);
       return;
     }
     const shownNodes = new Set(canvasNodes);
