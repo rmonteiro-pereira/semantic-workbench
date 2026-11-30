@@ -69,7 +69,8 @@ labels separate from locators. Use the result's found/ambiguous/missing status e
 locator as history, guess identity from matching names, or pass an unfiltered history to an untrusted reader.
 Glossary terms use structured item locators for Ossie, Tessera and ODCS. Named RDF resources use
 their existing IRIs as glossary locators. Structured items without a representable locator are
-omitted from the glossary.
+omitted from the glossary. A Tessera part can be opened with its standalone positional root
+locator. The named root locator also resolves when the enclosing unit is readable.
 
 File-stored references cannot contain snapshot suffixes. RDF/SHACL and built-ins remain outside this structured-format
 grammar.
