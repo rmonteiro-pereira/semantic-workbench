@@ -909,6 +909,7 @@ by the locally recorded quality gate.
 | [Configuration](docs/configuration.md) | Environment, data layout and startup constraints |
 | [Development](docs/development.md) | Testing, browser suites, quality gate and contribution |
 | [Architecture](ARCHITECTURE.md) | Module responsibilities, flows and invariants |
+| [Roadmap](ROADMAP.md) | What comes next, in order |
 | [Graph design](docs/graph-design.md) | Rendering/layout engines and graph measurement rules |
 | [Agent runtime](docs/agent-runtime.md) | Metadata APIs, token setup, planning and limits |
 | [Usage counters](docs/usage-counters.md) | What is counted and stored, retention, the Traffic display and its limits |
