@@ -167,6 +167,20 @@
       }
     },
     {
+      "case": "GET /api/glossary/search",
+      "action": "read",
+      "resource": {
+        "type": "workspace"
+      }
+    },
+    {
+      "case": "GET /api/glossary/terms",
+      "action": "read",
+      "resource": {
+        "type": "workspace"
+      }
+    },
+    {
       "case": "POST /api/projects",
       "action": "createProject",
       "resource": {

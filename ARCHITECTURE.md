@@ -188,6 +188,9 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
 - `scanner.ts`, `cache.ts` and `watcher.ts` maintain derived models/findings and detect disk
   changes. `glossary-index.ts` stores terms and their full-text fields by content hash and
   basename in the same rebuildable cache. Cache rows are not another authoritative copy of the definitions.
+- `projects/glossary.ts` reads that index through the workspace's reader-scoped document inventory.
+  `routes/glossary.ts` validates search and page parameters. A mesh term is indexed in its source
+  file only, so a consumer's imports never widen glossary visibility.
 - `published-initialization.ts` adopts the existing default-branch tip on first open without
   touching the checkout or index. Only server startup repairs the detached published checkout,
   after validating that existing changes can be preserved. Defaults resolve from the remembered name, remote HEAD, then an existing configured initial branch,

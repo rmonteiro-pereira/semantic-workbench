@@ -92,6 +92,8 @@ export const ROUTE_ACTIONS: RouteAction[] = [
   row('GET', '/api/trash', 'read', workspace),
   row('GET', '/api/suggestions', 'read', workspace),
   { ...row('GET', '/api/documents', 'read', workspace), readSource: 'editing' },
+  { ...row('GET', '/api/glossary/search', 'read', workspace), readSource: 'editing' },
+  { ...row('GET', '/api/glossary/terms', 'read', workspace), readSource: 'editing' },
   row('POST', '/api/projects', 'createProject', workspace),
   row('POST', '/api/import', 'createProject', workspace),
   row('POST', '/api/clear', 'clear', workspace),

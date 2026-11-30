@@ -354,6 +354,28 @@
         "increment": "local-edit"
       }
     },
+    "GET /api/glossary/search": {
+      "id": "glossary.search",
+      "handlerChecks": [],
+      "limits": { "request": "none", "response": "bounded", "work": "light" },
+      "effects": ["read"],
+      "dispatch": { "no": "browser-only" },
+      "exposure": {
+        "increment": "never",
+        "reason": "Glossary reads use the person's editing view."
+      }
+    },
+    "GET /api/glossary/terms": {
+      "id": "glossary.terms",
+      "handlerChecks": [],
+      "limits": { "request": "none", "response": "paged", "work": "light" },
+      "effects": ["read"],
+      "dispatch": { "no": "browser-only" },
+      "exposure": {
+        "increment": "never",
+        "reason": "Glossary reads use the person's editing view."
+      }
+    },
     "POST /api/projects": {
       "id": "projects.create",
       "handlerChecks": ["creationDomain"],
@@ -2550,7 +2572,7 @@
       },
       "exposure": {
         "increment": "never",
-        "reason": "The authenticated protocol transport hands each tool call to the twin of an ordinary route; it is not itself an operation."
+        "reason": "The authenticated protocol transport hands each tool invocation to the twin of an ordinary route; it is not itself an operation."
       }
     },
     "POST /api/acp/sessions": {

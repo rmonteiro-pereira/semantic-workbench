@@ -250,6 +250,28 @@ identifiers, and a `review` object naming the entry, author and optional verdict
 comment text or item addresses and reach only readers of a declared project. Open proposal views
 refetch the thread after an event. The audit record carries the entry identifier, verdict and the previous verdict when replaced. Each review write stores its audit intent atomically with the entry. A failed audit append leaves that intent pending; the next admitted proposal operation replays it, including after restart, and recognizes an already durable record before clearing the intent. Comment text is excluded from the intent. Promotion refusals return `approval-required` with `reasons`, `required` and `approvals`, using the same response for HTTP and internal operations. Approval requirement changes use the existing reviewed Admin save flow; each `adminChange` audit record includes the project and effective previous and new count in `approvalSettings`, including changes made through rollback.
 
+## Glossary API
+
+| Request | Result |
+| --- | --- |
+| `GET /api/glossary/search?q=receita+liquida&project=sales&limit=50` | `{ terms }` with case- and accent-insensitive matches, exact names first. |
+| `GET /api/glossary/terms?project=sales&cursor=…` | `{ terms, cursor }` in alphabetical order, up to 50 terms per page. |
+
+Omit `project` to read across all projects visible to the caller. Search requires 1–256
+characters after trimming whitespace. Its `limit` defaults to 50 and accepts integers from 1 to
+100. Search matches whole words in a name, label, synonym or definition. For alphabetical lists,
+pass the returned cursor to continue with the same project filter. A null cursor ends the list.
+A malformed cursor or a cursor whose source version is no longer readable returns 400.
+
+Each result includes `name`, `kind`, `definition`, `project`, `file`, `status` and `address`.
+A missing definition is an empty string. A missing declared status is null. Structured items
+use `sw1` locators, relative to the returned file if the absolute locator exceeds the grammar
+limit. Named RDF resources use IRIs.
+
+Both routes use the saved file view, including the caller’s personal copy where applicable.
+A term belongs to its source file and provider project. Imported aliases do not create new
+terms in consumers. An absent or unreadable project returns an empty result.
+
 ## Personal working copies and publishing
 
 The authoritative published state is the commit recorded in `state/published.json`, read from Git
