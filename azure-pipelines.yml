@@ -26,6 +26,10 @@ parameters:
   - name: bicepParameters
     type: string
     default: deploy/bicep/parameters/prod.bicepparam
+  # enablePrivateEndpoints=true (the default in the .bicepparam file) needs a self-hosted pool inside
+  # the company network: a Microsoft-hosted agent cannot push the image or write Key Vault secrets.
+  # Without that pool, run the first test with enablePrivateEndpoints=false.
+  # See deploy/README.md, "Before the first Azure deploy".
   - name: agentPool
     type: string
     default: ''

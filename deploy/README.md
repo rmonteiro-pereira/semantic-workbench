@@ -5,6 +5,16 @@ Azure DevOps pipelines that deliver an approved image. These are operator-run in
 reading them, running the app or passing the local quality gate does not provision resources or
 deploy anything. Start target acceptance with fixture data. Resources are provisioned explicitly with the Bicep templates below or the portal instructions.
 
+## Before the first Azure deploy
+
+> The Bicep ships with `enablePrivateEndpoints=true` (the default). With it on, the first deploy
+> needs an Azure DevOps agent running inside the company network (a self-hosted pool) and the DNS
+> forwarding described in [Private endpoints](#private-endpoints). A Microsoft-hosted agent cannot
+> push the image to the registry or write Key Vault secrets. If IT does not have that agent yet,
+> run the first test with `enablePrivateEndpoints=false`.
+
+## Read first
+
 Before starting, read [server operation](../docs/server-mode.md),
 [runtime configuration](../docs/configuration.md) and the
 [stack/architecture overview](../README.md#technology-stack). The
@@ -148,6 +158,8 @@ Switching an existing environment between internal and external requires a plann
 The templates do not set `SW_EDGE_HEADER` or `SW_EDGE_SECRET_FILE`. Container Apps ingress is
 already the only way into the app, and its secret volumes are root-owned, which the edge-file
 check refuses by design.
+
+### Private endpoints
 
 `enablePrivateEndpoints=true` (the default) disables public network access to Storage, Key Vault
 and the registry, with default-deny Storage and Key Vault ACLs. Supply `privateEndpointSubnetId`
@@ -528,7 +540,8 @@ with the portal settings table. Confirm the final inspected template matches eve
 5. Create **Library → Variable groups → semantic-workbench-target**. Enter every value below,
    none marked secret. Restrict this group and all three service connections to the two imported
    pipelines; disable access for all pipelines.
-6. Choose a Microsoft-hosted Linux image or a self-hosted Linux pool with Node 24.11+,
+6. Choose a Microsoft-hosted Linux image or a self-hosted Linux pool with Node 24.11+ (with private
+   endpoints on, it must be the self-hosted pool; see [Before the first Azure deploy](#before-the-first-azure-deploy)),
    Docker/buildx, Azure CLI and target network access. Set compile-time `agentPool` or `vmImage`.
    The setup template installs Bun 1.4.3 and Chromium, not Node. Verify the selected image has the
    required Node
