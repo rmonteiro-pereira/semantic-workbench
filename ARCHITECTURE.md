@@ -158,6 +158,9 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   new projects from a batch, examples, project folder creation), `document-save.ts` (saves and
   reverts), `file-move.ts` (moves between folders and projects) and `git-identity.ts`
   (repository Git identity and credential helper). Each receives a small context object.
+- `git.ts` composes repository operations over `git-runner.ts` (confined processes and mutation queues),
+  `git-credentials.ts` (command credentials and environment), `git-types.ts` (shared contracts)
+  and `git-status.ts` (status and blob response parsing). The original Git module retains its exports.
 - `paths.ts` owns data layouts and path validation; `state.ts` owns the registry and persistent
   state; `reader.ts` defines the caller's filtered view, owner and content guard.
 - `atomic.ts` replaces files without modifying untouched bytes. `journal.ts` coordinates
