@@ -65,7 +65,11 @@
   font-size: var(--text-small);
   color: var(--text-muted);
 }
-.metrics-filters select,
+.metrics-filters select {
+  padding: 8px 9px;
+  font-size: 12px;
+  min-width: 0;
+}
 .metrics-filters input {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -666,10 +670,7 @@
   color: var(--text-muted);
 }
 .preview-controls select {
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
   padding: 7px 9px;
-  background: var(--color-surface);
   font-size: var(--text-small);
 }
 .preview-controls fieldset {

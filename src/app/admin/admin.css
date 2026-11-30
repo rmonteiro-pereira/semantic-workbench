@@ -551,11 +551,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-/* The whole chosen value, written under a select that is too narrow to show it. */
-.select-field-choice {
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
-}
 
 /* A row action that removes or ends something reads as destructive before it is pressed; the
    confirmation that follows carries the filled danger button. */

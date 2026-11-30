@@ -18,6 +18,7 @@ import type { Neighborhood } from './graph-view';
 import { NEIGHBOR_PAGE } from './graph-view';
 import type { Walk } from './walk';
 import type { CrossFileTarget } from './NeighborhoodGraph';
+import { Select } from '../components/SelectField';
 
 type Setter<Value> = (update: Value | ((previous: Value) => Value)) => void;
 
@@ -172,14 +173,14 @@ function NeighborhoodOptions({
         {view.relationships.length > 1 && (
           <label>
             Relationship
-            <select className="relationship-filter" aria-label="Filter neighbors by relationship" value={relationship} onChange={e => setRelationship(e.target.value)}>
+            <Select className="relationship-filter" aria-label="Filter neighbors by relationship" value={relationship} onChange={e => setRelationship(e.target.value)}>
               <option value="">All ({view.relationships.reduce((n, r) => n + r.count, 0)})</option>
               {view.relationships.map(relationship => (
                 <option key={relationship.label} value={relationship.label}>
                   {relationship.label} ({relationship.count})
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <ShowToggle on={lateral} onToggle={() => onLateral(!lateral)} title="Relationships among the visible neighbors">

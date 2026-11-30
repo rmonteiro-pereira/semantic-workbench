@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Modal } from '../projects/Modal';
 import type { modelOverview, GroupingOptions } from './overview';
+import { Select } from '../components/SelectField';
 
 type Overview = ReturnType<typeof modelOverview>;
 type Props = {
@@ -65,23 +66,23 @@ export function AdjustGroupingDialog({ overview, value, onChange, onClose }: Pro
       <div className="adjust-grouping-form">
         <label>
           <span>Entity</span>
-          <select aria-label="Entity to regroup" value={selected} onChange={e => setEntity(e.target.value)}>
+          <Select aria-label="Entity to regroup" value={selected} onChange={e => setEntity(e.target.value)}>
             {overview.entities.map(entity => (
               <option key={entity.id} value={entity.id}>
                 {entity.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           <span>Move to</span>
-          <select aria-label="Move to group" value={destination} onChange={e => setGroup(e.target.value)}>
+          <Select aria-label="Move to group" value={destination} onChange={e => setGroup(e.target.value)}>
             {overview.groups.map(group => (
               <option key={group.id} value={group.id}>
                 {group.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           <span>Or create</span>

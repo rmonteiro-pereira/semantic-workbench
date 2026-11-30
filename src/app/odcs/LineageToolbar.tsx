@@ -10,6 +10,7 @@ import type { Direction } from '../graph/expansion';
 import type { Walk, WalkAction } from '../graph/walk';
 import type { AssetHitKind, findAssets, ForeignKeyPath } from './lineage';
 import { ForeignKeyHops } from './ForeignKeyHops';
+import { Select } from '../components/SelectField';
 
 const ASSET_KIND_LABEL: Record<AssetHitKind, string> = {
   field: 'Field',
@@ -114,13 +115,13 @@ function LineageViewOptions({ mapping, centreName, steps, stepsDisabled, onSteps
         <OptionGroup title="Steps">
           <label>
             Steps
-            <select aria-label="Mapping steps" disabled={stepsDisabled} value={steps} onChange={e => onSteps(Number(e.target.value))}>
+            <Select aria-label="Mapping steps" disabled={stepsDisabled} value={steps} onChange={e => onSteps(Number(e.target.value))}>
               {[1, 2, 3, 4, 5].map(stepCount => (
                 <option key={stepCount} value={stepCount}>
                   {stepCount}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </OptionGroup>
       )}

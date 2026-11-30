@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Modal } from './Modal';
 import { api, type ProjectInfo } from './api';
+import { Select } from '../components/SelectField';
 
 /** Renames a project's display label while retaining its folder identifier. */
 export function RenameDialog({ project, onClose, onDone }: { project: ProjectInfo; onClose: () => void; onDone: (name: string) => void }) {
@@ -99,13 +100,13 @@ export function MoveDialog({
         >
           <label>
             Target project
-            <select autoFocus value={target} onChange={e => setTarget(e.target.value)}>
+            <Select autoFocus value={target} onChange={e => setTarget(e.target.value)}>
               {others.map(other => (
                 <option key={other.slug} value={other.slug}>
                   {other.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="compact-field">
             Path in that project (folder and file name)
@@ -189,14 +190,14 @@ export function ProjectDomainDialog({
       <form id="project-domain" onSubmit={submit}>
         <label>
           Domain
-          <select value={domain} onChange={event => setDomain(event.target.value)}>
+          <Select value={domain} onChange={event => setDomain(event.target.value)}>
             {allowUnassigned && <option value="">No domain</option>}
             {domains.map(item => (
               <option key={item.id} value={item.id}>
                 {item.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </form>
     </Modal>

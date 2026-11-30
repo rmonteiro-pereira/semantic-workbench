@@ -6,6 +6,7 @@ import type { KpiExplanation, KpiSummary, TreeNode } from '../../server/agent/ex
 import type { ExplainQuery } from '../projects/api';
 import { additivityLabel, divisionByZeroTitle, readableFormula, typeLabel } from './format';
 import { SqlCode } from '../sql/SqlCode';
+import { Select } from '../components/SelectField';
 const GRAINS = ['day', 'week', 'month', 'quarter', 'year'];
 const roleLabel = { numerator: 'Numerator', denominator: 'Denominator', input: 'Input' } as const;
 // "How this metric is calculated": the formula in words, the composition tree down to fields, the
@@ -232,14 +233,14 @@ function Preview({ explanation: kpiExplanation, query, onQuery, loading }: { exp
         {grains.length > 0 && (
           <label>
             Time grain
-            <select aria-label="Time grain" value={query.grain ?? sqlPreview.grain ?? ''} onChange={ev => onQuery({ ...query, grain: ev.target.value })}>
+            <Select aria-label="Time grain" value={query.grain ?? sqlPreview.grain ?? ''} onChange={ev => onQuery({ ...query, grain: ev.target.value })}>
               {grains.map(grain => (
                 <option key={grain} value={grain} disabled={!kpiExplanation.time!.allowedGrains.includes(grain as any) && grain !== query.grain}>
                   {grain}
                   {kpiExplanation.time!.allowedGrains.includes(grain as any) ? '' : ' · not allowed'}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         {kpiExplanation.dimensions.length > 0 && (

@@ -1,6 +1,7 @@
 /** The step navigation every multi-step wizard shares: a compact line with a menu, or a list. */
 import './wizard-stepper.css';
 import { Check } from 'lucide-react';
+import { Select } from '../components/SelectField';
 
 type Props = {
   steps: readonly string[];
@@ -28,13 +29,13 @@ export function WizardStepper({ steps, current, reachable, onGo }: Props) {
         <div className="wizard-stepper-bar" role="progressbar" aria-label="Progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={current + 1}>
           <span style={{ width: `${share}%` }} />
         </div>
-        <select aria-label="Go to step" value={current} onChange={event => onGo(Number(event.target.value))}>
+        <Select aria-label="Go to step" value={current} onChange={event => onGo(Number(event.target.value))}>
           {steps.map((name, index) => (
             <option key={name} value={index} disabled={index > reachable}>
               {index + 1}. {name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <ol className="wizard-stepper-list">
         {steps.map((name, index) => {

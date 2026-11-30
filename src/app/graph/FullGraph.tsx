@@ -35,6 +35,7 @@ import { useTrafficShowItem } from '../usage/traffic-show-item';
 import { useUnpublishedWorkShowItem } from '../item-diff/unpublished-work-show-item';
 import { ShowMenu } from './ShowMenu';
 import { TrafficLegend } from '../usage/TrafficLegend';
+import { Select } from '../components/SelectField';
 
 function entityAddress(entity: import('../../shared/core/model').Entity | undefined) {
   return entity && isStructuredEntity(entity) ? formatAddress(entity.address) : undefined;
@@ -445,14 +446,14 @@ export function FullGraph(props: Props) {
                 </button>
                 <label className="zoom-to-group">
                   <Crosshair size={13} aria-hidden="true" />
-                  <select aria-label="Zoom to group" title={humanizeIdentifier(zoomedGroupName ?? overview.groupingLabel)} value={zoomedGroupId} onChange={e => zoomToGroup(e.target.value)}>
+                  <Select aria-label="Zoom to group" title={humanizeIdentifier(zoomedGroupName ?? overview.groupingLabel)} value={zoomedGroupId} onChange={e => zoomToGroup(e.target.value)}>
                     <option value="">Whole model</option>
                     {overview.groups.map(group => (
                       <option key={group.id} value={group.id}>
                         {humanizeIdentifier(group.name)}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               </OptionGroup>
               <OptionGroup title="Areas">
@@ -532,7 +533,7 @@ export function FullGraph(props: Props) {
       {selectedConnection && selectedConnection.data.relationships.length > 1 && (
         <label className="graph-bundle-choice">
           {selectedConnection.data.relationships.length} relationships in this bundle
-          <select aria-label="Graph bundle relationship" value={props.selectedEdge} onChange={e => props.onSelectEdge(e.target.value)}>
+          <Select aria-label="Graph bundle relationship" value={props.selectedEdge} onChange={e => props.onSelectEdge(e.target.value)}>
             {selectedConnection.data.relationships.map(relationship => {
               const original = originalById.get(relationship.id)!;
               return (
@@ -541,7 +542,7 @@ export function FullGraph(props: Props) {
                 </option>
               );
             })}
-          </select>
+          </Select>
         </label>
       )}
       {!error && (busy || opening.checking) && (

@@ -16,6 +16,7 @@ import '../edit/edit.css';
 import { SqlField } from '../editor/SqlField';
 import { SqlCode } from '../sql/SqlCode';
 import { OwnerInput } from './OwnerInput';
+import { Select } from '../components/SelectField';
 // Each step must validate before advancing; the server’s SQL preview is never executed. Save
 // writes the metric and its extension to the model and its concept binding to the mapping.
 function prefill(kpiSummary: KpiSummary): Partial<Draft> {
@@ -272,10 +273,10 @@ export function MetricWizard({
     );
   };
   const select = ({ value, onChange, options, aria, empty = '—' }: SelectProps) => (
-    <select aria-label={aria} value={value} onChange={e => onChange(e.target.value)}>
+    <Select aria-label={aria} value={value} onChange={e => onChange(e.target.value)}>
       <option value="">{empty}</option>
       {options}
-    </select>
+    </Select>
   );
   const toggledValues = (values: string[], option: string, checked: boolean) => (checked ? [...values, option] : values.filter(x => x !== option));
   const multi = (values: string[], options: string[], onChange: (selected: string[]) => void, aria: string) => (

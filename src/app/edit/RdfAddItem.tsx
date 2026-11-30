@@ -11,6 +11,7 @@ import { addRdfItem, deleteRdfItem, rdfPrefixes, type DesiredPair } from './rdf-
 import { parseObject } from './rdf-patch/terms';
 import type { Saved } from './ItemEditor';
 import './edit.css';
+import { Select } from '../components/SelectField';
 // Add an RDF resource: an OWL class or property, a SHACL shape or any resource, written in the
 // file's serialization and layout, checked by the RDF gate before Save.
 type Kind = 'class' | 'object' | 'datatype' | 'node' | 'property' | 'resource';
@@ -175,13 +176,13 @@ export function RdfAddItem({ doc, base, onClose, onSaved }: { doc: Doc; base: st
       <div className="item-fields">
         <label className="wide">
           <span>What to add</span>
-          <select aria-label="Item type" value={kind} onChange={e => setKind(e.target.value as Kind)}>
+          <Select aria-label="Item type" value={kind} onChange={e => setKind(e.target.value as Kind)}>
             {(Object.keys(KINDS) as Kind[]).map(kindOption => (
               <option key={kindOption} value={kindOption}>
                 {KINDS[kindOption].label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {field('iri', 'IRI', `A prefixed name (${Object.keys(prefixes).slice(0, 4).join(', ')}…) or a full <IRI>`, true)}
         {field('label', kind === 'property' ? 'Name' : 'Label')}

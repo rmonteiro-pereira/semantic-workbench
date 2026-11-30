@@ -18,6 +18,7 @@ import { ReadMore } from './ReadMore';
 import { ScrollStrip } from '../components/ScrollStrip';
 import { useFullscreen } from '../graph/fullscreen';
 import './odcs.css';
+import { Select } from '../components/SelectField';
 // Quality rules are displayed as declared and never executed. Git history compares versions at
 // property level.
 const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
@@ -475,15 +476,15 @@ function HistoryTab({ versions, error, objectName }: { versions: Version[] | nul
           <div className="odcs-compare">
             <label>
               <span>From version</span>
-              <select aria-label="From version" value={from} onChange={e => setFrom(e.target.value)}>
+              <Select aria-label="From version" value={from} onChange={e => setFrom(e.target.value)}>
                 {versions.map(option)}
-              </select>
+              </Select>
             </label>
             <label>
               <span>To version</span>
-              <select aria-label="To version" value={to} onChange={e => setTo(e.target.value)}>
+              <Select aria-label="To version" value={to} onChange={e => setTo(e.target.value)}>
                 {versions.map(option)}
-              </select>
+              </Select>
             </label>
           </div>
           <section className="odcs-changes" aria-label="Changes between versions">

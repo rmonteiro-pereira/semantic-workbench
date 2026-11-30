@@ -5,6 +5,7 @@ import type { GitCommit as Commit, GitDiff } from '../projects/api';
 import { DiffView } from './DiffView';
 import { diffAfterLabel } from './diff-presentation';
 import type { Selection } from './ChangeGroup';
+import { Select } from '../components/SelectField';
 
 type VersionRange = { from: string; to: string };
 
@@ -44,24 +45,24 @@ export function DiffPane({ selected, diff, historyFile, range, onRange, versions
         <div className="scm-versions" role="group" aria-label="Compare versions">
           <label>
             <span>From</span>
-            <select aria-label="From version" value={range.from} onChange={e => onRange({ ...range, from: e.target.value })}>
+            <Select aria-label="From version" value={range.from} onChange={e => onRange({ ...range, from: e.target.value })}>
               {log.map(gitCommit => (
                 <option key={gitCommit.commit} value={gitCommit.commit}>
                   {gitCommit.commit.slice(0, 7)} {gitCommit.message}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label>
             <span>To</span>
-            <select aria-label="To version" value={range.to} onChange={e => onRange({ ...range, to: e.target.value })}>
+            <Select aria-label="To version" value={range.to} onChange={e => onRange({ ...range, to: e.target.value })}>
               <option value="worktree">Working tree</option>
               {log.map(gitCommit => (
                 <option key={gitCommit.commit} value={gitCommit.commit}>
                   {gitCommit.commit.slice(0, 7)} {gitCommit.message}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         {versions.binary ? (

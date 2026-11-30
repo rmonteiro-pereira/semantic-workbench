@@ -2,19 +2,20 @@
  * Required, Unique and Primary key flags. Each change saves at once through the property editor. */
 import React, { useEffect, useState } from 'react';
 import { LOGICAL_TYPES } from './PropertyEditors';
+import { Select } from '../components/SelectField';
 
 /** Lets a person pick the logical type; a type outside the standard list stays selectable. */
 export function LogicalTypeSelect({ label, value, disabled, onChange }: { label: string; value: string; disabled?: boolean; onChange: (value: string) => void }) {
   const isStandard = LOGICAL_TYPES.includes(value);
   return (
-    <select className="odcs-edit" aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
+    <Select className="odcs-edit" aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
       {!isStandard && <option value={value}>{value || '—'}</option>}
       {LOGICAL_TYPES.map(type => (
         <option key={type} value={type}>
           {type}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 

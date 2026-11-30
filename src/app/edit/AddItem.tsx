@@ -28,6 +28,7 @@ import {
 import type { Saved } from './ItemEditor';
 import './edit.css';
 import { SqlField } from '../editor/SqlField';
+import { Select } from '../components/SelectField';
 // The preview uses the document’s own layout and shared validation. Nothing is written before
 // Save.
 /** Gives the physical file and current source used for a new item. */
@@ -199,19 +200,19 @@ export function AddItem({ doc: originalDoc, base: originalBase, document: origin
       {destinations && destinations.length > 1 && (
         <label>
           Destination file
-          <select value={doc.id} onChange={changeDestination} disabled={saving}>
+          <Select value={doc.id} onChange={changeDestination} disabled={saving}>
             {destinations.map(destination => (
               <option key={destination.doc.id} value={destination.doc.id}>
                 {destination.doc.path}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       {kinds.length > 1 && (
         <label>
           What to add
-          <select
+          <Select
             aria-label="Item type"
             value={kind}
             onChange={e => {
@@ -224,7 +225,7 @@ export function AddItem({ doc: originalDoc, base: originalBase, document: origin
                 {kindLabel[kindOption]}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       {!kinds.length ? (
@@ -239,14 +240,14 @@ export function AddItem({ doc: originalDoc, base: originalBase, document: origin
               fieldControl = <input id={id} aria-labelledby={id + '-label'} type="checkbox" checked={!!raw[spec.key]} onChange={e => set(spec, e.target.checked)} />;
             } else if (spec.input === 'select') {
               fieldControl = (
-                <select id={id} aria-labelledby={id + '-label'} value={valueOf(spec)} onChange={e => set(spec, e.target.value)}>
+                <Select id={id} aria-labelledby={id + '-label'} value={valueOf(spec)} onChange={e => set(spec, e.target.value)}>
                   <option value="">Choose {spec.label.toLowerCase()}</option>
                   {(spec.options ?? []).filter(Boolean).map(option => (
                     <option key={option} value={option}>
                       {option}
                     </option>
                   ))}
-                </select>
+                </Select>
               );
             } else if (spec.input === 'code') {
               fieldControl = <SqlField id={id} labelledBy={id + '-label'} dialect="ANSI_SQL" value={valueOf(spec)} onChange={v => set(spec, v)} />;

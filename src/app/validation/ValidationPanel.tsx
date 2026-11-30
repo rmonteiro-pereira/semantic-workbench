@@ -11,6 +11,7 @@ import { findBase, SUPPORTED_BASES } from '../../shared/tessera/bases';
 import { featureLabeler } from '../editor/feature';
 import { CodeEditor, type CodeEditorHandle } from '../editor/CodeEditor';
 import './validation-editor.css';
+import { Select } from '../components/SelectField';
 /** How the panel names an Ossie version: a shipped base by its name, any other by its number. */
 function ossieName(version: unknown): string {
   return findBase(SUPPORTED_BASES, version)?.name ?? `Ossie ${String(version)}`;
@@ -193,13 +194,13 @@ export function ImportRepair({ initial, onCancel, onImport }: { initial: ImportD
         </p>
         <label>
           File to review
-          <select autoFocus aria-label="File to review" disabled={busy} value={active} onChange={e => setActive(Number(e.target.value))}>
+          <Select autoFocus aria-label="File to review" disabled={busy} value={active} onChange={e => setActive(Number(e.target.value))}>
             {drafts.map((draft, i) => (
               <option key={i} value={i}>
                 {draft.filename} · {reports[i].valid ? 'Ready' : 'Needs repair'}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           Import filename

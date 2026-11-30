@@ -7,6 +7,7 @@ import { saveWrites } from '../edit/save-writes';
 import { Modal } from '../projects/Modal';
 import { planAddAttribute, planEditAttribute, type AttributeInput } from './attribute-save';
 import '../edit/edit.css';
+import { Select } from '../components/SelectField';
 
 /** The attribute being edited, or nothing when a new one is added. */
 export type AttributeFormProps = {
@@ -80,11 +81,11 @@ export function AttributeForm({ section, conceptName, relationshipIndex, initial
         </label>
         <label>
           <span>Type</span>
-          <select value={values.valueType} onChange={event => changeField('valueType', event.target.value)}>
+          <Select value={values.valueType} onChange={event => changeField('valueType', event.target.value)}>
             {types.map(type => (
               <option key={type}>{type}</option>
             ))}
-          </select>
+          </Select>
           <small>The value types of this file, then the built-in ones.</small>
         </label>
         <label className="attribute-reading">
@@ -96,13 +97,13 @@ export function AttributeForm({ section, conceptName, relationshipIndex, initial
         </label>
         <label>
           <span>Multiplicity</span>
-          <select value={values.multiplicity ?? ''} onChange={event => changeField('multiplicity', event.target.value)}>
+          <Select value={values.multiplicity ?? ''} onChange={event => changeField('multiplicity', event.target.value)}>
             {['', 'ManyToOne', 'OneToOne'].map(option => (
               <option key={option} value={option}>
                 {option || 'Not set'}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           <span>Description</span>

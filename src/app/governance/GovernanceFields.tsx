@@ -3,6 +3,7 @@ import React from 'react';
 import type { GovernanceEdit } from '../../shared/governance/item-governance';
 import type { StatusChoice } from './status-choices';
 import '../edit/edit.css';
+import { Select } from '../components/SelectField';
 
 type Props = {
   values: GovernanceEdit;
@@ -34,13 +35,13 @@ export function GovernanceFields({ values, onChange, choices, replacementChoices
   return (
     <div className="item-fields governance-fields">
       <Field label="Status" hint={blocked.map(choice => `${choice.label}: ${choice.reason}`).join(' ')}>
-        <select {...text('status')}>
+        <Select {...text('status')}>
           {choices.map(choice => (
             <option key={choice.value} value={choice.value} disabled={choice.disabled}>
               {choice.label}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <Field label="Owner">
         <input {...text('owner')} />
@@ -56,12 +57,12 @@ export function GovernanceFields({ values, onChange, choices, replacementChoices
       {values.status === 'deprecated' && (
         <>
           <Field label="Replaced by">
-            <select {...text('replacedBy')}>
+            <Select {...text('replacedBy')}>
               <option value="">Nothing named</option>
               {replacementChoices.map(name => (
                 <option key={name}>{name}</option>
               ))}
-            </select>
+            </Select>
           </Field>
           <Field label="Reason for deprecating">
             <textarea rows={2} {...text('deprecationReason')} spellCheck />

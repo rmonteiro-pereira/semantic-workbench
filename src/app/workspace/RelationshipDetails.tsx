@@ -12,6 +12,7 @@ import { ItemSections } from './ItemSections';
 import type { ItemTarget, RdfTarget, ValidatedModel } from './types';
 import { TrafficBadge } from '../usage/TrafficBadge';
 import { relationshipAddressText } from '../usage/usage-addresses';
+import { Select } from '../components/SelectField';
 
 type Props = {
   activeGroup:
@@ -81,13 +82,13 @@ export function RelationshipDetails({
       {activeGroup && activeGroup.data.relationships.length > 1 && (
         <label>
           Relationships on this connection
-          <select aria-label="Connection relationship" value={selectedEdge} onChange={e => setSelectedEdge(e.target.value)}>
+          <Select aria-label="Connection relationship" value={selectedEdge} onChange={e => setSelectedEdge(e.target.value)}>
             {activeGroup.data.relationships.map(option => (
               <option key={option.id} value={option.id}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       <h2>{relationship.label}</h2>

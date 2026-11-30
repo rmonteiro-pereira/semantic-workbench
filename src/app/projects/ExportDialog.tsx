@@ -4,6 +4,7 @@ import { Modal } from './Modal';
 import { api, type ProjectInfo } from './api';
 import { CompileDialog } from '../compile/CompileDialog';
 import './export-dialog.css';
+import { Select } from '../components/SelectField';
 
 // Only saved files are exported. Edits that are still unsaved, in the open file or kept as
 // drafts of text that does not validate, would be missing from the zip, so the dialog says so.
@@ -145,11 +146,11 @@ export function ExportDialog({ project, dirty, saveOpenFile, onClose, onDone }: 
       <p className="dialog-intro">Downloads a .zip of the project's files in their folders. Files that Git ignores are left out. You can include the full change history.</p>
       <label>
         Files to export
-        <select aria-label="Files to export" value={source} onChange={chooseSource} disabled={busy}>
+        <Select aria-label="Files to export" value={source} onChange={chooseSource} disabled={busy}>
           <option value="editing">Working copy (saved files)</option>
           {publication.available && <option value="published">Published</option>}
           <option value="standard">Standard Ossie (compiled)</option>
-        </select>
+        </Select>
       </label>
       {source === 'published' && <p className="export-note">Only committed files in the published snapshot are included. Drafts and Git history are excluded.</p>}
       {source === 'standard' && (

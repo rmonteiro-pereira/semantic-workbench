@@ -4,6 +4,7 @@ import type { KpiSummary } from '../../server/agent/explain';
 import { typeLabel } from './format';
 import type { GroupBy, MetricFilters } from './metric-filters';
 import { groupLabel } from './metric-filters';
+import { Select } from '../components/SelectField';
 
 function distinct(values: (string | undefined)[]): string[] {
   return [...new Set(values.filter(Boolean) as string[])].sort();
@@ -21,46 +22,46 @@ export function MetricFilterControls({ kpis, filters, onChange }: { kpis: KpiSum
     <>
       <label>
         Group by
-        <select aria-label="Group metrics by" value={filters.groupBy} onChange={event => onChange({ ...filters, groupBy: event.target.value as GroupBy })}>
+        <Select aria-label="Group metrics by" value={filters.groupBy} onChange={event => onChange({ ...filters, groupBy: event.target.value as GroupBy })}>
           {Object.entries(groupLabel).map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Type
-        <select aria-label="Filter by type" value={filters.type} onChange={changeType}>
+        <Select aria-label="Filter by type" value={filters.type} onChange={changeType}>
           <option value="">All</option>
           {types.map(type => (
             <option key={type} value={type}>
               {typeLabel[type]}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Status
-        <select aria-label="Filter by status" value={filters.status} onChange={event => onChange({ ...filters, status: event.target.value })}>
+        <Select aria-label="Filter by status" value={filters.status} onChange={event => onChange({ ...filters, status: event.target.value })}>
           <option value="">All</option>
           {statuses.map(status => (
             <option key={status} value={status}>
               {status}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         Owner
-        <select aria-label="Filter by owner" value={filters.owner} onChange={event => onChange({ ...filters, owner: event.target.value })}>
+        <Select aria-label="Filter by owner" value={filters.owner} onChange={event => onChange({ ...filters, owner: event.target.value })}>
           <option value="">All</option>
           {owners.map(owner => (
             <option key={owner} value={owner}>
               {owner}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label className="metrics-governed" title="Only metrics with workbench attributes (type, owner, status, targets)">
         <input type="checkbox" checked={filters.governedOnly} onChange={event => onChange({ ...filters, governedOnly: event.target.checked })} />

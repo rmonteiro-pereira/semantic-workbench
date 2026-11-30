@@ -110,9 +110,6 @@
 .odcs-sort-control select {
   font-size: var(--text-small);
   padding: 5px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-surface);
 }
 .odcs-sort-control button {
   padding: 5px 7px;
@@ -143,7 +140,12 @@
   font-weight: 600;
   color: var(--color-text-secondary);
 }
-.odcs-form-field :is(input, select, textarea) {
+/* The select writes in the same face as the contract form's text fields beside it. */
+.odcs-form-field select {
+  font-family: var(--font-sans);
+  padding: 7px 9px;
+}
+.odcs-form-field :is(input, textarea) {
   font-family: var(--font-sans);
   font-size: inherit;
   font-style: inherit;

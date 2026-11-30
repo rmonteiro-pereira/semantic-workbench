@@ -4,6 +4,7 @@ import { FilePlus } from 'lucide-react';
 import { Modal } from './Modal';
 import type { Doc, ProjectInfo } from './api';
 import { NEW_FILE_KINDS, mappingBlocker, mappingTargets, newFileName, newFileProblem, newFileSource, type NewFileKind } from '../../shared/projects/new-file';
+import { Select } from '../components/SelectField';
 
 /** Chooses the kind and name of a new file, and for a mapping the files it points at. */
 export function NewFileDialog({
@@ -93,23 +94,23 @@ export function NewFileDialog({
           <>
             <label>
               Ontology
-              <select value={ontology?.path} onChange={event => setOntologyPath(event.target.value)}>
+              <Select value={ontology?.path} onChange={event => setOntologyPath(event.target.value)}>
                 {targets.ontologies.map(target => (
                   <option key={target.path} value={target.path}>
                     {target.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
               Semantic model
-              <select value={semanticModel?.path} onChange={event => setSemanticPath(event.target.value)}>
+              <Select value={semanticModel?.path} onChange={event => setSemanticPath(event.target.value)}>
                 {targets.semanticModels.map(target => (
                   <option key={target.path} value={target.path}>
                     {target.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </>
         )}

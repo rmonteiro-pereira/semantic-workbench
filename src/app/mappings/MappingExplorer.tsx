@@ -12,6 +12,7 @@ import { AiContextPanel } from './AiContextPanel';
 import { chooseMapping, mappingsOfProject, shownMapping } from './mapping-choice';
 import { BINDINGS_PER_GROUP, BINDINGS_STEP, CONCEPTS_SHOWN, CONCEPTS_STEP, GROUPS_SHOWN, GROUPS_STEP, limitCovering, visibleCount } from './list-window';
 import './mapping-explorer.css';
+import { Select } from '../components/SelectField';
 const BINDING_ERROR = 'mapping-binding-finding mapping-error';
 const BINDING_NOTICE = 'mapping-binding-finding mapping-notice';
 const stepLabels = {
@@ -282,7 +283,7 @@ export function MappingExplorer({
       {options.length > 0 && (
         <label>
           Mapping document
-          <select aria-label="Mapping document" value={activeMappingId} onChange={e => setMappingId(e.target.value)}>
+          <Select aria-label="Mapping document" value={activeMappingId} onChange={e => setMappingId(e.target.value)}>
             <option value="">Choose a mapping</option>
             {options.map(mappingOption => (
               <option key={mappingOption.id} value={mappingOption.id}>
@@ -290,7 +291,7 @@ export function MappingExplorer({
                 {mappingOption.embedded ? ' · embedded' : ''}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       {!options.length && !loadError && (

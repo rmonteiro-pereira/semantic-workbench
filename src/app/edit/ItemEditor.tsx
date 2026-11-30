@@ -16,6 +16,7 @@ import { allowedStatuses, childLists, extensionOf, fieldsFor, itemName, nameKey,
 import { findReferences, rewriteReferences, unrewritableReferences, type Reference } from './references';
 import './edit.css';
 import { SqlField } from '../editor/SqlField';
+import { Select } from '../components/SelectField';
 // Item editor: the selected entity, relationship or metric only, as a form of its attributes or as
 // its own source lines, with the shared validation shown inline. The change is a draft in this
 // dialog until Save, which writes it in place (base-hash checked).
@@ -250,14 +251,14 @@ export function ItemEditor({ doc, base, path, kind, projectDocs, choices, onClos
               const options = spec.key === 'ext.status' ? allowedStatuses(status) : (spec.options ?? []);
               const current = display(spec, value);
               input = (
-                <select ref={ref as any} {...common} value={current} onChange={e => edit(spec, e.target.value)}>
+                <Select ref={ref as any} {...common} value={current} onChange={e => edit(spec, e.target.value)}>
                   {!options.includes(current) && <option value={current}>{current || '—'}</option>}
                   {options.map(option => (
                     <option key={option} value={option}>
                       {option || '—'}
                     </option>
                   ))}
-                </select>
+                </Select>
               );
             } else if (spec.input === 'code')
               input = <SqlField id={id} labelledBy={id + '-label'} dialect="ANSI_SQL" rows={3} value={texts[spec.key] ?? display(spec, value)} onChange={v => edit(spec, v)} />;

@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { GitBranch, Plus } from 'lucide-react';
 import { scm, type BranchInUse } from '../projects/api';
+import { Select } from '../components/SelectField';
 
 const holderOf = (inUse: BranchInUse[], branch: string) => inUse.find(item => item.branch === branch)?.inUseBy;
 
@@ -96,7 +97,7 @@ export function BranchPicker({
       <label>
         <GitBranch size={14} />
         <span>Branch</span>
-        <select
+        <Select
           aria-label="Branch"
           title={currentLabel}
           value={current}
@@ -120,7 +121,7 @@ export function BranchPicker({
               ))}
             </optgroup>
           )}
-        </select>
+        </Select>
       </label>
       {creating ? (
         <form className="branch-create" onSubmit={submitCreate}>

@@ -5,6 +5,7 @@ import { rdfSyntax } from '../../shared/validation/rdf';
 import type { ShaclReport } from '../../shared/validation/shacl';
 import { runShaclInWorker } from './shacl-run';
 import './shacl-check.css';
+import { Select } from '../components/SelectField';
 
 type Props = {
   shapes: Doc;
@@ -68,13 +69,13 @@ export function ShaclCheck({ shapes, shapesSource, projectDocs }: Props) {
       <h3>Check these shapes against data</h3>
       <label>
         Data file
-        <select value={data.id} onChange={event => setDataId(event.target.value)}>
+        <Select value={data.id} onChange={event => setDataId(event.target.value)}>
           {dataFiles.map(doc => (
             <option key={doc.id} value={doc.id}>
               {doc.filename}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <button type="button" onClick={run} disabled={check.status === 'running'}>
         {check.status === 'running' ? 'Running…' : `Run shapes on ${data.filename}`}

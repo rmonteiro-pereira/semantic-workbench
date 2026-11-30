@@ -11,6 +11,7 @@ import type { PropertyChange, PropertyEditor } from './PropertyEditors';
 import { FlagCheckbox, LogicalTypeSelect } from './PropertyInlineControls';
 import './odcs.css';
 import './contract.css';
+import { Select } from '../components/SelectField';
 const list = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const text = (value: unknown) => {
   if (value === undefined || value === null) {
@@ -187,14 +188,14 @@ function SortControl({ sort, onChange }: { sort: Sort | null; onChange: (sort: S
     <div className="odcs-sort-control">
       <label>
         <span>Sort by</span>
-        <select aria-label="Sort properties by" value={sort?.key ?? ''} onChange={e => chooseField(e.target.value)}>
+        <Select aria-label="Sort properties by" value={sort?.key ?? ''} onChange={e => chooseField(e.target.value)}>
           <option value="">File order</option>
           {SORT_FIELDS.map(field => (
             <option key={field.key} value={field.key}>
               {field.label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {sort && (
         <button type="button" aria-label={sort.direction === 1 ? 'Sorted ascending, reverse' : 'Sorted descending, reverse'} title="Reverse the sort order" onClick={reverse}>

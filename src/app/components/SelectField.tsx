@@ -1,9 +1,13 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject, type SelectHTMLAttributes } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject, type SelectHTMLAttributes } from 'react';
+import './select-field.css';
 
-type SelectFieldProps = {
-  label: string;
+type SelectProps = {
   children: ReactNode;
+  /** Reaches the select element itself, for focus or measurement by the screen that owns it. */
+  ref?: Ref<HTMLSelectElement>;
 } & SelectHTMLAttributes<HTMLSelectElement>;
+
+type SelectFieldProps = SelectProps & { label: string };
 
 /** The width the select takes when nothing limits it: its widest option plus its arrow and padding. */
 function naturalWidth(element: HTMLSelectElement): number {
@@ -42,22 +46,27 @@ function useCutChoice(select: RefObject<HTMLSelectElement | null>, value: unknow
   return cut;
 }
 
+/** Passes the select element to the screen's own ref as well as to the measurement. */
+function shareElement(own: RefObject<HTMLSelectElement | null>, outer: Ref<HTMLSelectElement> | undefined) {
+  return (element: HTMLSelectElement | null) => {
+    own.current = element;
+    if (typeof outer === 'function') outer(element);
+    else if (outer) outer.current = element;
+  };
+}
+
 /**
- * The app's one dropdown: a native select, kept for keyboard and screen-reader use, labelled by
- * reference instead of wrapping it.
+ * The app's one dropdown control, for a screen that draws its own label around it: a native select,
+ * kept for keyboard and screen-reader use, in the app's look. A native select cannot wrap its chosen
+ * text, so when the control is narrower than that text the whole value is written out under it
+ * instead of being left cut at the arrow.
  */
-// A select wrapped in its label takes the chosen option into its accessible name ("Role Viewer"),
-// which screen readers announce twice and which breaks lookups by the label text alone.
-// A native select cannot wrap its chosen text, so when the field is narrower than that text the
-// whole value is written out under it instead of being left cut at the arrow.
-export function SelectField({ label, children, ...select }: SelectFieldProps) {
-  const id = useId();
+export function Select({ children, ref, className = '', ...select }: SelectProps) {
   const element = useRef<HTMLSelectElement>(null);
   const cutChoice = useCutChoice(element, select.value);
   return (
-    <div className="select-field">
-      <label htmlFor={id}>{label}</label>
-      <select ref={element} id={id} {...select}>
+    <>
+      <select ref={shareElement(element, ref)} className={`select-control ${className}`.trim()} {...select}>
         {children}
       </select>
       {cutChoice && (
@@ -65,6 +74,23 @@ export function SelectField({ label, children, ...select }: SelectFieldProps) {
           {cutChoice}
         </span>
       )}
+    </>
+  );
+}
+
+/**
+ * The app's one dropdown with its label above it, labelled by reference instead of wrapping it.
+ */
+// A select wrapped in its label takes the chosen option into its accessible name ("Role Viewer"),
+// which screen readers announce twice and which breaks lookups by the label text alone.
+export function SelectField({ label, children, ...select }: SelectFieldProps) {
+  const id = useId();
+  return (
+    <div className="select-field">
+      <label htmlFor={id}>{label}</label>
+      <Select id={id} {...select}>
+        {children}
+      </Select>
     </div>
   );
 }

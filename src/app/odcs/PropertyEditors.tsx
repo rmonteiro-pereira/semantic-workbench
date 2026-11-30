@@ -9,6 +9,7 @@ import type { Saved } from '../edit/ItemEditor';
 import { Modal } from '../projects/Modal';
 import { isProtected } from '../auth/guards-client';
 import type { ClassificationSettings } from '../../shared/governance/guards';
+import { Select } from '../components/SelectField';
 // Shared patchers change only the edited value. Validation uses the pinned ODCS schema, and the
 // base hash prevents overwriting a newer file.
 export const LOGICAL_TYPES = ['string', 'date', 'timestamp', 'time', 'number', 'integer', 'object', 'array', 'boolean'];
@@ -153,14 +154,14 @@ function LogicalTypeField({ value, original, onChange }: { value: string; origin
   return (
     <label className="odcs-form-field">
       <span>Logical type</span>
-      <select value={value} onChange={e => onChange(e.target.value)}>
+      <Select value={value} onChange={e => onChange(e.target.value)}>
         {!isStandard && <option value={original}>{original || 'Not set'}</option>}
         {LOGICAL_TYPES.map(type => (
           <option key={type} value={type}>
             {type}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

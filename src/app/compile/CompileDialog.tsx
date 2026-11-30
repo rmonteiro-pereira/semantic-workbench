@@ -9,6 +9,7 @@ import { LossPreview } from './LossPreview';
 import type { CompileSource } from './api';
 import { NOT_PUBLISHED_REASON, useCompile, useReportBase, type CompileControl, type CompileView } from './use-compile';
 import './compile.css';
+import { Select } from '../components/SelectField';
 
 type Props = { project: ProjectInfo; initialSource?: CompileSource; onClose: () => void };
 
@@ -159,10 +160,10 @@ function SourceChoice({ source, onChange, canPublish }: { source: CompileSource;
   return (
     <label className="compile-source">
       <span className="compile-label">Compile from</span>
-      <select aria-label="Compile from" value={source} onChange={event => onChange(event.target.value === 'working' ? 'working' : 'published')}>
+      <Select aria-label="Compile from" value={source} onChange={event => onChange(event.target.value === 'working' ? 'working' : 'published')}>
         <option value="published">Published snapshot{canPublish ? '' : ' (not available)'}</option>
         <option value="working">Working copy, saved files (unpublished)</option>
-      </select>
+      </Select>
     </label>
   );
 }
