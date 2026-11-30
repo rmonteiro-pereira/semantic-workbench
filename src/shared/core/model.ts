@@ -30,6 +30,7 @@ export type Entity = {
   readOnlyForm?: boolean;
   declaredDomains?: string[];
   namespace?: Namespace;
+  rdfIri?: string;
   imported?: ImportedConcept;
 };
 /** Describes a structured definition item with its required locator. */

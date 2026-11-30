@@ -152,15 +152,15 @@ export function walk(dir: string, prefix = '', out: string[] = []) {
 export function createScanner(layout: DataLayout, cache: CopyIndex, git: Git, gitAvailable: () => boolean, listDirectory: DirectoryLister = readdirSync) {
   const queues = new Map<string, Promise<unknown>>();
   // Another working copy may hold the same bytes at the same path; its parse is reused.
-  function indexedOnce(slug: string, path: string, bytes: Uint8Array, gitState: FileGitState | 'unknown') {
+  function indexedOnce(slug: string, path: string, bytes: Uint8Array, gitState: FileGitState | 'unknown'): Parameters<CopyIndex['put']> {
     const hash = sha256(bytes);
     const known = cache.parsedElsewhere(slug, path, hash);
     if (known) {
       const file = { ...known.file, gitState, indexedAt: new Date().toISOString() };
-      return [file, cache.entitiesOf(hash, path), known.findings] as const;
+      return [file, cache.entitiesOf(hash, path), known.findings];
     }
     const indexed = indexBytes(slug, path, bytes, gitState, 'scan');
-    return [indexed.file, indexed.entities, indexed.findings, indexed.terms] as const;
+    return [indexed.file, indexed.entities, indexed.findings, indexed.terms];
   }
   async function scan(slug: string) {
     const dir = projectDir(layout, slug);

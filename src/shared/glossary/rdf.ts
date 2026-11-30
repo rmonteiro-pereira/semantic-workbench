@@ -1,4 +1,4 @@
-import type { inspectRdf } from '../validation/rdf';
+import type { Entity } from '../core/model';
 import { isObject } from '../edit/source-text';
 import { distinctTexts, type GlossaryTerm } from './term';
 
@@ -12,16 +12,16 @@ function literals(definition: Record<string, unknown>, predicate: string): strin
 }
 
 /** Extracts named RDF resources using their existing resource IRIs as locators. */
-export function rdfTerms(entities: Readonly<ReturnType<typeof inspectRdf>['entities']>): GlossaryTerm[] {
+export function rdfTerms(entities: readonly Entity[]): GlossaryTerm[] {
   return entities.flatMap(entity => {
-    if (!entity.iri || !isObject(entity.definition)) return [];
+    if (!entity.rdfIri || !isObject(entity.definition)) return [];
     const definition = entity.definition;
     const labels = distinctTexts([...literals(definition, SKOS + 'prefLabel'), ...literals(definition, RDFS + 'label')]);
-    const name = labels[0] ?? entity.iri.slice(entity.namespace?.iri.length ?? 0);
+    const name = labels[0] ?? entity.rdfIri.slice(entity.namespace?.iri.length ?? 0);
     if (!name) return [];
     return [
       {
-        address: entity.iri,
+        address: entity.rdfIri,
         kind: entity.kind,
         name,
         labels: labels.filter(label => label !== name),
