@@ -562,7 +562,9 @@ the bundle outside the source trees.
   focus through `toolbar-menu.ts`. Features add their own Show menu entries through a hook that returns
   a `ShowItem` or null: Traffic (`src/app/usage/traffic-show-item.ts`) and Unpublished work
   (`src/app/item-diff/unpublished-work-show-item.ts`).
-- `src/app/odcs/lineage.ts` builds declared column dependencies; `LineageCanvas.tsx`, `LineageCard.tsx`
+- `src/app/odcs/lineage.ts` builds declared column dependencies and retains the public exports.
+  `lineage-types.ts` defines graph contracts, `lineage-nodes.ts` resolves column ownership and key labels,
+  `lineage-traversal.ts` finds paths and neighborhoods, and `lineage-presentation.ts` selects rows and searches assets; `LineageCanvas.tsx`, `LineageCard.tsx`
   and `LineageColumnList.tsx` draw row ports, selection and windowed column lists. Mapping canvases
   reuse this infrastructure with resolver-derived cards/lines. `LineageCanvas.tsx` composes
   `useLineageWalk.ts` (recorded walk, centre, hops), `useLineageReach.ts` (which cards show),
