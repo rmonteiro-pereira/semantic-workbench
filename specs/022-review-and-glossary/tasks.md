@@ -41,6 +41,19 @@ targeted test green and the formatter applied. No task edits an existing test on
 - [ ] T013 [US1] Thread, anchors and verdict UI in the proposal view. Proof: browser test; anchor kept after
   rename.
 
+## Phase 4b: Required approval and approver role (US1b)
+
+- [ ] T013a [US1b] `approveProposal` action in actions, Cedar schema and baseline, built-in roles (`steward`,
+  `admin`, new `approver`), custom-role editor and policy matrix. Proof: matrix cases for each role, the
+  approver cannot edit, commit or promote.
+- [ ] T013b [US1b] `promotionReadiness` pure function and its use inside the queued promote step; verdicts carry
+  the proposal revision. Proof: unit tests for author-only approve, stale approve after a change, blocking
+  request-changes, `approvalsRequired` 0; a race test where a change lands between check and move.
+- [ ] T013c [US1b] Every promoting route refuses with the shared refusal shape naming what is missing; the
+  `approvalsRequired` setting in Admin, audited. Proof: route tests through each promoting route; audit entry.
+- [ ] T013d [US1b] Promote button disabled with the reason, and the reason list in the proposal view. Proof:
+  browser test; captures in T017.
+
 ## Phase 5: Quality panel (US3) and inbox (US4)
 
 - [ ] T014 [US3] Quality checks and route. Proof: counts equal lists; reader filter test.

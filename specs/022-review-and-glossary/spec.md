@@ -11,24 +11,36 @@ workbench for the daily review loop. A reviewer cannot comment on or approve a s
 business reader cannot search the whole vocabulary, a data manager cannot see what is missing across a
 project, and nobody is told that something waits for review. The five largest source files are also well
 over the house size rule. This feature closes those gaps with what the formats and stores already hold,
-and changes no file format and no promotion rule.
+changes no file format, and, by the owner's decision of 30 Nov, makes an approval required before a
+proposal is promoted.
 
 ## Scope
 
 | Item | What it delivers |
 | --- | --- |
-| Proposal review | Comments on a proposal, optionally anchored to one changed item; an approve or request-changes verdict; reviewer assignment. Recorded and shown; never required to promote. |
+| Proposal review | Comments on a proposal, optionally anchored to one changed item; an approve or request-changes verdict; reviewer assignment. |
+| Required approval and approver role | Promotion is refused until the proposal has an approve verdict from a person allowed to approve it who is not its author. A new action, `approveProposal`, decides who that is: the built-in `steward` and `admin` roles get it, a new built-in `approver` role gives it with read access only, and custom roles may include it. |
 | Glossary search | One search across every project and mesh provider the person may read: names, labels, synonyms and definitions the supported formats already carry, plus a glossary view. |
 | Quality panel | Per project: items without a definition, without an owner or steward, with no relationship, not mapped, and drafts older than a chosen number of days, each linking to the item. |
 | Review inbox | In the app: proposals assigned to me, verdicts and comments on my proposals, and status changes on them, live. |
 | Large-file split | `src/server/projects/workspace.ts`, `src/app/odcs/LineageCanvas.tsx`, `src/server/projects/git.ts`, `src/app/metrics/MetricWizard.tsx` and `src/app/odcs/lineage.ts` split into modules under the size rule, with no behaviour change. |
 
-## Decisions taken here, reversible, so no owner decision blocks the work
+## Owner decisions (30 Nov)
 
-- **Who may give a verdict**: anyone the existing policy lets promote that proposal. A verdict by the
-  proposal's author is shown as such. Making a verdict required before promotion, or naming a steward
-  role, is the owner's decision and stays out; the code keeps the check in one function so that change
-  is one line.
+- An approve verdict is required before a proposal can be promoted.
+- A steward or approver role decides who may give that verdict; the author's own verdict does not count.
+
+## Decisions taken here, reversible
+
+- **Who may give a verdict**: a person with `approveProposal` on the proposal's project. Anyone who may
+  read the proposal may comment; a verdict by the author is shown but never counts toward the requirement.
+- **What counts**: verdicts belong to the proposal revision they were given on. A later change to the
+  proposal leaves earlier verdicts visible but no longer counting. Promotion needs at least one counting
+  approve and no counting request-changes. One pure function decides this; routes, UI and MCP call it.
+- **How many approvals**: one per project by default. An Admin may set `approvalsRequired` per project in
+  the access settings (0 turns the requirement off, for a one-person workspace); the setting and every
+  change to it are audited.
+- **Local mode**: one person and no roles, so the requirement does not apply there.
 - **Search covers existing fields only**: names, `description`, labels and synonyms that each format
   already has (Ossie and Tessera descriptions and synonyms in agent context, ODCS descriptions, RDF
   `rdfs:label`, `skos:prefLabel`, `skos:altLabel`, `skos:definition`). No new property in Tessera.
@@ -43,7 +55,7 @@ integrator.
 
 ## Out of scope (owner decisions or later releases)
 
-Approval required to promote and an approver role; alternative labels as a Tessera property; the real
+Alternative labels as a Tessera property; the real
 query-count file format; governance of datasets, fields and joins (E17); high availability; e-mail
 notifications; MCP tools for proposals (F6, F7); releases and tags (F4).
 
@@ -57,10 +69,21 @@ read the proposal sees the thread and the verdicts; the audit log records each o
 
 **Acceptance**:
 1. A comment anchored to an item stays attached to that item's address after the item is renamed or moved.
-2. A person who may not promote the proposal cannot give a verdict; the server refuses with the same
-   refusal shape as other policy refusals, and the button is not offered.
-3. Promotion works exactly as before, with or without verdicts.
-4. A comment or verdict appears for every other open view of the proposal without reloading.
+2. A person without `approveProposal` cannot give a verdict; the server refuses with the same refusal
+   shape as other policy refusals, and the buttons are not offered.
+3. A comment or verdict appears for every other open view of the proposal without reloading.
+
+### US1b Promote only what was approved (P1)
+
+**Acceptance**:
+1. Promotion without a counting approve is refused with a refusal that names what is missing, through
+   the browser and through every other route that promotes; the Promote button says why it is disabled.
+2. The author's own approve never counts, whatever roles the author holds.
+3. A change to the proposal after approval makes promotion wait for a new approve.
+4. A counting request-changes blocks promotion until the same person approves the new revision.
+5. With `approvalsRequired` 0 for a project, promotion works as before; changing the setting is audited.
+6. The `approver` role reads and gives verdicts but cannot edit, commit or promote; `steward` and
+   `admin` keep everything they had and gain `approveProposal`.
 
 ### US2 Find a term anywhere (P1)
 
@@ -105,5 +128,6 @@ metric wizard and workspace screens; mutation on the moved modules kills at leas
 - Every story's acceptance holds on the integrated branch; full gate green except failures inherited from
   `main`; whole-journey comparison against the release `main` with zero unaccepted regressions;
   architecture review and at most three Astra rounds.
-- No format, schema or promotion-rule change; `docs/` and `ARCHITECTURE.md` describe the new stores,
-  routes and events.
+- No file format change. The promotion rule changes only as decided on 30 Nov, and the policy matrix and
+  operation inventory record it. `docs/` and `ARCHITECTURE.md` describe the new stores, routes, role and
+  events.
