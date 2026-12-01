@@ -43,3 +43,8 @@ test('revoked authority and verdicts on older revisions never count', () => {
   expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol', 'request-changes', 'previous')], settings).ok).toBe(true);
   expect(promotionReadiness({ ...proposal, tip: 'next' }, [verdict('bob')], settings).ok).toBe(false);
 });
+
+test('an author approval does not describe a shortfall when independent approvals exist', () => {
+  const readiness = promotionReadiness(proposal, [verdict('alice'), verdict('bob')], { ...settings, approvalsRequired: 2 });
+  expect(readiness).toEqual({ ok: false, reasons: ['approval-required'], approvals: 1, required: 2 });
+});

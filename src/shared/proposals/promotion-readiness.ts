@@ -25,7 +25,7 @@ export function promotionReadiness(proposal: { createdBy: string; tip: string },
   if (counting.some(entry => entry.verdict === 'request-changes')) reasons.push('changes-requested');
   if (approvals < required) {
     reasons.push('approval-required');
-    if (verdicts.some(entry => entry.verdict === 'approve' && entry.head === proposal.tip && entry.author.id === proposal.createdBy)) reasons.push('author-only-approval');
+    if (approvals === 0 && verdicts.some(entry => entry.verdict === 'approve' && entry.head === proposal.tip && entry.author.id === proposal.createdBy)) reasons.push('author-only-approval');
     if (verdicts.some(entry => entry.verdict === 'approve' && entry.head !== proposal.tip && entry.author.id !== proposal.createdBy && eligible.has(entry.author.id))) reasons.push('stale-approval');
   }
   return { ok: reasons.length === 0, reasons, approvals, required };
