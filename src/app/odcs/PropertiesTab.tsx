@@ -270,7 +270,7 @@ function DescriptionCell({ property }: { property: Property }) {
   const description = text(property.description);
   if (!description) return null;
   return (
-    <span className="odcs-property-description" title={description}>
+    <span className="odcs-clamp" title={description}>
       {description}
     </span>
   );

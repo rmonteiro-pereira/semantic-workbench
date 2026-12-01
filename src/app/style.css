@@ -202,7 +202,9 @@ button:is(:disabled, [aria-disabled='true']) {
   padding: 12px 8px;
 }
 .document span {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .chosen {
   background: var(--color-surface-sunken);
@@ -2089,7 +2091,9 @@ main > .status {
   color: var(--color-text);
 }
 .project-toggle span {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   flex: 1;
   text-align: left;
 }
@@ -2269,6 +2273,9 @@ main > .status {
 .tree-row > .document span,
 .project-toggle span {
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tree-row:hover {
   background: var(--color-surface-hover);
@@ -3290,8 +3297,13 @@ main > .status {
 }
 .project-tree .tree-row > .document span,
 .project-tree .project-toggle span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   overflow-wrap: anywhere;
   white-space: normal;
+  text-overflow: clip;
   line-height: 16px;
   text-align: left;
 }

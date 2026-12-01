@@ -99,6 +99,7 @@ dialog.validation-backdrop:has(.item-editor) {
 .item-fields select {
   border: 1px solid var(--color-border);
   border-radius: 5px;
+  min-block-size: var(--touch-target);
 }
 /* Outside a dialog the browser's input border is 2px, so the 1px frame gives that pixel back as padding and the
    field keeps its height. Nothing below it, such as Save governance, moves down. */
