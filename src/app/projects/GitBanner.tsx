@@ -74,7 +74,7 @@ export function GitBanner({ status }: { status: WorkspaceStatus | null }) {
               {note.action.label}
             </button>
           )}
-          <button aria-label="Dismiss message" onClick={() => setDismissed(d => [...d, note.id])}>
+          <button className="git-banner-dismiss" aria-label="Dismiss message" onClick={() => setDismissed(d => [...d, note.id])}>
             ×
           </button>
         </div>

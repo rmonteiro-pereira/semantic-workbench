@@ -226,9 +226,14 @@
   min-width: 220px;
 }
 button.odcs-link {
+  border: 0;
+  background: none;
   padding: 0;
+  color: var(--color-accent-text);
   font-weight: 600;
   font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 2px;
   text-align: left;
   justify-content: flex-start;
 }
@@ -237,7 +242,17 @@ button.odcs-link.fk {
   gap: 3px;
   margin: 0 6px 2px 0;
   font-weight: 500;
+  text-decoration: none;
+  background: var(--color-accent-soft);
+  border-radius: 5px;
   padding: 1px 6px;
+}
+button.odcs-link:hover {
+  background: none;
+  color: var(--color-accent-hover);
+}
+button.odcs-link.fk:hover {
+  background: var(--color-accent-soft-strong);
 }
 .odcs-back {
   align-self: flex-start;
@@ -1266,9 +1281,18 @@ button.odcs-link.fk {
   gap: 6px;
 }
 .odcs-lineage-link {
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 5px;
   padding: 3px;
   line-height: 0;
   cursor: pointer;
+  color: var(--color-info);
+}
+.odcs-lineage-link:hover,
+.odcs-lineage-link:focus-visible {
+  border-color: var(--color-border);
+  background: var(--color-info-soft);
 }
 
 /* Mapping canvas cards and bindings. */

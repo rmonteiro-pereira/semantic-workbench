@@ -30,6 +30,13 @@ const NOT_ACTION_LOOKS = new Map<string, string>([
   ['lineage-more-button', 'The disclosure opens a canvas card’s list of columns.'],
   ['lineage-finding', 'The alert marker represents a finding on the graph node.'],
   ['lineage-walk-target', 'An in-node control changes the lineage center.'],
+  ['area-show-all', 'A text disclosure inside an area card lists the rest of its entities.'],
+  ['inspector-close', 'The icon-only close control of the inspector panel.'],
+  ['odcs-link', 'Field and foreign-key references inside contract tables read as links and key chips in the text.'],
+  ['odcs-lineage-link', 'An icon link inside a table row opens the lineage view.'],
+  ['suggestions-count', 'A status chip counting suggestions that opens them.'],
+  ['git-banner-dismiss', 'The banner dismiss control is an icon inside the warning banner.'],
+  ['fk', 'A foreign-key reference shows as a key chip inside a contract table.'],
 ]);
 
 /** A state such as selected, current or hover may change a button's look without being a new kind. */

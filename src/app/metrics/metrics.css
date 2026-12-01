@@ -189,9 +189,11 @@
   font-weight: 400;
 }
 .metrics-name {
+  all: unset;
+  cursor: pointer;
   display: grid;
   gap: 2px;
-  text-align: start;
+  border-radius: 4px;
   overflow-wrap: anywhere;
 }
 .metrics-name strong {
