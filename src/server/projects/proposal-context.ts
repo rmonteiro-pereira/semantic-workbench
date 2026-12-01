@@ -123,8 +123,8 @@ export function createProposalContext(deps: ProposalDeps) {
     actorOf: (reader: Reader) => ({ id: reader.owner ?? 'local', name: reader.copy?.author.name ?? reader.owner ?? 'local' }),
     timestamp: () => deps.now().toISOString(),
     /** Tells open browsers that readers of the declared projects should look again. */
-    notify(kind: ProposalEventKind, repository: string, record: ProposalRecord) {
-      deps.emit('proposal', { repository, id: record.id, kind }, { projects: record.projects });
+    notify(kind: ProposalEventKind, repository: string, record: ProposalRecord, review?: { entry: string; author: string; verdict?: 'approve' | 'request-changes' }) {
+      deps.emit('proposal', { repository, id: record.id, kind, ...(review ? { review } : {}) }, { projects: record.projects });
     },
     audit: (record: ProposalRecord, commits: string[]): ProposalAudit => ({ proposal: record.id, projects: record.projects, commits }),
   };

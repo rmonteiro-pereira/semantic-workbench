@@ -141,6 +141,9 @@ export type ProposalSummary = {
 
 /** What one reader receives about one proposal. */
 export type ProposalView = ProposalSummary & {
+  /** Review permissions are separate from contribution and publication authority. */
+  reviewPermissions?: { comment: boolean; verdict: boolean };
+  createdBy?: string;
   behindPublished: number;
   changes: ProposalChange[];
   mine: MyContribution | null;

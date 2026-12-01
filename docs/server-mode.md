@@ -237,6 +237,19 @@ trash listings and restores check original paths and matching restore permission
 changes reload affected browser sessions through access events. Non-Admins receive only limited
 mode/readiness/Git information from `/api/status`.
 
+
+Proposal threads return immutable entries containing their author, timestamp, reviewed head, comment text,
+optional canonical item anchor and optional verdict. Comments accept `{expectedTip, body, anchor?}`;
+verdicts accept `{expectedTip, body, verdict}` with `approve` or `request-changes`. The current head is
+required, and stale writes return `stale-tip` without changing the thread. Any reader of a declared
+project may comment; verdicts need `approveProposal` on all declared projects. Anchored entries are
+filtered by file visibility. These routes exist only in server mode and have in-process twins.
+
+A successful review write emits one `proposal` event with kind `reviewed`, the repository and proposal
+identifiers, and a `review` object naming the entry, author and optional verdict. Events contain no
+comment text or item addresses and reach only readers of a declared project. Open proposal views
+refetch the thread after an event. The audit record carries the entry identifier and verdict.
+
 ## Personal working copies and publishing
 
 The authoritative published state is the commit recorded in `state/published.json`, read from Git
@@ -309,6 +322,7 @@ is derived from Git. A tip already inside published history counts as promoted.
 | Work on it | `branch` and `pull` | Selects your branch `work/<handle>.<id>` |
 | Synchronize | `pull` | Merges the proposal tip into your branch |
 | Contribute | `commit` on `proposal/<id>` | Moves the tip to your branch if it descends from the tip |
+| Comment | `read` on a declared project | Adds a comment to the current proposal head |
 | Give verdict | `approveProposal` on every declared project | Records an approve or request-changes verdict on the current head |
 | Check | `publish` on every project in the repository | Dry run of publication |
 | Promote | `publish` on every project in the repository, with sufficient current independent approvals and no current request-changes | Fast-forwards the default branch through the publication path |

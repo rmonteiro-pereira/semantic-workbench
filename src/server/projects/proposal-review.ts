@@ -60,7 +60,7 @@ export function createProposalReviews(context: ProposalContext) {
         ...(request.verdict ? { verdict: request.verdict } : {}),
       };
       deps.store.reviews.append(repository, entry);
-      context.notify('reviewed', repository, record);
+      context.notify('reviewed', repository, record, { entry: entry.id, author: entry.author.id, ...(entry.verdict ? { verdict: entry.verdict } : {}) });
       return { result: entry, audit: { ...context.audit(record, [head]), review: entry.id, verdict: entry.verdict } };
     });
   }

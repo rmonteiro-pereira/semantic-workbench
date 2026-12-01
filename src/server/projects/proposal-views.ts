@@ -110,9 +110,11 @@ async function myContribution(context: ProposalContext, caller: ProposalCaller, 
 export async function describeProposal(context: ProposalContext, caller: ProposalCaller, repository: string, record: ProposalRecord, refs: RepositoryRefs): Promise<ProposalView> {
   const summary = await summarizeProposal(context, caller, repository, record, refs);
   if (!summary) throw new HiddenResourceError();
+  const reviewPermissions = { comment: summary.status === 'open', verdict: summary.status === 'open' && caller.authority.allows('verdict', await context.facts(repository, record)) };
+  const reviewed = { ...summary, createdBy: record.createdBy, reviewPermissions };
   const tip = summary.tip;
-  if (!tip) return { ...summary, behindPublished: 0, changes: [], mine: null };
+  if (!tip) return { ...reviewed, behindPublished: 0, changes: [], mine: null };
   const behindPublished = refs.published ? await context.deps.refs.behind(repository, tip, refs.published) : 0;
   const mine = summary.status === 'open' ? await myContribution(context, caller, repository, record, tip) : null;
-  return { ...summary, behindPublished, changes: await readableChanges(context, caller, repository, record, tip), mine };
+  return { ...reviewed, behindPublished, changes: await readableChanges(context, caller, repository, record, tip), mine };
 }

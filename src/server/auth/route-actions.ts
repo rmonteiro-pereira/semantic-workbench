@@ -59,13 +59,16 @@ export const pageRow: RouteAction = {
   action: 'read',
   resource: workspace,
 };
-// The eleven proposal operations, each decided on the project named in the path.
+// Proposal operations are initially decided on the project named in the path.
 function proposalRows(): RouteAction[] {
   const proposal = (method: string, path: string, action: Action): RouteAction => row(method, '/api/projects/:slug/proposals' + path, action, project);
   return [
     proposal('GET', '', 'read'),
     proposal('GET', '/:id', 'read'),
     proposal('GET', '/:id/diff', 'history'),
+    proposal('GET', '/:id/thread', 'read'),
+    proposal('POST', '/:id/comments', 'read'),
+    proposal('POST', '/:id/verdicts', 'approveProposal'),
     proposal('POST', '', 'branch'),
     proposal('POST', '/:id/work', 'branch'),
     proposal('POST', '/:id/synchronize', 'pull'),

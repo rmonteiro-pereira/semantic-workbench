@@ -7,6 +7,9 @@ Regenerate this page with `bun scripts/operation-inventory-table.ts` after revie
 | --- | --- | --- | --- | --- | --- | --- |
 | proposals.list | GET /api/projects/:slug/proposals | read | project | read | none | later |
 | proposals.read | GET /api/projects/:slug/proposals/:id | read | project | read | none | later |
+| proposals.thread | GET /api/projects/:slug/proposals/:id/thread | read | project | read | none | later |
+| proposals.comment | POST /api/projects/:slug/proposals/:id/comments | read | project | localWrite | GIT_REQUEST_LIMIT | later |
+| proposals.verdict | POST /api/projects/:slug/proposals/:id/verdicts | approveProposal | project | localWrite | GIT_REQUEST_LIMIT | later |
 | proposals.diff | GET /api/projects/:slug/proposals/:id/diff | history | project | read | none | later |
 | proposals.create | POST /api/projects/:slug/proposals | branch | project | localWrite | GIT_REQUEST_LIMIT | later |
 | proposals.work | POST /api/projects/:slug/proposals/:id/work | branch | project | localWrite | GIT_REQUEST_LIMIT | later |

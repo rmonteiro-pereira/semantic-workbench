@@ -50,6 +50,15 @@ async function jsonBody(request: Request, keys: string[]): Promise<Record<string
 async function postToProposal(proposals: Workspace['proposals'], request: Request, target: { slug: string; id: string; action: string | undefined }, caller: ProposalCaller) {
   const { slug, id, action } = target;
   const position = ['expectedBranch', 'expectedHead'];
+  if (action === 'comments' || action === 'verdicts') {
+    const keys = action === 'comments' ? ['expectedTip', 'body', 'anchor'] : ['expectedTip', 'body', 'verdict'];
+    const body = await jsonBody(request, keys);
+    if (action === 'verdicts' && body.verdict === undefined) throw new BadRequestError('Choose a verdict.');
+    const review = await proposals.addReview(slug, id, { expectedTip: body.expectedTip, body: body.body, anchor: body.anchor, verdict: body.verdict }, caller);
+    recordProposal(request, review.audit);
+    return Response.json(review.result, { status: 201 });
+  }
+
   if (action === 'work') {
     const body = await jsonBody(request, position);
     const worked = await proposals.work(slug, id, { expectedBranch: body.expectedBranch, expectedHead: body.expectedHead }, caller);
@@ -84,6 +93,19 @@ async function postToProposal(proposals: Workspace['proposals'], request: Reques
   return null;
 }
 
+type ProposalTarget = { slug: string; id: string | undefined; action: string | undefined };
+
+async function getProposal(proposals: Workspace['proposals'], request: Request, target: ProposalTarget, caller: ProposalCaller) {
+  const { slug, id, action } = target;
+  if (id === undefined) return Response.json(await proposals.list(slug, caller));
+  if (action === undefined) return Response.json(await proposals.read(slug, id, caller));
+  if (action === 'thread') return Response.json(proposals.thread(slug, id, caller));
+  const url = new URL(request.url);
+  if (action === 'promotion-check') return Response.json(await proposals.check(slug, id, { expectedTip: url.searchParams.get('expectedTip') ?? undefined }, caller));
+  if (action === 'diff') return Response.json(await proposals.diff(slug, id, { path: url.searchParams.get('path'), project: url.searchParams.get('project') ?? undefined }, caller));
+  return null;
+}
+
 /** Creates the proposal routes; they exist in server mode only. */
 export const createProposalRoutes =
   (options: HandlerOptions = {}): Route =>
@@ -97,13 +119,7 @@ export const createProposalRoutes =
     const action = match[3];
     const caller: ProposalCaller = { reader: requestReader(request), authority: authorityOf(ws, request, slug, options) };
     const { proposals } = ws;
-    if (request.method === 'GET') {
-      if (id === undefined) return Response.json(await proposals.list(slug, caller));
-      if (action === undefined) return Response.json(await proposals.read(slug, id, caller));
-      if (action === 'promotion-check') return Response.json(await proposals.check(slug, id, { expectedTip: url.searchParams.get('expectedTip') ?? undefined }, caller));
-      if (action === 'diff') return Response.json(await proposals.diff(slug, id, { path: url.searchParams.get('path'), project: url.searchParams.get('project') ?? undefined }, caller));
-      return null;
-    }
+    if (request.method === 'GET') return getProposal(proposals, request, { slug, id, action }, caller);
     if (request.method === 'POST' && id === undefined) {
       const body = await jsonBody(request, ['name', 'projects']);
       const created = await proposals.create(slug, { name: body.name, projects: body.projects }, caller);

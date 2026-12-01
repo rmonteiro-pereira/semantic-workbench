@@ -34,6 +34,51 @@
         "reason": "Shared proposal tools require a later agent increment."
       }
     },
+    "GET /api/projects/:slug/proposals/:id/thread": {
+      "id": "proposals.thread",
+      "handlerChecks": [],
+      "limits": {
+        "request": "none",
+        "response": "bounded",
+        "work": "git"
+      },
+      "effects": ["read"],
+      "dispatch": "twin",
+      "exposure": {
+        "increment": "later",
+        "reason": "Shared proposal tools require a later agent increment."
+      }
+    },
+    "POST /api/projects/:slug/proposals/:id/comments": {
+      "id": "proposals.comment",
+      "handlerChecks": [],
+      "limits": {
+        "request": "GIT_REQUEST_LIMIT",
+        "response": "bounded",
+        "work": "git"
+      },
+      "effects": ["localWrite"],
+      "dispatch": "twin",
+      "exposure": {
+        "increment": "later",
+        "reason": "Shared proposal tools require a later agent increment."
+      }
+    },
+    "POST /api/projects/:slug/proposals/:id/verdicts": {
+      "id": "proposals.verdict",
+      "handlerChecks": ["authorizeProposal"],
+      "limits": {
+        "request": "GIT_REQUEST_LIMIT",
+        "response": "bounded",
+        "work": "git"
+      },
+      "effects": ["localWrite"],
+      "dispatch": "twin",
+      "exposure": {
+        "increment": "later",
+        "reason": "Shared proposal tools require a later agent increment."
+      }
+    },
     "GET /api/projects/:slug/proposals/:id/diff": {
       "id": "proposals.diff",
       "handlerChecks": [],
@@ -504,46 +549,81 @@
     "GET /api/mesh": {
       "id": "mesh.graph",
       "handlerChecks": [],
-      "limits": { "request": "none", "response": "bounded", "work": "scan" },
+      "limits": {
+        "request": "none",
+        "response": "bounded",
+        "work": "scan"
+      },
       "effects": ["read"],
       "dispatch": "twin",
-      "exposure": { "increment": "later", "reason": "The interactive ontology mesh uses scoped published links." },
+      "exposure": {
+        "increment": "later",
+        "reason": "The interactive ontology mesh uses scoped published links."
+      },
       "steps": ["snapshot.read"]
     },
     "GET /api/mesh/providers": {
       "id": "mesh.providers.list",
       "handlerChecks": [],
-      "limits": { "request": "none", "response": "bounded", "work": "scan" },
+      "limits": {
+        "request": "none",
+        "response": "bounded",
+        "work": "scan"
+      },
       "effects": ["read"],
       "dispatch": "twin",
-      "exposure": { "increment": "later", "reason": "Provider discovery is part of interactive import editing." },
+      "exposure": {
+        "increment": "later",
+        "reason": "Provider discovery is part of interactive import editing."
+      },
       "steps": ["snapshot.read"]
     },
     "GET /api/projects/:slug/dependencies": {
       "id": "mesh.dependencies.read",
       "handlerChecks": [],
-      "limits": { "request": "none", "response": "bounded", "work": "scan" },
+      "limits": {
+        "request": "none",
+        "response": "bounded",
+        "work": "scan"
+      },
       "effects": ["read"],
       "dispatch": "twin",
-      "exposure": { "increment": "later", "reason": "Dependency status reads the person's workbench copy." },
+      "exposure": {
+        "increment": "later",
+        "reason": "Dependency status reads the person's workbench copy."
+      },
       "steps": ["snapshot.read"]
     },
     "POST /api/projects/:slug/dependencies/update": {
       "id": "mesh.dependencies.update",
       "handlerChecks": ["authorizeWrite"],
-      "limits": { "request": "FILE_SAVE_REQUEST_LIMIT", "response": "bounded", "work": "scan" },
+      "limits": {
+        "request": "FILE_SAVE_REQUEST_LIMIT",
+        "response": "bounded",
+        "work": "scan"
+      },
       "effects": ["read", "localWrite"],
       "dispatch": "twin",
-      "exposure": { "increment": "later", "reason": "The update confirms a reviewed dependency preview and writes the lock." },
+      "exposure": {
+        "increment": "later",
+        "reason": "The update confirms a reviewed dependency preview and writes the lock."
+      },
       "steps": ["snapshot.read"]
     },
     "GET /api/projects/:slug/dependents": {
       "id": "mesh.dependents.read",
       "handlerChecks": ["authorizeWrite"],
-      "limits": { "request": "none", "response": "bounded", "work": "scan" },
+      "limits": {
+        "request": "none",
+        "response": "bounded",
+        "work": "scan"
+      },
       "effects": ["read"],
       "dispatch": "twin",
-      "exposure": { "increment": "later", "reason": "Provider stewards can review published dependency disclosures." },
+      "exposure": {
+        "increment": "later",
+        "reason": "Provider stewards can review published dependency disclosures."
+      },
       "steps": ["snapshot.read"]
     },
     "POST /api/projects/:slug/compile/check": {
