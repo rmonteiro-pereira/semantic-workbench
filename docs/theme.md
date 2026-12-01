@@ -131,6 +131,10 @@ The tour lives in `scripts/helpers/theme-tour.ts`. Contrast checks in
 check in `scripts/helpers/control-geometry.ts` verifies theme colors on input backgrounds,
 textareas, selects, checkboxes and radio buttons. Their base styles live in `src/app/style.css`.
 
+The `--touch-target` token sets a 44 px minimum hit area at 760 px and below or with a coarse
+pointer. A checkbox or radio keeps its native size and uses its label as the hit area. A wide
+window with a fine pointer keeps its existing control sizes.
+
 ## White-labelling
 
 The shipped bundle lives in `public/brand/`. A Bun server or container can overlay any subset of

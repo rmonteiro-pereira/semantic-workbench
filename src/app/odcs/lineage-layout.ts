@@ -63,6 +63,7 @@ export type LayoutCard = {
   portRows: string[];
   more: boolean;
   overview?: boolean;
+  overviewHeight?: number;
   headerHeight?: number;
   rowHeights?: number[];
   open?: { filter: boolean; visibleRows: number };
@@ -78,7 +79,7 @@ export const listBox = (columnCount: number, filter: boolean, visibleRows = LIST
 export const rowTop = (card: LayoutCard, index: number) => card.rowHeights?.slice(0, index).reduce((sum, height) => sum + height, 0) ?? index * ROW_H;
 /** Computes a card's height from its rows and visible footer sections. */
 export function cardHeight(layoutCard: LayoutCard) {
-  if (layoutCard.overview) return OVERVIEW_H;
+  if (layoutCard.overview) return layoutCard.overviewHeight ?? OVERVIEW_H;
   if (layoutCard.open) {
     const box = listBox(layoutCard.rows.length, layoutCard.open.filter, layoutCard.open.visibleRows, layoutCard.headerHeight, layoutCard.rowHeights);
     return box.top + box.height + FOOT_H;
@@ -89,7 +90,7 @@ export function cardHeight(layoutCard: LayoutCard) {
 /** Returns a row port's vertical offset, using the header for a column-less card. A row of an
  * opened card that is out of the list's view sits on the list's edge. */
 export function portY(layoutCard: LayoutCard, row: string) {
-  if (layoutCard.overview) return OVERVIEW_H / 2;
+  if (layoutCard.overview) return cardHeight(layoutCard) / 2;
   const header = layoutCard.headerHeight ?? HEADER_H;
   if (row === layoutCard.id) return header / 2;
   const i = layoutCard.rows.indexOf(row);
@@ -173,7 +174,7 @@ export function compactOverviewNeedsPacking(cards: LayoutCard[], pane: ViewSize 
 export function packOverviewCards(cards: LayoutCard[], pane: ViewSize): LayoutResult['positions'] {
   const gap = 34;
   const columnPitch = CARD_W + gap;
-  const rowPitch = OVERVIEW_H + gap;
+  const rowPitch = (cards[0]?.overviewHeight ?? OVERVIEW_H) + gap;
   const idealColumns = Math.sqrt((cards.length * pane.width * rowPitch) / (pane.height * columnPitch));
   function fittedZoom(columns: number) {
     const rows = Math.ceil(cards.length / columns);
@@ -198,7 +199,7 @@ export const positionsOf = (result: any): LayoutResult => ({
 });
 
 /** Keeps compact overview links in the free gutters between the packed card rows and columns. */
-export function compactOverviewRoutes(positions: LayoutResult['positions'], edges: LayoutEdge[]): LayoutResult['routes'] {
+export function compactOverviewRoutes(positions: LayoutResult['positions'], edges: LayoutEdge[], height = OVERVIEW_H): LayoutResult['routes'] {
   return Object.fromEntries(
     edges.flatMap(edge => {
       const source = positions[edge.fromCard];
@@ -206,15 +207,15 @@ export function compactOverviewRoutes(positions: LayoutResult['positions'], edge
       if (!source || !target) return [];
       const sourceRail = source.x + CARD_W + 17;
       const targetRail = target.x - 17;
-      const rowGutter = source.y + OVERVIEW_H + 17;
+      const rowGutter = source.y + height + 17;
       return [
         [
           edge.id,
           [
-            { x: sourceRail, y: source.y + OVERVIEW_H / 2 },
+            { x: sourceRail, y: source.y + height / 2 },
             { x: sourceRail, y: rowGutter },
             { x: targetRail, y: rowGutter },
-            { x: targetRail, y: target.y + OVERVIEW_H / 2 },
+            { x: targetRail, y: target.y + height / 2 },
           ],
         ],
       ];

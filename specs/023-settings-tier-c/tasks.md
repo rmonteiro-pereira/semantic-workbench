@@ -47,7 +47,7 @@ targeted test green and the formatter applied. No task edits an existing test on
 
 ## Phase 3: Touch targets and button hierarchy (US1, US4, Sol, Thu 3)
 
-- [ ] T010 [US1] The `--touch-target` token and the rules for buttons, selects, tabs, menu items, checkbox
+- [x] T010 [US1] The `--touch-target` token and the rules for buttons, selects, tabs, menu items, checkbox
   and radio rows. Proof: T003's test passes at 390 px; 1440 px with a mouse measures as `main`.
 - [ ] T011 [US4] Add `button.destructive`; replace `admin-remove`, `item-delete`, `row-delete`,
   `scm-remove-remote` and every other destructive look. Proof: a list of the classes replaced.

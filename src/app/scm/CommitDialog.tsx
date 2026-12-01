@@ -275,7 +275,9 @@ export function CommitDialog({ project, projectName, itemHints = {}, unsaved = [
           <ul className="commit-files" aria-label="Changed files">
             {changes.map(change => (
               <li key={change.repoPath} className={change.repoPath === selected ? 'selected' : ''}>
-                <input type="checkbox" aria-label={change.path} checked={ticked.has(change.repoPath)} disabled={merging || change.conflicted} onChange={() => toggle(change.repoPath)} />
+                <label className="commit-choice">
+                  <input type="checkbox" aria-label={change.path} checked={ticked.has(change.repoPath)} disabled={merging || change.conflicted} onChange={() => toggle(change.repoPath)} />
+                </label>
                 <button className="commit-file" aria-pressed={change.repoPath === selected} onClick={() => setSelected(change.repoPath)} title={change.path}>
                   <span className="commit-path">{change.path}</span>
                   <small className={`commit-kind k-${describe(change)}`}>{describe(change)}</small>

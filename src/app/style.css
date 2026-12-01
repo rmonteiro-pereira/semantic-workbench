@@ -7,6 +7,7 @@
   --text-muted: var(--color-text-muted);
   /* The widest a page of text and tables grows. Wider windows centre it instead of stretching it. */
   --content-max-width: 1600px;
+  --touch-target: 0px;
   font-family: var(--font-sans);
   color: var(--color-text);
   background: var(--color-surface-page);
@@ -17,6 +18,36 @@
 }
 body {
   margin: 0;
+}
+/* Admin's admin.css and section-scroll.ts share this phone breakpoint. */
+@media (max-width: 760px), (pointer: coarse) {
+  :root {
+    --touch-target: 44px;
+  }
+  :is(
+    button,
+    a[href],
+    select,
+    summary,
+    input:not([type='hidden'], [type='checkbox'], [type='radio']),
+    textarea,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='radio'],
+    [role='checkbox'],
+    [role='switch']
+  ),
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    min-block-size: var(--touch-target);
+    min-inline-size: var(--touch-target);
+  }
+  label:has(input:is([type='checkbox'], [type='radio'])) {
+    align-items: center;
+  }
 }
 button,
 input,
@@ -1722,8 +1753,8 @@ dialog.validation-backdrop:not([open]) {
   gap: 12px;
 }
 .inspector-close {
-  min-width: 28px;
-  min-height: 28px;
+  min-inline-size: max(28px, var(--touch-target));
+  min-block-size: max(28px, var(--touch-target));
 }
 main > footer {
   flex: 0 0 auto;
@@ -2869,12 +2900,24 @@ button.danger:hover {
   min-height: 0;
 }
 .node-actions button {
-  min-width: 24px;
-  min-height: 24px;
+  min-inline-size: max(24px, var(--touch-target));
+  min-block-size: max(24px, var(--touch-target));
 }
 .node-actions button svg {
   min-width: 12px;
   min-height: 12px;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  /* The canvas transform scales the painted target after CSS lays out the card. */
+  .neighborhood-node .node-actions {
+    --node-action-target: calc(var(--touch-target) / var(--canvas-zoom, 1));
+    flex-wrap: wrap;
+  }
+  .neighborhood-node .node-actions button {
+    min-inline-size: var(--node-action-target);
+    min-block-size: var(--node-action-target);
+    white-space: normal;
+  }
 }
 .node-actions:empty {
   display: none;
@@ -3556,7 +3599,7 @@ main > .status {
 .workbench-dialog .dialog-footer button,
 .workbench-dialog .repair-actions button,
 .suggestions-dialog .suggestion button {
-  min-height: 36px;
+  min-block-size: max(36px, var(--touch-target));
   padding: 7px 12px;
   font-size: 13px;
   line-height: 20px;
@@ -3769,7 +3812,7 @@ main > .status {
   gap: 4px;
 }
 .zoom-buttons button {
-  min-width: 32px;
+  min-inline-size: max(32px, var(--touch-target));
 }
 /* The secondary graph controls sit in the toolbar itself. Each group keeps its controls together
    when the toolbar wraps, and a thin rule separates it from the previous group. */

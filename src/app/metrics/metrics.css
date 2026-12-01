@@ -1061,7 +1061,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  min-height: 34px;
+  min-block-size: max(34px, var(--touch-target));
   white-space: nowrap;
 }
 .metrics-filters label.metrics-governed input {

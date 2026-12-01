@@ -65,6 +65,7 @@ type ViewportInputs = {
   center: string;
   steps: number;
   overview: boolean;
+  overviewTouchZoom: number;
   onOverview: (overview: boolean) => void;
   framedCards: Set<string> | null;
   reach: { cards: Set<string> };
@@ -86,6 +87,7 @@ export function useLineageViewport({
   center,
   steps,
   overview,
+  overviewTouchZoom,
   onOverview,
   framedCards,
   reach,
@@ -124,7 +126,7 @@ export function useLineageViewport({
         { x: left, y: top, width: right - left, height: bottom - top },
         stage.current?.clientWidth ?? stageSize.width,
         stage.current?.clientHeight ?? stageSize.height,
-        MIN_ZOOM,
+        requireReadableNames ? Math.max(MIN_ZOOM, overviewTouchZoom) : MIN_ZOOM,
         FIRST_VIEW_MAX_ZOOM,
         0.06,
       );
@@ -132,7 +134,7 @@ export function useLineageViewport({
       await instance.setViewport(viewport, { duration: 0 });
       return true;
     },
-    [layoutKey, nodes, stageSize],
+    [layoutKey, nodes, stageSize, overviewTouchZoom],
   );
   const readableFit = useCallback(
     async (focus: string, group: string[]) => {

@@ -614,6 +614,15 @@
   width: 16px;
   height: 16px;
 }
+.commit-choice {
+  display: contents;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .commit-choice {
+    display: flex;
+    justify-content: center;
+  }
+}
 .commit-dialog .commit-file {
   flex: 1;
   min-width: 0;

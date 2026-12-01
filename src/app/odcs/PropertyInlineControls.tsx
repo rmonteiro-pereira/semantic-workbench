@@ -28,5 +28,9 @@ export function FlagCheckbox({ label, checked, disabled, onChange }: { label: st
     setShown(next);
     void onChange(next).finally(() => setShown(checked));
   }
-  return <input type="checkbox" className="odcs-edit-check" aria-label={label} checked={shown} disabled={disabled} onChange={event => toggle(event.target.checked)} />;
+  return (
+    <label className="odcs-flag-choice">
+      <input type="checkbox" className="odcs-edit-check" aria-label={label} checked={shown} disabled={disabled} onChange={event => toggle(event.target.checked)} />
+    </label>
+  );
 }

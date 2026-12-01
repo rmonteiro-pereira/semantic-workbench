@@ -1,6 +1,6 @@
 /** Tells a graph canvas when it is zoomed out too far to read card details. */
 import { useLayoutEffect, useState, type CSSProperties } from 'react';
-import { useStore } from '@xyflow/react';
+import { useStore, useStoreApi } from '@xyflow/react';
 
 // Detail lines are 12 px, so cards drop them below their natural scale.
 // Each lower level makes the name larger again.
@@ -32,7 +32,17 @@ function nameSizeOf(level: number) {
 // reports the level to the component that owns it.
 function FarZoomWatcher({ onChange }: { onChange: (level: number) => void }) {
   const level = useStore(state => levelOf(state.transform[2]));
+  const store = useStoreApi();
   useLayoutEffect(() => onChange(level), [level, onChange]);
+  useLayoutEffect(() => {
+    const syncCanvasZoom = ({ domNode, transform }: ReturnType<typeof store.getState>) => {
+      domNode?.style.setProperty('--canvas-zoom', String(transform[2]));
+    };
+    syncCanvasZoom(store.getState());
+    return store.subscribe((current, previous) => {
+      if (current.domNode !== previous.domNode || current.transform[2] !== previous.transform[2]) syncCanvasZoom(current);
+    });
+  }, [store]);
   return null;
 }
 

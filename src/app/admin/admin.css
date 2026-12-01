@@ -137,7 +137,7 @@
 /* Body actions match the footer buttons; the page-wide button size dwarfed the forms. */
 .admin-scope .dialog-body button:not([role='menuitem']),
 .admin-page button:not([role='menuitem'], .person-menu) {
-  min-height: 32px;
+  min-block-size: max(32px, var(--touch-target));
   padding: 5px 12px;
   font-size: 13px;
   line-height: 20px;

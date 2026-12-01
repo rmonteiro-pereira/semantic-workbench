@@ -9,7 +9,7 @@
 }
 .add-project-menu > .add-project {
   flex: 1;
-  min-height: 38px;
+  min-block-size: max(38px, var(--touch-target));
   font-weight: 600;
 }
 .add-project-arrow {

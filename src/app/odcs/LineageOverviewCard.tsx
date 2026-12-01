@@ -8,6 +8,7 @@ import type { CardData } from './LineageCard';
 /** Keeps a compact card selectable while its name compensates for canvas zoom. */
 export function LineageOverviewCard({ data, zoom, className, kindLabel }: { data: CardData; zoom: number; className: string; kindLabel: string }) {
   const card = data.card;
+  const height = data.overviewHeight ?? OVERVIEW_H;
   const select = () => (data.group ? data.onExpand(card.id) : data.onSelect(card.id));
   const ports = [card.id, ...(data.columnsOpen ? card.columns : data.rows).map(row => row.id), ...(data.more ? [card.id + '/#more'] : [])];
   return (
@@ -16,11 +17,11 @@ export function LineageOverviewCard({ data, zoom, className, kindLabel }: { data
       aria-label={`${kindLabel} ${card.label}`}
       data-id={card.id}
       className={`${className} lineage-card-overview`}
-      style={{ width: CARD_W, height: OVERVIEW_H, ...(data.tint ? { '--card-tint': data.tint } : {}) } as CSSProperties}
+      style={{ width: CARD_W, height, ...(data.tint ? { '--card-tint': data.tint } : {}) } as CSSProperties}
     >
       {ports.map(id => (
         <span key={id} data-id={id} style={{ display: 'contents' }}>
-          <Port id={id} top={OVERVIEW_H / 2} />
+          <Port id={id} top={height / 2} />
         </span>
       ))}
       <button className="lineage-card-title nodrag" onClick={select} aria-label={data.group ? `Expand ${card.label}` : undefined} title={card.label} style={{ fontSize: overviewNameSize(zoom) }}>

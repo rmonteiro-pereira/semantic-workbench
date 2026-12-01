@@ -1,6 +1,6 @@
 // Every group of screens the responsive suite measures and the capture tools photograph, so a new
 // tour is added in one place.
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { graphScreens } from './graph-tour';
 import { adminScreens } from './admin-tour';
 import { revealGraphControls } from './graph-options';
@@ -97,6 +97,19 @@ export function tourGroups(files: AllTourFiles): TourGroup[] {
 /** Files for complete visual captures, including a document with real concept mappings. */
 export type CaptureFiles = AllTourFiles & { mapping: string };
 
+/** Opens the mapping graph, loading its shipped example when the tour did not seed it. */
+async function showMappingGraph(page: Page, mapping: string) {
+  await showSidebar(page);
+  const mappedCommerce = page.getByRole('treeitem', { name: 'Mapped commerce', exact: true });
+  if (mapping === 'commerce.mapping.yaml' && (await mappedCommerce.count()) === 0) {
+    await page.getByRole('button', { name: 'Add project', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Load an example' }).click();
+    await page.getByRole('menuitem', { name: /^Mapped commerce/ }).click();
+    await expect(page.getByRole('heading', { name: mapping, exact: true })).toBeVisible();
+  }
+  await fileTab(mapping, 'Graph')(page);
+}
+
 /** Adds administration, mapping and full-screen views to the shared screen tours. */
 export function captureScreens(files: CaptureFiles): Screen[] {
   const screens = tourGroups(files).flatMap(group => group.screens);
@@ -122,7 +135,7 @@ export function captureScreens(files: CaptureFiles): Screen[] {
   });
   return [
     ...screens,
-    { name: 'mapping-graph', show: fileTab(files.mapping, 'Graph') },
+    { name: 'mapping-graph', show: page => showMappingGraph(page, files.mapping) },
     ...graphScreens(files.ontology).filter(screen => ['graph-model-all-areas', 'graph-model-options', 'graph-neighborhood-more'].includes(screen.name)),
     {
       ...graphScreens(files.ontology).find(screen => screen.name === 'graph-neighborhood-hover-label')!,

@@ -382,3 +382,10 @@
 .odcs-edit-check:disabled {
   cursor: default;
 }
+@media (max-width: 760px), (pointer: coarse) {
+  .odcs-table .odcs-flag-choice {
+    display: inline-flex;
+    min-inline-size: var(--touch-target);
+    justify-content: center;
+  }
+}
