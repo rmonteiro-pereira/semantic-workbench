@@ -1,3 +1,8 @@
+import { useLineageSummary } from './useLineageSummary';
+import { useLineageRows } from './useLineageRows';
+import { useLineageLines, useLineageEdges, BUNDLE_PREFIX } from './useLineageLines';
+import { useLineageGeometry } from './useLineageGeometry';
+import { useLineageNodes } from './useLineageNodes';
 /** Displays column-level lineage with path highlighting, paging and reversible graph expansion. */
 import { nodeLabel } from './lineage';
 import { useFarZoom } from '../graph/FarZoom';
@@ -7,49 +12,36 @@ import { useActionHistory } from '../workspace/ActionHistoryContext';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import { ReactFlow, Background, type Edge, type ReactFlowInstance } from '@xyflow/react';
 import { X } from 'lucide-react';
-import { LineageLegend, type LegendKind } from './LineageLegend';
-import { type EdgeKind } from '../graph/edge-styles';
+import { LineageLegend } from './LineageLegend';
+
 import { currentStep } from '../graph/walk';
 import { aroundHops, around } from './lineage';
 import { registerSet, type Direction } from '../graph/expansion';
-import { placeBoxes, type Box } from '../graph/incremental-layout';
+
 import { PIERCE_BUDGET, PIERCE_MAX } from '../graph/pierce';
 import { PierceBanner } from '../graph/PierceControls';
 import { type Fullscreen } from '../graph/fullscreen';
 import { Modal } from '../projects/Modal';
 import { SelectedPath } from './SelectedPath';
 import { useNarrowScreen } from '../workspace/hooks/useNarrowScreen';
-import { closure, findAssets, foreignKeyPath, cardRows, COLLAPSED_MAX, selectionNodes, cardOfNode, type ColumnWhy, type LineageGraph, type LineageCard } from './lineage';
-import { LineageCardNode, type CardData } from './LineageCard';
-import { cardHeight, cardGeometry, compactOverviewZoomFloor, CARD_W, HEADER_H, ROW_H, MORE_H, FILTER_H, FOOT_H, LIST_ROWS, type LayoutCard, type LayoutEdge } from './lineage-layout';
-import { buildLineLabels, type LineLabel } from './edge-labels';
-import { kindOrder, planFirstView, CARD_NAME_PX } from './lineage-view';
+import { closure, findAssets, selectionNodes, cardOfNode, type LineageGraph, type LineageCard } from './lineage';
+import { LineageCardNode } from './LineageCard';
+
+import { CARD_NAME_PX } from './lineage-view';
 import { NAME_MIN_PX } from '../graph/overview-capacity';
 import { edgeTypes } from './LineageEdge';
 import { LineageSubbar, LineageToolbar, LineageViewportControls } from './LineageToolbar';
-import { MeasurementWatchdog, useLayout, useMeasuredNodeSizes } from './useLineageLayout';
+import { MeasurementWatchdog, useMeasuredNodeSizes } from './useLineageLayout';
 import { useLineagePierce } from './useLineagePierce';
 import { useLineageReach } from './useLineageReach';
-import { FIRST_VIEW_COLUMN_GAP, FIRST_VIEW_MARGIN, FIRST_VIEW_ROW_GAP, MIN_ZOOM, READABLE, useCardAnchor, useLineageViewport } from './useLineageViewport';
+import { useCardAnchor, useLineageViewport } from './useLineageViewport';
 import { useLineageWalk } from './useLineageWalk';
 import './odcs.css';
 // The selected column’s path is emphasized while unrelated rows dim. Navigation records expansions
 // and centers; ELK lays out row ports in a worker.
 const nodeTypes = { card: LineageCardNode };
-// A card must fit the pane whole, so a short pane (a phone) shows fewer rows per card.
-function rowBudget(paneHeight: number) {
-  if (paneHeight === 0) return { maxRows: COLLAPSED_MAX, listRows: LIST_ROWS };
-  const room = paneHeight / READABLE - 2 * FIRST_VIEW_MARGIN - HEADER_H;
-  return {
-    maxRows: Math.min(COLLAPSED_MAX, Math.max(3, Math.floor((room - MORE_H) / ROW_H))),
-    listRows: Math.min(LIST_ROWS, Math.max(3, Math.floor((room - FILTER_H - FOOT_H) / ROW_H))),
-  };
-}
-const BUNDLE_AT = 8;
-const BUNDLE_PREFIX = 'bundle:';
 // The mapping canvas (src/app/mappings/MappingCanvas.tsx) reuses this canvas with mapping names and
 // lines.
-const MAPPING_KINDS = { concept: 'Concept', dataset: 'Dataset', metric: 'Metric' };
 type Props = {
   mode?: 'lineage' | 'mapping';
   toolbarExtra?: React.ReactNode;
@@ -120,8 +112,6 @@ export function LineageCanvas({
     setSplitPairs(new Set());
   }, [center]);
   const reach = useLineageReach({ graph, center, steps, sets, mapping, showMetrics, showExternal, cardFilter, selected, openGroups });
-  const cardFor = (id: string) => graph.cards.get(id) ?? reach.groups.get(id)!;
-  const shownCard = (id: string) => reach.alias.get(id) ?? id;
   // A mapping link lights up the join rows it passes through.
   const path = useMemo(() => {
     if (!selected) return null;
@@ -131,184 +121,24 @@ export function LineageCanvas({
   }, [graph, selected]);
   const [query, setQuery] = useState('');
   const results = useMemo(() => findAssets(graph, query), [graph, query]);
-  // Columns that earn a row on a collapsed card: those with a line in the view, and those on the
-  // selected path or matching the search.
-  const why = useMemo<ColumnWhy>(() => {
-    const connected = new Set<string>();
-    for (const edge of graph.edges) {
-      const from = shownCard(cardOfNode(graph, edge.from));
-      const to = shownCard(cardOfNode(graph, edge.to));
-      if (!reach.cards.has(from) || !reach.cards.has(to)) continue;
-      connected.add(edge.from);
-      connected.add(edge.to);
-    }
-    const focus = new Set<string>(path?.nodes);
-    for (const hit of results) focus.add(hit.id);
-    return { focus, connected };
-  }, [graph, reach, path, results]);
-  const pierced = reach.active.some(x => x.kind === 'pierce');
-  const { maxRows, listRows } = rowBudget(stageSize.height);
-  const rowsByCard = useMemo(() => {
-    const out = new Map<string, ReturnType<typeof cardRows>>();
-    for (const id of reach.cards) {
-      const open = openColumns.has(id);
-      out.set(id, cardRows(cardFor(id), why, { open, uncapped: pierced, maxRows }));
-    }
-    return out;
-  }, [graph, reach, why, openColumns, pierced, maxRows]);
-  // Lines between shown cards, attached to visible rows; many lines between two cards bundle.
-  const lines = useMemo(() => {
-    const out = new Map<
-      string,
-      {
-        id: string;
-        from: string;
-        to: string;
-        fromCard: string;
-        toCard: string;
-        kind: EdgeKind;
-        onPath: boolean;
-        count: number;
-        edges: number[];
-      }
-    >();
-    graph.edges.forEach((edge, i) => {
-      const fc = shownCard(cardOfNode(graph, edge.from));
-      const tc = shownCard(cardOfNode(graph, edge.to));
-      if (!reach.cards.has(fc) || !reach.cards.has(tc) || (fc === tc && edge.from === edge.to)) return;
-      const from = reach.groups.has(fc) ? fc : rowsByCard.get(fc)!.port(edge.from);
-      const to = reach.groups.has(tc) ? tc : rowsByCard.get(tc)!.port(edge.to);
-      const key = `${from}>${to}>${edge.kind}`;
-      const on = !!path?.edges.has(i);
-      const x = out.get(key);
-      if (x) {
-        x.count++;
-        x.edges.push(i);
-        x.onPath ||= on;
-      } else
-        out.set(key, {
-          id: key,
-          from,
-          to,
-          fromCard: fc,
-          toCard: tc,
-          kind: edge.kind,
-          onPath: on,
-          count: 1,
-          edges: [i],
-        });
-    });
-    // Bundle per card pair when nothing on it is selected (edge case "a column read by many
-    // fields").
-    const pairs = new Map<string, typeof out extends Map<any, infer V> ? V[] : never>();
-    for (const line of out.values()) {
-      const key = `${line.fromCard}>${line.toCard}>${line.kind}`;
-      (pairs.get(key) ?? pairs.set(key, []).get(key)!).push(line);
-    }
-    const bundled: typeof out extends Map<any, infer V> ? V[] : never = [];
-    for (const [key, ls] of pairs) {
-      if (ls.length >= BUNDLE_AT && !ls.some(l => l.onPath) && !splitPairs.has(key)) {
-        const first = ls[0];
-        bundled.push({
-          id: BUNDLE_PREFIX + key,
-          from: first.fromCard,
-          to: first.toCard,
-          fromCard: first.fromCard,
-          toCard: first.toCard,
-          kind: first.kind,
-          onPath: false,
-          count: ls.reduce((a, l) => a + l.count, 0),
-          edges: ls.flatMap(l => l.edges),
-        });
-      } else bundled.push(...ls);
-    }
-    return bundled;
-  }, [graph, reach, rowsByCard, path, splitPairs]);
+  const { why, listRows, rowsByCard } = useLineageRows({ graph, reach, path, results, openColumns, paneHeight: stageSize.height });
+  const lines = useLineageLines({ graph, reach, rowsByCard, path, splitPairs });
   const isolated = lines.length === 0 && reach.cards.size <= 1;
   // An unmapped concept in a populated graph still has a badge and details to inspect.
   const emptyCanvas = isolated && (!mapping || graph.edges.length === 0);
-  const allLayoutCards = useMemo<LayoutCard[]>(
-    () =>
-      [...reach.cards].map(id => {
-        const rows = rowsByCard.get(id)!;
-        if (openColumns.has(id)) {
-          const columns = cardFor(id).columns.map(c => c.id);
-          return {
-            id,
-            label: cardFor(id).label,
-            overview,
-            ...cardGeometry(cardFor(id), cardFor(id).columns),
-            rows: columns,
-            portRows: columns.filter(c => why.connected.has(c)),
-            more: false,
-            open: { filter: rows.filterable, visibleRows: listRows },
-          };
-        }
-        const shown = rows.rows.map(r => r.id);
-        return { id, label: cardFor(id).label, overview, ...cardGeometry(cardFor(id), rows.rows), rows: shown, portRows: shown, more: rows.hidden > 0 };
-      }),
-    [reach, rowsByCard, openColumns, why, listRows, overview],
-  );
-  const minimumZoom = useMemo(() => (overview ? compactOverviewZoomFloor(allLayoutCards) : MIN_ZOOM), [allLayoutCards, overview]);
-  const cardHeights = useMemo(() => new Map(allLayoutCards.map(c => [c.id, cardHeight(c)])), [allLayoutCards]);
-  // The first view frames the centre and the nearest cards that fit whole at a readable size.
-  // Every card of the reach is still laid out, so the rest are a pan away and Fit shows them all.
-  const firstViewCards = useMemo(() => [...reach.cards].filter(id => !reach.incremental.has(id)), [reach]);
-  const framedCards = useMemo(() => {
-    if (stageSize.width === 0 || reach.active.some(x => x.kind === 'pierce')) return null;
-    const heights = new Map(firstViewCards.map(id => [id, cardHeights.get(id) ?? HEADER_H]));
-    const cardLines = lines.map(l => ({ from: l.fromCard, to: l.toCard }));
-    return planFirstView({
-      centre: center,
-      heights,
-      lines: cardLines,
-      rank: id => kindOrder(cardFor(id).kind),
-      view: stageSize,
-      zoom: READABLE,
-      margin: FIRST_VIEW_MARGIN,
-      cardWidth: CARD_W,
-      columnGap: FIRST_VIEW_COLUMN_GAP,
-      rowGap: FIRST_VIEW_ROW_GAP,
-    });
-  }, [stageSize, center, lines, reach, firstViewCards, cardHeights]);
-  const layoutCards = useMemo(() => allLayoutCards.filter(c => !reach.incremental.has(c.id)), [allLayoutCards, reach]);
-  const layoutCardsRef = useRef(allLayoutCards);
-  layoutCardsRef.current = allLayoutCards;
-  const layoutEdges = useMemo<LayoutEdge[]>(
-    () => lines.filter(l => ![l.fromCard, l.toCard].some(c => reach.incremental.has(c))).map(l => ({ id: l.id, from: l.from, to: l.to, fromCard: l.fromCard, toCard: l.toCard })),
-    [lines, reach],
-  );
-  const layoutPane = overview ? stageSize : undefined;
-  const layoutKey = useMemo(() => JSON.stringify([layoutCards, layoutEdges.map(edge => edge.id), layoutPane]), [layoutCards, layoutEdges, layoutPane]);
-  const { result: elk, busy } = useLayout(layoutCards, layoutEdges, layoutKey, layoutPane);
+  const { allLayoutCards, minimumZoom, cardHeights, framedCards, layoutCardsRef, layoutKey, result, busy } = useLineageGeometry({
+    graph,
+    reach,
+    rowsByCard,
+    openColumns,
+    why,
+    listRows,
+    overview,
+    stageSize,
+    center,
+    lines,
+  });
   const { sizeFor, recordSizes } = useMeasuredNodeSizes();
-  // ELK positions, then each expansion's new cards beside their origin, in order; nothing placed
-  // moves.
-  const result = useMemo(() => {
-    if (!elk) return null;
-    const size = cardHeights;
-    let boxes = new Map<string, Box>(Object.entries(elk.layout.positions).map(([id, p]) => [id, { x: p.x, y: p.y, w: CARD_W, h: size.get(id) ?? HEADER_H }]));
-    for (const x of reach.active)
-      if (x.kind === 'expand' && boxes.has(x.from)) {
-        const fromCols = new Set(selectionNodes(graph, x.from));
-        const items = x.nodes
-          .filter(n => reach.incremental.has(n) && !boxes.has(n))
-          .map(node => ({
-            id: node,
-            side: (graph.edges.some(e => fromCols.has(e.from) && cardOfNode(graph, e.to) === node) ? 1 : -1) as -1 | 1,
-            w: CARD_W,
-            h: size.get(node) ?? HEADER_H,
-          }));
-        boxes = placeBoxes(boxes, x.from, items);
-      }
-    return {
-      key: elk.key,
-      layout: {
-        positions: Object.fromEntries([...boxes].map(([id, b]) => [id, { x: b.x, y: b.y }])),
-        routes: elk.layout.routes,
-      },
-    };
-  }, [elk, reach, cardHeights, graph]);
   const select = useCallback(
     (id: string) => {
       setSelected(previous => (previous === id ? '' : id));
@@ -372,118 +202,34 @@ export function LineageCanvas({
   const currentIsExpansion = currentStep(walk)?.kind === 'expand';
   const flow = useRef<ReactFlowInstance<any, any> | null>(null);
   const { anchoredCard, keepOnScreen } = useCardAnchor(flow, result?.key);
-  const nodes = useMemo(() => {
-    if (!result) return [];
-    return [...reach.cards]
-      .filter(id => result.layout.positions[id])
-      .map(id => {
-        const lineageCard = cardFor(id);
-        const cardRowSet = rowsByCard.get(id)!;
-        const group = groupOf?.(lineageCard);
-        const isGroup = reach.groups.has(id);
-        const data: CardData = {
-          kindNames: mapping ? MAPPING_KINDS : undefined,
-          onFinding,
-          card: lineageCard,
-          overview,
-          rows: cardRowSet.rows,
-          more: cardRowSet.hidden,
-          columnsOpen: openColumns.has(id),
-          filterable: cardRowSet.filterable,
-          listRows,
-          connected: why.connected,
-          hiddenNeighbours: isGroup ? 1 : (reach.hidden.get(id) ?? 0),
-          group: isGroup,
-          selected,
-          onPath: path?.nodes ?? null,
-          center: id === center,
-          tint: group?.color,
-          expanded: reach.expandedBy.has(id),
-          onSelect: select,
-          onOpenColumns: cid => {
-            keepOnScreen(cid);
-            setOpenColumns(x => new Set([...x, cid]));
-          },
-          onCloseColumns: cid => {
-            keepOnScreen(cid);
-            setOpenColumns(x => new Set([...x].filter(other => other !== cid)));
-          },
-          onWalk: cid => walkTo(cid, selected || undefined),
-          onExpand: cid => (reach.groups.has(cid) ? setOpenGroups(s => new Set([...s, cid])) : expand(cid)),
-          onCollapse: collapse,
-          onOpenAsset,
-        };
-        return {
-          id,
-          type: 'card',
-          position: result.layout.positions[id],
-          initialWidth: CARD_W,
-          initialHeight: cardHeights.get(id),
-          measured: sizeFor(
-            id,
-            JSON.stringify([
-              cardRowSet.rows.map(row => row.id),
-              cardGeometry(lineageCard, cardRowSet.rows),
-              cardRowSet.hidden,
-              data.columnsOpen,
-              overview,
-              data.columnsOpen ? listRows : 0,
-              data.columnsOpen ? lineageCard.columns.filter(row => why.connected.has(row.id)).map(row => row.id) : [],
-            ]),
-          ),
-          data: data as unknown as Record<string, unknown>,
-          draggable: false,
-          selectable: false,
-          style: { pointerEvents: 'all' as const },
-        };
-      });
-  }, [result, reach, rowsByCard, openColumns, why, listRows, selected, path, center, select, walkTo, onOpenAsset, groupOf, mapping, onFinding, sets, cardHeights, overview]);
-  const lineLabels = useMemo(() => {
-    if (!result || (mapping && !overview)) return new Map<string, LineLabel>();
-    const layoutCards = new Map(allLayoutCards.map(c => [c.id, c]));
-    return buildLineLabels(
-      {
-        graph,
-        mapping,
-        positions: result.layout.positions,
-        routes: result.layout.routes,
-        layoutCards,
-        heights: cardHeights,
-        scrolling: openColumns,
-      },
-      lines,
-    );
-  }, [result, mapping, overview, allLayoutCards, cardHeights, openColumns, lines, graph]);
-  const edges = useMemo(() => {
-    const lanes = new Map<string, number>();
-    return lines
-      .filter(l => result?.layout.positions[l.fromCard] && result.layout.positions[l.toCard])
-      .map(line => ({
-        id: line.id,
-        source: line.fromCard,
-        target: line.toCard,
-        sourceHandle: line.from + ':out',
-        targetHandle: line.to + ':in',
-        type: 'lineage',
-        data: {
-          kind: line.kind,
-          onPath: line.onPath,
-          dim: !!path && !line.onPath,
-          count: line.count,
-          from: line.from,
-          to: line.to,
-          label: mapping && !overview && line.count === 1 ? graph.edges[line.edges[0]].label : undefined,
-          lineLabel: lineLabels.get(line.id),
-          route: result?.layout.routes[line.id],
-          lane: (() => {
-            const key = line.from + '>' + line.to;
-            const lane = lanes.get(key) ?? 0;
-            lanes.set(key, lane + 1);
-            return lane;
-          })(),
-        },
-      }));
-  }, [lines, result, path, graph, mapping, overview, lineLabels]);
+  const nodes = useLineageNodes({
+    graph,
+    result,
+    reach,
+    rowsByCard,
+    openColumns,
+    why,
+    listRows,
+    selected,
+    path,
+    center,
+    select,
+    walkTo,
+    onOpenAsset,
+    groupOf,
+    mapping,
+    onFinding,
+    sets,
+    cardHeights,
+    overview,
+    sizeFor,
+    keepOnScreen,
+    setOpenColumns,
+    setOpenGroups,
+    expand,
+    collapse,
+  });
+  const edges = useLineageEdges({ result, mapping, overview, allLayoutCards, cardHeights, openColumns, lines, graph, path });
   const { fitAll, framedOnly, releaseFrame } = useLineageViewport({
     flow,
     anchoredCard,
@@ -516,50 +262,7 @@ export function LineageCanvas({
     if (hit.card !== center) walkTo(hit.card);
     if (hit.id !== hit.card) setTimeout(() => actionHistory.act('select', () => setSelected(hit.id)), 0);
   };
-  // The selected path in lineage order: upstream cards first (by layout x), then rows in order.
-  const summary = useMemo(() => {
-    if (!path) return [];
-    const items: { id: string; label: string; x: number; y: number; kind: string }[] = [];
-    for (const node of path.nodes) {
-      const cid = cardOfNode(graph, node);
-      const lineageCard = graph.cards.get(cid);
-      if (!lineageCard || !reach.cards.has(cid)) continue;
-      const col = lineageCard.columns.find(x => x.id === node);
-      if (!col && node !== cid) continue;
-      if (!col && lineageCard.columns.length && path.nodes.size > 1 && node === cid && selected !== cid) continue;
-      const pos = result?.layout.positions[cid] ?? { x: 0, y: 0 };
-      items.push({
-        id: node,
-        label: col ? `${lineageCard.label}.${col.path}` : lineageCard.label,
-        x: pos.x,
-        y: pos.y + (col ? lineageCard.columns.indexOf(col) : 0),
-        kind: lineageCard.kind,
-      });
-    }
-    return items.sort((a, b) => a.x - b.x || a.y - b.y);
-  }, [path, graph, reach, result, selected]);
-  const legendKinds = useMemo(() => {
-    if (mapping)
-      return (['concept', 'dataset', 'field', 'metric'] as LegendKind[]).filter(x =>
-        [...reach.cards].some(id => {
-          const k = cardFor(id).kind;
-          return k === x || (x === 'field' && k === 'dataset');
-        }),
-      );
-    const kinds = new Set<LegendKind>();
-    for (const id of reach.cards) {
-      const lineageCard = cardFor(id);
-      kinds.add(lineageCard.kind === 'external' ? 'external' : (lineageCard.kind as LegendKind));
-      if (lineageCard.kind === 'dataset') kinds.add('field');
-    }
-    return (['object', 'dataset', 'field', 'metric', 'external'] as LegendKind[]).filter(x => kinds.has(x));
-  }, [reach, graph, mapping]);
-  const legendLines = useMemo(() => {
-    if (!mapping) return undefined;
-    const kinds = new Set(lines.map(l => l.kind));
-    return (['object', 'referent', 'link', 'measures', 'of'] as const).filter(k => kinds.has(k));
-  }, [lines, mapping]);
-  const foreignKeys = useMemo(() => (reach.hops ? foreignKeyPath(graph, reach.hops) : null), [graph, reach.hops]);
+  const { summary, legendKinds, legendLines, foreignKeys } = useLineageSummary({ graph, reach, path, result, selected, mapping, lines });
   const centerCard = graph.cards.get(center);
   const selectedCard = selected ? graph.cards.get(cardOfNode(graph, selected)) : undefined;
   const unmatchedVerb = graph.unmatchedDatasets === 1 ? 'dataset reads' : 'datasets read';

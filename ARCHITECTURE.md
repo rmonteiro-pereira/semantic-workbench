@@ -157,7 +157,18 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   The use cases it composes live in `src/server/projects/workspace/`: `import-batch.ts` (imports,
   new projects from a batch, examples, project folder creation), `document-save.ts` (saves and
   reverts), `file-move.ts` (moves between folders and projects) and `git-identity.ts`
-  (repository Git identity and credential helper). Each receives a small context object.
+  (repository Git identity and credential helper).
+  `documents.ts` owns definition reads and the legacy document facade; `grouping.ts` owns grouping
+  state and stable-address adapters; `suggestions.ts` owns indexed facts and suggestion decisions.
+  `publication-startup.ts` restores published checkouts and initializes publication pointers;
+  `working-copies.ts` composes source control for the published base and personal copies;
+  `publishing.ts` wires publication and proposals to their shared dependency view.
+  `registration.ts` handles repository discovery, manifests, project lists and naming;
+  `watching.ts` connects scans and Git changes to events; `files.ts` composes file mutation services;
+  `export.ts` chooses the reader's export source. Each receives a typed context object.
+- `git.ts` composes repository operations over `git-runner.ts` (confined processes and mutation queues),
+  `git-credentials.ts` (command credentials and environment), `git-types.ts` (shared contracts)
+  and `git-status.ts` (status and blob response parsing). The original Git module retains its exports.
 - `paths.ts` owns data layouts and path validation; `state.ts` owns the registry and persistent
   state; `reader.ts` defines the caller's filtered view, owner and content guard.
 - `atomic.ts` replaces files without modifying untouched bytes. `journal.ts` coordinates
@@ -366,7 +377,10 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   `src/app/edit/` holds the item editors, source fragments, insertion/deletion and the RDF patches,
   which additionally verify the intended graph difference.
 - `src/shared/metrics/` resolves dependencies, bindings, extensions and metric saves;
-  `src/app/metrics/` draws the metric views and wizards. `src/shared/sql/` lints SQL and finds its
+  `src/app/metrics/` draws the metric views and wizards. `MetricWizard.tsx` owns step navigation,
+  preview and saving; `metric-wizard-model.ts` reads available models and validates draft steps,
+  `metric-wizard-controls.tsx` supplies field controls, and `MetricWizardSteps.tsx` and
+  `MetricWizardInputs.tsx` render the steps. `src/shared/sql/` lints SQL and finds its
   regions; `src/app/sql/` highlights it in the browser. None of them access a data source.
 - `src/server/agent/explain.ts`, `context.ts`, `runtime.ts` and `sql.ts` produce filtered catalog/context,
   definition-preserving metric explanations and governed query plans. `context.ts` is the entry for resolving a mapping into
@@ -559,12 +573,17 @@ the bundle outside the source trees.
   focus through `toolbar-menu.ts`. Features add their own Show menu entries through a hook that returns
   a `ShowItem` or null: Traffic (`src/app/usage/traffic-show-item.ts`) and Unpublished work
   (`src/app/item-diff/unpublished-work-show-item.ts`).
-- `src/app/odcs/lineage.ts` builds declared column dependencies; `LineageCanvas.tsx`, `LineageCard.tsx`
+- `src/app/odcs/lineage.ts` builds declared column dependencies and retains the public exports.
+  `lineage-types.ts` defines graph contracts, `lineage-nodes.ts` resolves column ownership and key labels,
+  `lineage-traversal.ts` finds paths and neighborhoods, and `lineage-presentation.ts` selects rows and searches assets; `LineageCanvas.tsx`, `LineageCard.tsx`
   and `LineageColumnList.tsx` draw row ports, selection and windowed column lists. Mapping canvases
   reuse this infrastructure with resolver-derived cards/lines. `LineageCanvas.tsx` composes
   `useLineageWalk.ts` (recorded walk, centre, hops), `useLineageReach.ts` (which cards show),
   `useLineageLayout.ts` (ELK worker, card measurements), `useLineagePierce.ts` (full pierce worker),
-  `useLineageViewport.ts` (first view, Fit, card anchoring), `LineageEdge.tsx` and `LineageToolbar.tsx`.
+  `useLineageViewport.ts` (first view, Fit, card anchoring),
+  `useLineageRows.ts` (row budgets and focus), `useLineageLines.ts` (bundling and rendered edges),
+  `useLineageGeometry.ts` (first framing and incremental positions), `useLineageNodes.ts` (cards and callbacks),
+  `useLineageSummary.ts` (selected path and legends), `LineageEdge.tsx` and `LineageToolbar.tsx`.
   `LineageOverviewCard.tsx` renders compact name-only cards shared by lineage and mapping canvases.
   `LineageLegend.tsx` owns the shared asset and line legend for those canvases; line appearance comes from `graph/edge-styles.ts`.
 - `docs/graph-design.md` describes the Network (fCoSE) and Layered (ELK) layouts, worker routing, card measurement,
