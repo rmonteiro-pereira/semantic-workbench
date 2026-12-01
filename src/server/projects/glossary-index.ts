@@ -1,6 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import { posix } from 'node:path';
 import type { Address } from '../../shared/core/item-address';
+import { foldText } from '../../shared/glossary/fold';
 import type { GlossaryTerm } from '../../shared/glossary/term';
 
 /** Search metadata and the full-text fields belonging to each indexed item. */
@@ -23,11 +24,6 @@ CREATE TRIGGER glossary_term_delete AFTER DELETE ON glossary_terms BEGIN
   DELETE FROM glossary_fields WHERE term=old.id;
 END;`;
 
-function fold(text: string): string {
-  // The FTS tokenizer strips Latin accents. Other scripts need the same normalization before tokenization.
-  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ς', 'σ');
-}
-
 /** Replaces an indexed blob's vocabulary inside the caller's cache transaction. */
 export function putGlossary(db: Database, hash: string, basename: string, terms: GlossaryTerm[]) {
   db.query('DELETE FROM glossary_terms WHERE hash=? AND basename=?').run(hash, basename);
@@ -41,14 +37,14 @@ export function putGlossary(db: Database, hash: string, basename: string, terms:
       JSON.stringify(term.address),
       term.kind,
       term.name,
-      fold(term.name),
+      foldText(term.name),
       term.definition,
       term.status,
       JSON.stringify(term.labels),
       JSON.stringify(term.synonyms),
     );
     for (const text of [term.name, ...term.labels, ...term.synonyms, term.definition]) {
-      const searchableText = fold(text);
+      const searchableText = foldText(text);
       if (searchableText.trim()) insertField.run(item.lastInsertRowid, searchableText);
     }
   }
@@ -101,7 +97,7 @@ function filterParameters(filter: GlossaryFilter) {
 
 /** Searches indexed terms in the supplied file set, putting exact names first. */
 export function searchGlossary(db: Database, files: readonly GlossaryFile[], query: string, limit: number, filter: GlossaryFilter = {}): IndexedTerm[] {
-  const exact = fold(query);
+  const exact = foldText(query);
   const tokens = exact.match(/[\p{L}\p{N}\p{Co}]+/gu);
   if (!tokens?.length) return [];
   const match = tokens.map(token => `"${token}"`).join(' AND ');
@@ -146,7 +142,7 @@ export function glossaryPosition(db: Database, file: GlossaryFile, ordinal: numb
 
 /** The position just before the first term whose folded name starts at `letter`, for jumping to it. */
 export function letterPosition(letter: string): GlossaryPosition {
-  return [fold(letter), '', '', '', -1];
+  return [foldText(letter), '', '', '', -1];
 }
 
 /** What the glossary holds for a reader: the count and first letters under a filter, and every kind and status without one. */
@@ -157,7 +153,7 @@ export function glossaryOverview(db: Database, files: readonly GlossaryFile[], f
   const $files = fileParameter(files);
   const filtered = db.query<{ total: number }, Record<string, string | null>>(`SELECT count(*) AS total ${FROM_FILES} WHERE ${FILTERED}`).get({ $files, ...filterParameters(filter) });
   const letters = db
-    .query<{ letter: string }, Record<string, string | null>>(`SELECT DISTINCT upper(substr(term.sort_name, 1, 1)) AS letter ${FROM_FILES} WHERE ${FILTERED} ORDER BY letter`)
+    .query<{ letter: string }, Record<string, string | null>>(`SELECT DISTINCT substr(term.sort_name, 1, 1) AS letter ${FROM_FILES} WHERE ${FILTERED} ORDER BY letter`)
     .all({ $files, ...filterParameters(filter) });
   const distinct = (column: 'kind' | 'status') =>
     db

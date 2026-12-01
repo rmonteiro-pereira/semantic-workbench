@@ -42,10 +42,10 @@ function readFilter(parameters: URLSearchParams) {
   return { kind: readFilterValue(parameters.get('kind'), 'kind'), status: readFilterValue(parameters.get('status'), 'status') };
 }
 
-/** The letter an alphabetical page starts at: one letter or digit. */
+/** The character an alphabetical page starts at: any one visible character, since names may start with a digit or a symbol. */
 function readLetter(value: string | null): string | undefined {
   if (value === null) return undefined;
-  if (!/^[\p{L}\p{N}]$/u.test(value)) throw new BadRequestError('Glossary from must be one letter or digit.');
+  if (!/^\S$/u.test(value)) throw new BadRequestError('Glossary from must be one character.');
   return value;
 }
 

@@ -24,8 +24,8 @@ On first run, **Import files** and **Open example ontology** start the workspace
 
 The sidebar starts with **Add project**, whose menu holds **Import files**, **Clone a repository**
 and **Load an example**. The examples open beside the menu; on a phone they replace it, under a
-**Back** row. Below it are **Model explorer**, **Source editor**, **Source control** and the
-**Projects** tree, and the footer holds **Trash**, **Settings** and where the project folders live.
+**Back** row. Below it are **Model explorer**, **Source editor**, **Source control**, **Mesh**,
+**Glossary** and the **Projects** tree, and the footer holds **Trash**, **Settings** and where the project folders live.
 **Settings** opens a panel beside the sidebar, level with its row (on a phone, above it), with
 **Theme** (System, Light, Dark), **Clear workspace** and, for people allowed to administer,
 **Admin**. The tree has its own scrollbar and takes the height left above the footer, so the footer
@@ -81,6 +81,18 @@ what is shown: a grouping choice is saved when you make it, and going back shows
 grouping without saving it. After a reload the earlier actions are gone, and Back leaves the app as
 the browser normally does. The Admin page keeps its own
 address, so Back leaves a section as before.
+
+### Glossary
+
+**Glossary** in the sidebar searches every term in the projects and mesh providers you may read:
+the names, labels, synonyms and definitions the files already hold. Type in the box to search;
+accents and capitals are ignored, whole words match, and a term whose name is exactly what you
+typed comes first with an **Exact name** chip. With the box empty the page lists every term from A
+to Z; the letter bar jumps to a letter and **Show more terms** reads the next 50. **Project**,
+**Kind** and **Status** narrow either list, and a project that publishes an interface other
+projects import is marked as a mesh provider. Each term shows its kind, its governance status,
+its definition, the other names it goes by and the file it lives in; **Open** opens that file in
+the Catalog with the term selected. A search shows at most 100 terms; add a word to narrow it.
 
 ## Files, imports and project organization
 

@@ -59,7 +59,7 @@ test('glossary terms carry labels and synonyms, filter by kind and status, start
 
   const all = await read('terms?project=glossary');
   expect(all.total).toBe(all.terms.length);
-  expect(all.letters).toEqual([...new Set(all.terms.map((term: { name: string }) => term.name[0].toUpperCase()))].sort());
+  expect(all.letters).toEqual([...new Set(all.terms.map((term: { name: string }) => term.name[0].toLowerCase()))].sort());
   expect(all.kinds).toContain('OWL class');
   expect(all.kinds).toContain('metric');
   expect(all.statuses).toEqual(['approved', 'draft', 'proposed']);
@@ -73,7 +73,7 @@ test('glossary terms carry labels and synonyms, filter by kind and status, start
   const fromR = await read('terms?project=glossary&from=r');
   expect(fromR.terms[0].name).toBe('Receita');
   expect(fromR.terms.every((term: { name: string }) => term.name.toLowerCase() >= 'r')).toBe(true);
-  for (const query of ['terms?from=ab', 'terms?from=%2A', 'terms?kind=', 'search?q=x&status=' + 'x'.repeat(101), 'terms?from=a&cursor=' + all.cursor]) {
+  for (const query of ['terms?from=ab', 'terms?from=%20', 'terms?kind=', 'search?q=x&status=' + 'x'.repeat(101), 'terms?from=a&cursor=' + all.cursor]) {
     expect((await handler(new Request(origin + '/api/glossary/' + query))).status).toBe(400);
   }
 });
