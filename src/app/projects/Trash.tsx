@@ -132,6 +132,8 @@ export function TrashDialog({
         <button onClick={onClose}>Close</button>
       </>
     );
+  // The dialog widens for the table of deleted items; loading and the empty note keep main's width.
+  const hasRecords = (items?.length ?? 0) > 0;
   let dialogBody: React.ReactNode;
   if (items === null) {
     dialogBody = <p>Loading…</p>;
@@ -168,7 +170,7 @@ export function TrashDialog({
     );
   }
   return (
-    <Modal title="Trash" size="wide" onCancel={onClose} className="trash-dialog" footer={footer} footerNote={emptyingNote}>
+    <Modal title="Trash" size={hasRecords ? 'wide' : undefined} onCancel={onClose} className="trash-dialog" footer={footer} footerNote={emptyingNote}>
       {dialogBody}
       {occupied && (
         <div role="alert" className="delete-warning">

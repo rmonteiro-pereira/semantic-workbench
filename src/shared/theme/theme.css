@@ -21,6 +21,8 @@
   --color-border-subtle: #e6ecea;
   --color-border: #dbe3e4;
   --color-border-strong: #c3d3ce;
+  /* A disabled button's edge: visible on the light page, never brighter than an enabled button's edge. */
+  --color-border-disabled: #c3d3ce;
   --color-neutral: #8ba198;
   --color-neutral-strong: #6f8c80;
 
@@ -128,6 +130,7 @@
     --color-border-subtle: #243230;
     --color-border: #2f3f3c;
     --color-border-strong: #67807a;
+    --color-border-disabled: #2f3f3c;
     --color-neutral: #7f9a90;
     --color-neutral-strong: #9db4ab;
     --color-text: #e4ede9;
@@ -208,6 +211,7 @@
   --color-border-subtle: #243230;
   --color-border: #2f3f3c;
   --color-border-strong: #67807a;
+  --color-border-disabled: #2f3f3c;
   --color-neutral: #7f9a90;
   --color-neutral-strong: #9db4ab;
   --color-text: #e4ede9;

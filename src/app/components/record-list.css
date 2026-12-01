@@ -93,6 +93,19 @@
   }
 }
 
+/* When a list has room for its headed table, a record's actions sit side by side, each label on one
+   line, and ask the table for their full width, so a long value in another column wraps instead. */
+@container record-list (min-width: 36.01rem) {
+  .record-list-records td:last-child .row-actions {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+  .record-list:not(.admin-table) .record-list-records td:last-child .row-actions button {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+
 /* On a wide screen a record's few actions sit side by side, each label on one line: the actions
    ask the table for their full width, so a long value in another column wraps instead of them.
    The buttons are compact, and the middle columns keep a readable width, so the actions do not

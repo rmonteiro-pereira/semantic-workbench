@@ -78,6 +78,12 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* On touch the branch button and the button under it are both 44 px tall, so they keep a gap between them. */
+@media (max-width: 760px), (pointer: coarse) {
+  .item-branch-control {
+    margin-block-end: 8px;
+  }
+}
 
 .full-entity:has(> .item-change-mark) {
   flex-direction: column;

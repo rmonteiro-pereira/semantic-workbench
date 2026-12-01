@@ -1,5 +1,6 @@
 /** The header's title block: the open file's name, and under it the project, kind and save state. */
 import React from 'react';
+import { BreakableName } from '../components/BreakableName';
 
 type Props = {
   /** The open file's name, or null when no file is open. */
@@ -23,7 +24,7 @@ export function HeaderTitle({ fileName, tooltip, projectName, kind, showMeta, sa
   return (
     <div className="workspace-title">
       <h1 title={hasFile ? tooltip : NO_FILE_TITLE} className={hasFile ? '' : 'no-file'}>
-        {hasFile ? fileName : NO_FILE_TITLE}
+        {hasFile ? <BreakableName text={fileName} /> : NO_FILE_TITLE}
       </h1>
       {hasFile && showMeta && (
         <div className="header-meta">

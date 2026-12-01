@@ -569,6 +569,7 @@ export function SourceControl({ projects, project, version, unsaved, historyPath
             <span>{historyFile ? `History of ${historyFile}` : 'History'}</span>
             {historyFile && (
               <button
+                className="link"
                 onClick={() => {
                   setHistoryFile(undefined);
                   setSelected(null);

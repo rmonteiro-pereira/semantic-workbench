@@ -12,6 +12,14 @@
   skips only elements inside a canvas card, and `tests/touch-targets.test.ts` shows a small toolbar
   button still failing. Integrator, 1 Dec.
 
+- **How a 390 px graph or lineage stage passes.** The 44 px toolbars above a canvas are part of the spec, so
+  at 390 px with touch a canvas stage is judged on its cards and readability, not on pixels. It passes when the
+  cards and edges are drawn at main's size and nothing on them is cut; at first view the focused or centre card and
+  its direct neighbours show without a page scroll; every card can be reached by pan, zoom or page scroll; and after
+  full screen and Back the stage returns to the same state as main. If the stage sits so low that the centre card
+  needs a page scroll, the stage is shortened to fit an 844 px screen. At 1440 px the stage stays identical to main
+  or each difference is explained. Integrator, 1 Dec.
+
 ## Guards
 
 | Guard | On `main` 25bb2ff1 | On the branch |
@@ -27,6 +35,12 @@
 | `test:responsive` | `responsive-ui-tests.ts:547`, the zoom after leaving Graph full screen is not restored | Same assertion on 25bb2ff1 (expected `matrix(1.00515, …)`, received `matrix(0.598185, …)`), after both 390 × 844 Neighborhood checks pass |
 | `test:graph` | Neighborhood pane 458.6 px against a 480 px minimum | Same value in the 021 gate on `main` |
 | `test:lineage` | UBL first view over 2 s | Same assertion in the 021 gate on `main` |
+
+## Clipping inherited from `main`
+
+| Place | What is clipped | Note |
+| --- | --- | --- |
+| Neighborhood walk trail at 390 px | The breadcrumb scrolls sideways and its start is hidden at the left edge | Clipped on `main` too; the touch-size Back and Forward buttons hide a few more characters. Wrapping the trail breaks `responsive-ui-tests.ts:459`. Left for a later fix, not 023 work. |
 
 ## Whole-journey comparison
 

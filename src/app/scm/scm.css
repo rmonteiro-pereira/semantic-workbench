@@ -262,6 +262,11 @@
   letter-spacing: 0;
   font-size: var(--text-small);
 }
+/* A heading's action keeps its label on one line at a compact size, so the heading text wraps first. */
+.scm-group h3 button:not(.link) {
+  flex: none;
+  padding: 3px 9px;
+}
 .scm-group ul,
 .scm-group ol {
   list-style: none;

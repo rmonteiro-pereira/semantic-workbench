@@ -9,6 +9,7 @@ import { QueryComposer } from './QueryComposer';
 import { EmptyState } from '../projects/EmptyState';
 import { ShowMoreControl } from './ShowMoreControl';
 import { AiContextPanel } from './AiContextPanel';
+import { BreakableName } from '../components/BreakableName';
 import { chooseMapping, mappingsOfProject, shownMapping } from './mapping-choice';
 import { BINDINGS_PER_GROUP, BINDINGS_STEP, CONCEPTS_SHOWN, CONCEPTS_STEP, GROUPS_SHOWN, GROUPS_STEP, limitCovering, visibleCount } from './list-window';
 import './mapping-explorer.css';
@@ -23,16 +24,6 @@ const stepLabels = {
   dataset: 'Dataset',
   source: 'Physical source',
 };
-// Offers a line break after each `.` and `_`, so long dotted or snake_case names wrap at their
-// natural seams; the text itself is unchanged.
-function breakableName(text: string) {
-  return text.split(/(?<=[._])/u).map((part, index) => (
-    <React.Fragment key={index}>
-      {part}
-      {/[._]$/u.test(part) && <wbr />}
-    </React.Fragment>
-  ));
-}
 function belongsTo(finding: Finding, binding: Binding) {
   const evidence = finding.evidence;
   if (!evidence || evidence.documentId !== binding.evidence.documentId) return false;
@@ -426,7 +417,9 @@ export function MappingExplorer({
                             {bindingSteps(binding, context).map((step, i) => (
                               <span data-step={step.kind} key={i}>
                                 <small className="step-label">{stepLabels[step.kind]}</small>
-                                <span>{breakableName(step.value)}</span>
+                                <span>
+                                  <BreakableName text={step.value} />
+                                </span>
                               </span>
                             ))}
                           </div>

@@ -506,6 +506,14 @@ button.odcs-link.fk:hover {
 .col-physicalType {
   overflow-wrap: anywhere;
 }
+/* With room for the table an identifier stays on one line, as on main; a phone card may wrap it. */
+@media (min-width: 761px) {
+  .col-name code,
+  .col-logicalType,
+  .col-physicalType {
+    white-space: nowrap;
+  }
+}
 .odcs-purpose dd,
 .odcs-note {
   max-width: 90ch;
@@ -654,7 +662,8 @@ button.odcs-link.fk:hover {
 .lineage-trail {
   flex-shrink: 0;
   display: flex;
-  --lineage-history-button-width: 27px;
+  /* Back and Forward grow to the touch floor on a phone; the caption's width follows them. */
+  --lineage-history-button-width: max(27px, var(--touch-target));
   --lineage-trail-gap: 6px;
   align-items: center;
   gap: var(--lineage-trail-gap);
@@ -663,6 +672,13 @@ button.odcs-link.fk:hover {
   font-size: var(--text-small);
   min-height: 30px;
   overflow-x: auto;
+}
+/* With touch-size Back and Forward buttons the row is too narrow for the trail and the Selected path
+   chip, so on a phone the row wraps instead of hiding the chip past its edge. */
+@media (max-width: 760px), (pointer: coarse) {
+  .lineage-trail {
+    flex-wrap: wrap;
+  }
 }
 .lineage-trail > button {
   flex: none;

@@ -11,6 +11,13 @@
   border-radius: 6px;
   padding: 7px 9px;
 }
+/* A native picker cannot wrap its options and is as wide as its longest option at the select's font.
+   On a phone the select keeps main's browser font size, so long options stay on the screen. */
+@media (max-width: 760px), (pointer: coarse) {
+  .select-control {
+    font-size: min(1em, 13.333px);
+  }
+}
 .select-control:hover:not(:disabled) {
   border-color: var(--color-accent);
 }

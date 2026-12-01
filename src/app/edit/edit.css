@@ -129,6 +129,16 @@ dialog.validation-backdrop:has(.item-editor) {
   align-items: center;
   gap: 8px;
 }
+/* On touch a checkbox row is 44 px tall, so it drops its margins and keeps the box centred beside its
+   label; the row then takes about the room it took on main. */
+@media (max-width: 760px), (pointer: coarse) {
+  .item-fields label.item-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block: 0;
+  }
+}
 .item-source {
   display: flex;
   min-height: 260px;

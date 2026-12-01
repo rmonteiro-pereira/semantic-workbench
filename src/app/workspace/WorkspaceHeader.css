@@ -232,10 +232,11 @@ header.workspace-header.header-phone {
   font-size: 14px;
 }
 /* On a phone the header controls keep their 44 px touch size, so a long file name wraps onto a second
-   line instead of being cut. */
+   line instead of being cut. It breaks after a dot, dash or underscore first; only a part too long
+   for the line on its own breaks inside. */
 .header-phone .workspace-title h1:not(.no-file) {
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-overflow: clip;
 }
 .header-phone .header-actions {

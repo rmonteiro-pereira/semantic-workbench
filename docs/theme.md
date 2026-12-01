@@ -14,7 +14,7 @@ fills.
 | Group | Tokens | Used for |
 |---|---|---|
 | Surfaces | `--color-surface`, `-surface-page`, `-surface-sunken`, `-surface-hover`, `-surface-inverse` | Cards and panels, the page behind them, wells and code boxes, hover states, tooltips |
-| Borders | `--color-border-subtle`, `-border`, `-border-strong`, `-neutral`, `-neutral-strong` | Dividers, outlines of cards and inputs, handles, pale icons |
+| Borders | `--color-border-subtle`, `-border`, `-border-strong`, `-border-disabled`, `-neutral`, `-neutral-strong` | Dividers, outlines of cards and inputs, handles, pale icons; `-border-disabled` is the edge of a disabled button |
 | Text | `--color-text`, `-text-secondary`, `-text-muted`, `-on-accent`, `-text-inverse` | Writing; muted text keeps at least 4.5:1 on every surface |
 | Accent | `--color-accent`, `-accent-hover`, `-accent-text`, `-accent-soft`, `-accent-soft-strong`, `-accent-border`, `-accent-border-strong`, `-focus` | Primary buttons, selected tabs and nodes, selected edges, focus rings (the global keyboard focus ring on buttons, links and summaries) |
 | Status | `--color-success`, `-warning` (`-bright`, `-text`, `-emphasis`, `-soft`, `-soft-strong`, `-border`), `-danger` (`-text`, `-strong`, `-soft`, `-border`), `-info` (`-text`, `-soft`, `-border`), `-violet`, `-orange`, `-rose`, `-metric` | Validation severities, badges, commit states, metric colors |
@@ -128,7 +128,9 @@ Run `bun run test:theme` to check that:
 The tour lives in `scripts/helpers/theme-tour.ts`. Contrast checks in
 `scripts/helpers/text-geometry.ts` include `lowContrastProblems` and
 `lowDisabledContrastProblems`, with a 3:1 guard for disabled buttons. Disabled actions use the
-sunken surface with a solid border and a muted label. A visible hint beside a blocked action
+sunken surface with a solid `--color-border-disabled` border and a muted label. That edge is the strong
+border in the light theme and the ordinary border in the dark theme, so a disabled button never looks
+brighter than an enabled one. A visible hint beside a blocked action
 explains what enables it and is linked to the button with `aria-describedby`. Form controls share
 the focus token. The `controlThemeProblems`
 check in `scripts/helpers/control-geometry.ts` verifies theme colors on input backgrounds,

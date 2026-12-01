@@ -382,9 +382,11 @@
   cursor: default;
 }
 @media (max-width: 760px), (pointer: coarse) {
+  /* The touch-size box starts where main's checkbox stood, so it stays beside its column label. */
   .odcs-table .odcs-flag-choice {
     display: inline-flex;
     min-inline-size: var(--touch-target);
-    justify-content: center;
+    justify-content: flex-start;
+    align-items: center;
   }
 }
