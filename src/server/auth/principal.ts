@@ -25,6 +25,8 @@ export type NormalizedPrincipal = {
   verifiedEmail: string | null;
   groups: string[];
   groupsResolved: 'token' | 'directory' | 'failed';
+  /** When the provider or directory last supplied this membership. */
+  groupsRefreshedAt?: string;
   groupOverage: boolean;
 };
 

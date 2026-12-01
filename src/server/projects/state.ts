@@ -52,7 +52,7 @@ export type LegacyIds = {
   ids: Record<string, { project: string; path: string }>;
 };
 /** Last known identity and access, without tokens or session credentials. */
-export type UserRecord = Pick<Principal, 'key' | 'id' | 'kind' | 'name' | 'verifiedEmail' | 'username' | 'usernameVerified' | 'groups' | 'groupsResolved'> & {
+export type UserRecord = Pick<Principal, 'key' | 'id' | 'kind' | 'name' | 'verifiedEmail' | 'username' | 'usernameVerified' | 'groups' | 'groupsResolved' | 'groupsRefreshedAt'> & {
   lastSignInAt: string;
   access: 'granted' | 'none';
   handle: string;
@@ -91,6 +91,7 @@ function writeUser(path: string, principal: Principal, at: string): UserRecord {
     usernameVerified: principal.usernameVerified === true,
     groups: [...principal.groups],
     groupsResolved: principal.groupsResolved,
+    ...(principal.groupsRefreshedAt ? { groupsRefreshedAt: principal.groupsRefreshedAt } : {}),
     lastSignInAt: at,
     access: principal.grants.length > 0 && !principal.deactivated ? 'granted' : 'none',
     handle: userHandle(principal, registry.users),

@@ -5,7 +5,7 @@ import { GIT_REQUEST_LIMIT, decodeSegment, readJson } from '../request';
 import type { HandlerOptions } from '../auth/middleware';
 import { authorizeCheckout } from '../auth/git-access';
 import { authorizeContributedFiles, authorizeProposal } from '../auth/proposal-access';
-import { proposalReviewSettings } from '../auth/proposal-review-policy';
+import { requestProposalReviewSettings } from '../auth/proposal-review-policy';
 import { recordProposal, requestReader } from '../auth/request-scope';
 import { WriteAccessError } from '../auth/write-access-error';
 import { BadRequestError } from '../projects/errors';
@@ -31,7 +31,7 @@ function authorityOf(ws: Workspace, request: Request, slug: string, options: Han
     },
     reviewSettings: (projects, reviewers) => {
       if (!options.access) return { approvalsRequired: 1, eligibleReviewers: [] };
-      return proposalReviewSettings(options.access, ws.state.users().users, projects, reviewers);
+      return requestProposalReviewSettings(ws, options.access, { projects, reviewers }, options);
     },
     files: files => authorizeContributedFiles(request, files),
     checkout: branch => authorizeCheckout({ ws, request, slug }, branch),

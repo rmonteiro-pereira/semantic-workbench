@@ -296,3 +296,14 @@ test('the sign-in log names the provider error code but never other error text',
   expect(providerDetail(new Error('secret-code token'))).toBe('');
   expect(providerDetail('not an error')).toBe('');
 });
+
+test('sign-in records when provider membership was obtained for reviewer freshness', async () => {
+  using context = await setup();
+  const before = Date.now();
+  expect((await context.signIn()).status).toBe(302);
+  const users = context.fixture.ws.state.users().users;
+  expect(users).toHaveLength(1);
+  const refreshed = Date.parse(users[0].groupsRefreshedAt!);
+  expect(refreshed).toBeGreaterThanOrEqual(before);
+  expect(refreshed).toBeLessThanOrEqual(Date.now());
+});

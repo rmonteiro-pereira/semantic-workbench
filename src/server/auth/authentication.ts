@@ -161,7 +161,7 @@ export async function createServerAuthentication(ws: Workspace, config: ServerCo
     } else if (identity.groupOverage) {
       identity = withDirectoryGroups(identity, null);
     }
-    return access.principalFor(identity);
+    return access.principalFor({ ...identity, groupsRefreshedAt: new Date().toISOString() });
   }
   function recordDirectoryFailure(principal: Principal, request?: Request) {
     if (principal.groupsResolved === 'failed') {
