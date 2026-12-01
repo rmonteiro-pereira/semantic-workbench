@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { join } from 'node:path';
 import { createAuditLog } from '../src/server/auth/audit';
 import { createHandler } from '../src/server/handler';
@@ -7,7 +7,7 @@ import { allowEveryRemote } from './helpers/remote-credentials-fixture';
 import { apiRequest, ORIGIN } from './auth/working-copy-fixture';
 import { createProposal, proposalFixture, proposalsPath } from './helpers/proposal-fixture';
 
-test('a failed audit append retains recoverable facts with the review, including the previous verdict', async () => {
+test.each([false, true])('a failed audit append retains recoverable facts with the review, including the previous verdict (restart=%s)', async restart => {
   using fixture = await proposalFixture();
   const slug = fixture.projects.sales.slug;
   const proposal = await createProposal(fixture.alice(), slug, 'Recover review audit', [slug]);
@@ -47,12 +47,20 @@ test('a failed audit append retains recoverable facts with the review, including
   expect(JSON.stringify(pending)).not.toContain('Private review text.');
   expect(reloaded.read(fixture.repository).find(entry => entry.id === replacement.id)?.verdict).toBe('approve');
   unavailable = false;
+  if (restart) fixture.ws.proposals.context.deps.store.reviews = reloaded;
   audit = createAuditLog({ dir: join(fixture.root, 'review-audit') });
   expect((await handler()(apiRequest(path + '/thread'))).status).toBe(200);
   expect(reloaded.pendingAudit(fixture.repository)).toEqual([]);
   const records = audit.recent(10, entry => entry.proposal?.review === replacement.id);
   expect(records).toHaveLength(1);
   expect(records[0].proposal?.previousVerdict).toBe('request-changes');
+  const recovery = spyOn(fixture.ws.proposals.context.deps.store.reviews, 'recoverAudit');
+  try {
+    expect((await handler()(apiRequest(path + '/thread'))).status).toBe(200);
+    expect(recovery).not.toHaveBeenCalled();
+  } finally {
+    recovery.mockRestore();
+  }
 });
 
 test('recovery acknowledges an already durable review audit without appending it twice', async () => {
@@ -70,9 +78,16 @@ test('recovery acknowledges an already durable review audit without appending it
     outcome: 'ok' as const,
     proposal: { proposal: 'review', projects: [fixture.projects.sales.slug], commits: ['tip'], review: entry.id },
   };
+  store.append('historical', { ...entry, id: 'historical-entry' });
+  expect(store.pendingRepositories()).toEqual([]);
   store.append(fixture.repository, entry, intent);
+  expect(store.pendingRepositories()).toEqual([fixture.repository]);
   audit.append(intent);
-  createProposalReviewStore(fixture.ws.layout).recoverAudit(fixture.repository, audit);
+  const restarted = createProposalReviewStore(fixture.ws.layout);
+  expect(restarted.pendingRepositories()).toEqual([fixture.repository]);
+  restarted.recoverAudit(fixture.repository, audit);
+  expect(restarted.pendingRepositories()).toEqual([]);
+  expect(createProposalReviewStore(fixture.ws.layout).pendingRepositories()).toEqual([]);
   expect(audit.recent(10, record => record.proposal?.review === entry.id)).toHaveLength(1);
   expect(store.pendingAudit(fixture.repository)).toEqual([]);
   expect(store.read(fixture.repository)).toEqual([entry]);

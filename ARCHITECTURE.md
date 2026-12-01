@@ -240,7 +240,7 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   `proposal-refs.ts` owns the Git refs. `proposal-review-store.ts` stores immutable comments and verdicts
   in `state/proposals/reviews/<repo>.json`, outside repository content. `proposal-review.ts` orders writes
   with ref moves under the repository queue, retaining the reviewed head and canonical item anchor.
-  The review store atomically retains each entry and its pending operation audit facts, including a replaced verdict. The operation boundary replays pending facts on later proposal operations and acknowledges durable audit records without duplicating them. Review audit facts contain entry identifiers and verdicts, never comment text.
+  The review store atomically retains each entry and its pending operation audit facts, including a replaced verdict. The review store rebuilds a set of repositories with pending intents once at startup and updates it with intent writes and acknowledgements. The operation boundary visits only that set to replay pending facts on later proposal operations and acknowledges durable audit records without duplicating them. Review audit facts contain entry identifiers and verdicts, never comment text.
   `approveProposal` grants verdict authority to Steward, Admin, Approver and eligible custom roles.
   Approver combines Viewer read actions with verdict authority, without edit, commit or publication rights.
   `shared/proposals/promotion-readiness.ts` keeps the latest verdict per eligible reviewer, counting approvals on the current head and unresolved objections across heads,

@@ -186,7 +186,7 @@ export function createOperationBoundary(ws: Workspace, options: OperationBoundar
       const entry = operationForRow(verdict.row.path);
       if (!entry) throw new Error(`Missing operation inventory entry: ${verdict.row.path}.`);
       if (entry.id.startsWith('proposals.')) {
-        const repositories = new Set(ws.state.registry().projects.map(project => ws.repoOf(project.slug)));
+        const repositories = ws.proposals.context.deps.store.reviews.pendingRepositories();
         for (const repository of repositories) {
           try {
             ws.proposals.context.deps.store.reviews.recoverAudit(repository, sharedAudit);

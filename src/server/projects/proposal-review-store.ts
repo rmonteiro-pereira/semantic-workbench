@@ -1,5 +1,6 @@
 import type { AuditInput, AuditLog } from '../auth/audit';
 import { join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
 import type { ReviewEntry } from '../../shared/proposals/review';
 import { atomicWriteJson, readJsonFile } from './atomic';
 import type { DataLayout } from './paths';
@@ -21,13 +22,26 @@ export function createProposalReviewStore(layout: DataLayout) {
     return value;
   }
 
+  const pendingRepositories = new Set<string>();
+  const directory = join(layout.proposals, 'reviews');
+  if (existsSync(directory)) {
+    for (const file of readdirSync(directory, { withFileTypes: true })) {
+      if (!file.isFile() || !file.name.endsWith('.json')) continue;
+      const repository = file.name.slice(0, -5);
+      if (readFile(repository).pendingAudit?.length) pendingRepositories.add(repository);
+    }
+  }
+
   return {
+    /** Lists only repositories whose durable intents still need acknowledgement. */
+    pendingRepositories: () => [...pendingRepositories],
     read: (repository: string) => readFile(repository).entries,
     /** Persists the entry and its recoverable audit intent in the same atomic replacement. */
     append(repository: string, entry: ReviewEntry, audit?: AuditInput) {
       const file = readFile(repository);
       const pendingAudit = [...(file.pendingAudit ?? []), ...(audit ? [audit] : [])];
       atomicWriteJson(fileOf(repository), { ...file, entries: [...file.entries, entry], pendingAudit });
+      if (pendingAudit.length) pendingRepositories.add(repository);
     },
     /** Returns audit intents that have not yet been acknowledged. */
     pendingAudit: (repository: string) => readFile(repository).pendingAudit ?? [],
@@ -41,6 +55,7 @@ export function createProposalReviewStore(layout: DataLayout) {
         const file = readFile(repository);
         atomicWriteJson(fileOf(repository), { ...file, pendingAudit: (file.pendingAudit ?? []).filter(candidate => candidate.proposal?.review !== review) });
       }
+      pendingRepositories.delete(repository);
     },
   };
 }
