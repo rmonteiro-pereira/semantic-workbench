@@ -1,4 +1,5 @@
 /** Displays contract metadata and a searchable schema-object summary. */
+import { RowActions } from '../components/RecordList';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import React, { useDeferredValue, useMemo, useState } from 'react';
 import { ChevronRight, FileCheck2, Search, Table2, Workflow } from 'lucide-react';
@@ -345,16 +346,16 @@ function ObjectRow({ fact, showKind, showRules, onOpen, onOpenInLineage }: Objec
   return (
     <tr>
       <td data-label="Table">
-        <span className="odcs-object-cell">
-          <button className="odcs-link" aria-label={`Open ${fact.name}`} onClick={() => onOpen(fact.name)}>
+        <RowActions className="odcs-object-cell">
+          <button type="button" className="odcs-link" aria-label={`Open ${fact.name}`} onClick={() => onOpen(fact.name)}>
             {fact.name}
           </button>
           {onOpenInLineage && (
-            <button className="odcs-lineage-link" aria-label={`Open ${fact.name} in lineage`} title="Open in lineage (Graph)" onClick={() => onOpenInLineage(fact.name)}>
+            <button type="button" className="odcs-lineage-link" aria-label={`Open ${fact.name} in lineage`} title="Open in lineage (Graph)" onClick={() => onOpenInLineage(fact.name)}>
               <Workflow size={13} />
             </button>
           )}
-        </span>
+        </RowActions>
         {fact.physicalName && (
           <small className="odcs-secondary">
             <code>{fact.physicalName}</code>

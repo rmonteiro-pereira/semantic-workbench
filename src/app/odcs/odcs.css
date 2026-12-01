@@ -483,11 +483,13 @@ button.odcs-link.fk {
   overflow-wrap: anywhere;
 }
 .odcs-table td.nowrap,
-.odcs-table td.nowrap code,
+.odcs-table td.nowrap code {
+  white-space: nowrap;
+}
 .col-name code,
 .col-logicalType,
 .col-physicalType {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .odcs-purpose dd,
 .odcs-note {
@@ -1259,10 +1261,8 @@ button.odcs-link.fk {
   background: var(--color-info-soft);
   color: var(--color-info-text);
 }
-.odcs-object-cell {
+.row-actions.odcs-object-cell {
   display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: 6px;
 }
 .odcs-lineage-link {

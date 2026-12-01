@@ -1,5 +1,6 @@
 :where(.record-list:not(.admin-table)) {
   min-width: 0;
+  container: record-list / inline-size;
   overflow-x: auto;
   overflow-wrap: anywhere;
 }
@@ -62,9 +63,27 @@
   }
 }
 
+/* Record tables need compact cells when the surrounding pane is narrow. */
 @media (min-width: 601px) {
-  .record-list:not(.admin-table) .record-list-records td:first-child {
-    min-inline-size: 7ch;
+  @container record-list (max-width: 20rem) {
+    :where(.record-list-records) :where(th, td) {
+      padding-inline: 2px;
+    }
+    .record-list-records .row-actions button {
+      padding-inline: 4px;
+    }
+  }
+
+  @container record-list (max-width: 16rem) {
+    .record-list-records {
+      table-layout: fixed;
+    }
+    .record-list-records th {
+      overflow-wrap: anywhere;
+    }
+    .record-list-records th:last-child {
+      width: max(23%, var(--touch-target));
+    }
   }
 }
 

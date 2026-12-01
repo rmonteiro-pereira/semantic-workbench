@@ -26,8 +26,8 @@ type RecordListProps<Entry> = {
  * A record's actions as plain named buttons side by side: open or edit first, a destructive action
  * last. Record lists put it in their last column; dense tables that keep their own rows use it too.
  */
-export function RowActions({ children }: { children: ReactNode }) {
-  return <div className="row-actions">{children}</div>;
+export function RowActions({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className ? `row-actions ${className}` : 'row-actions'}>{children}</div>;
 }
 
 /** Lists records as a table on wide screens and labelled cards on a phone. */

@@ -1,5 +1,6 @@
 /** Displays an ODCS object's properties, relationships, lineage, Git history and declared quality
  * rules. */
+import { RowActions } from '../components/RecordList';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { parse } from 'yaml';
@@ -380,9 +381,11 @@ function RelationshipsTab({ data, objectIndex, onOpenObject }: { data: any; obje
                 </td>
                 <td data-label="Direction">{row.direction === 'out' ? <span className="odcs-dir out">references</span> : <span className="odcs-dir in">referenced by</span>}</td>
                 <td data-label="Other table">
-                  <button className="odcs-link fk" aria-label={`Open ${row.other}`} onClick={() => onOpenObject(row.other)}>
-                    {row.other}
-                  </button>
+                  <RowActions>
+                    <button type="button" className="odcs-link fk" aria-label={`Open ${row.other}`} onClick={() => onOpenObject(row.other)}>
+                      {row.other}
+                    </button>
+                  </RowActions>
                 </td>
               </tr>
             ))}

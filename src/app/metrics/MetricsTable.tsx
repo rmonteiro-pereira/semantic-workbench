@@ -1,4 +1,5 @@
 /** The metrics list as a table that becomes a stack of cards on phones. */
+import { RowActions } from '../components/RecordList';
 import React from 'react';
 import type { KpiSummary } from '../../server/agent/explain';
 import { conceptText, typeLabel } from './format';
@@ -11,10 +12,12 @@ function MetricRow({ kpi, columns, active, onSelect }: { kpi: KpiSummary; column
   return (
     <tr className={active ? 'selected' : ''} aria-selected={active}>
       <td data-label="Metric">
-        <button className="metrics-name" aria-label={`${kpi.label}: explain`} aria-current={active ? 'true' : undefined} onClick={() => onSelect(active ? '' : key)}>
-          <strong>{kpi.label}</strong>
-          <code>{kpi.name}</code>
-        </button>
+        <RowActions>
+          <button type="button" className="metrics-name" aria-label={`${kpi.label}: explain`} aria-current={active ? 'true' : undefined} onClick={() => onSelect(active ? '' : key)}>
+            <strong>{kpi.label}</strong>
+            <code>{kpi.name}</code>
+          </button>
+        </RowActions>
         {needsRepair && (
           <span className="metrics-flag error" title={kpi.findings.map(finding => finding.message).join('\n')}>
             Needs repair

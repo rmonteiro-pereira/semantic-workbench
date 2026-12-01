@@ -80,7 +80,7 @@ targeted test green and the formatter applied. No task edits an existing test on
 
 - [x] T014 [US3] `RecordList` for Agent connections (person menu), Trash, proposals, mesh imports and
   attributes. Proof: their tests pass; 390 px reads as cards with no sideways scroll.
-- [ ] T015 [US3] `RowActions` in the metrics table, contract properties, dataset tables, contract overview
+- [x] T015 [US3] `RowActions` in the metrics table, contract properties, dataset tables, contract overview
   and model relationships. Proof: as T014; desktop tables keep their columns.
 - [ ] T016 [US3] Source-control change list: same action order and kinds in its compact rows. Proof:
   `test:scm` unchanged.

@@ -1,5 +1,6 @@
 /** Lists an ODCS object's properties with filter and sort. Logical type and the Required, Unique
  * and Primary key flags change in the row; the rest changes in an edit dialog. */
+import { RowActions } from '../components/RecordList';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Search } from 'lucide-react';
@@ -252,15 +253,16 @@ function ConstraintBadges({ property }: { property: Property }) {
 }
 
 function ForeignKeyChips({ targets, sentenceOf, onOpen }: { targets: string[]; sentenceOf: (target: string) => string | undefined; onOpen: (name: string) => void }) {
+  if (!targets.length) return null;
   return (
-    <>
+    <RowActions>
       {targets.map(target => (
-        <button key={target} className="odcs-link fk" aria-label={`Open ${target}`} title={sentenceOf(target) ?? `Foreign key to ${target}`} onClick={() => onOpen(target)}>
+        <button type="button" key={target} className="odcs-link fk" aria-label={`Open ${target}`} title={sentenceOf(target) ?? `Foreign key to ${target}`} onClick={() => onOpen(target)}>
           <Badge kind="fk" />
           {target}
         </button>
       ))}
-    </>
+    </RowActions>
   );
 }
 
@@ -268,7 +270,7 @@ function DescriptionCell({ property }: { property: Property }) {
   const description = text(property.description);
   if (!description) return null;
   return (
-    <span className="odcs-clamp" title={description}>
+    <span className="odcs-property-description" title={description}>
       {description}
     </span>
   );
@@ -366,10 +368,12 @@ function PropertyRow(props: RowProps) {
       {columns.actions && (
         <td className="col-actions" data-label="Edit">
           {onEdit && (
-            <button type="button" className="odcs-row-edit" aria-label={`Edit ${path}`} onClick={() => onEdit(row)}>
-              <Pencil size={13} />
-              Edit
-            </button>
+            <RowActions>
+              <button type="button" className="odcs-row-edit" aria-label={`Edit ${path}`} onClick={() => onEdit(row)}>
+                <Pencil size={13} />
+                Edit
+              </button>
+            </RowActions>
           )}
         </td>
       )}

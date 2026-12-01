@@ -966,9 +966,9 @@ main {
   overflow: auto;
   padding: 8px 20px 15px;
 }
-.connection-list > button {
+.connection-list > .row-actions > button {
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) auto;
   width: 100%;
   text-align: left;
   border: 0;
