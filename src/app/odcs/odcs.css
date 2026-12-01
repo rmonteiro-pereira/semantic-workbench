@@ -1613,6 +1613,21 @@ button.odcs-link.fk:hover {
   height: auto;
   min-height: 300px;
 }
+/* On a phone the table's lineage keeps the drawing room main had at 390 px: 350 px around a card and
+   388 px in the overview. The table panel scrolls to reach what the taller toolbars push below. */
+@media (max-width: 760px) {
+  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill),
+  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view {
+    height: auto;
+  }
+  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-stage {
+    flex: none;
+    height: 350px;
+  }
+  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view:has(.lineage-card-overview) .lineage-stage {
+    height: 388px;
+  }
+}
 
 .lineage-card-actions .lineage-walk-target {
   flex: none;

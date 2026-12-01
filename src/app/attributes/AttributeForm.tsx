@@ -1,5 +1,5 @@
 /** The form that adds or edits one attribute of a concept. It saves through the same patch writer, validation and hash check as the item editor. */
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { valueTypeChoices, suggestedReading } from '../../shared/attributes/attribute-rule';
 import { useCapabilities } from '../auth/Capabilities';
 import type { DetailsSection } from '../edit/section-context';
@@ -28,11 +28,6 @@ export function AttributeForm({ section, conceptName, relationshipIndex, initial
   const [values, setValues] = useState<AttributeInput>(initial ?? EMPTY);
   const [readingEdited, setReadingEdited] = useState(editing);
   const [error, setError] = useState('');
-  const errorRef = useRef<HTMLParagraphElement>(null);
-  // On a phone the fields fill the dialog, so a save error at the end of the form is brought into view.
-  useEffect(() => {
-    if (error) errorRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [error]);
   const [saving, setSaving] = useState(false);
   const readingLabelId = useId();
   const readingHintId = useId();
@@ -116,7 +111,7 @@ export function AttributeForm({ section, conceptName, relationshipIndex, initial
         </label>
       </div>
       {error && (
-        <p ref={errorRef} role="alert" className="dialog-error">
+        <p role="alert" className="dialog-error">
           {error}
         </p>
       )}

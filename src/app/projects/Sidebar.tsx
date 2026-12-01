@@ -6,6 +6,7 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight, FileCode, Folder, FolderGit2, MoreHorizontal, Trash2 } from 'lucide-react';
 import type { ProjectFile, ProjectInfo } from './api';
 import { MenuButton } from './Menu';
+import { BreakableName } from '../components/BreakableName';
 // Project → files tree. Each file shows its document type and whether it passed validation;
 // invalid files stay listed so they can be repaired in Source.
 /** Names actions available from a project or file tree row. */
@@ -89,7 +90,9 @@ function FileItem({ project, file, currentId, onOpen, onAction }: { project: Pro
       <div className="tree-row file-row">
         <button className={`document ${currentId === id ? 'chosen' : ''}`} aria-label={file.path} title={file.path} onClick={() => onOpen(project.slug, file.path)}>
           <FileCode size={15} />
-          <span title={file.path}>{file.path}</span>
+          <span title={file.path}>
+            <BreakableName text={file.path} />
+          </span>
         </button>
         {access.can('delete') && <DeleteButton label={`Delete ${file.path}`} onClick={act('delete-file')} />}
         <ItemMenu

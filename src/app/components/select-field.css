@@ -1,8 +1,8 @@
-/* The app's one dropdown look: the face the workbench gives its inputs, the theme's field colours
-   and frame, and an accent frame on hover. One class keeps it weaker than any screen rule that sets
-   the select's size or spacing, so a toolbar can stay compact while every dropdown looks alike. */
+/* The app's one dropdown look: the theme's field colours and frame, and an accent frame on hover.
+   One class keeps it weaker than any screen rule that sets the select's size, spacing or face, so a
+   toolbar can stay compact while every dropdown looks alike. The browser's own select face stays, as
+   on main: the open list is drawn in that face, and system-ui made every option wider and taller. */
 .select-control {
-  font-family: system-ui, sans-serif;
   font-size: inherit;
   line-height: inherit;
   color: var(--color-text);

@@ -168,8 +168,8 @@ async function checkPhoneHeader(page: Page) {
   expect(await phoneRowProblems(page)).toEqual([]);
 }
 
-async function openPage(width: number, height: number) {
-  const page = await browser.newPage({ viewport: { width, height } });
+async function openPage(width: number, height: number, touch = false) {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch });
   await recordPageErrors(page, `${width}×${height}`);
   await routeApi(page, api);
   // Mutants for the mutation harness: a status line back over the mini-map and controls, and
@@ -311,6 +311,86 @@ async function clickVisibleEdge(page: Page) {
     .toBe(true);
   await page.mouse.click(point!.x, point!.y);
 }
+/** The drawing height main had at 390 × 844, less a few pixels for the toolbars' rounding. */
+function minimumDrawingHeight(tabName: string, inspectorOpen: boolean) {
+  if (tabName === 'Graph') return inspectorOpen ? 278 : 590;
+  return inspectorOpen ? 195 : 510;
+}
+
+/** Taps the first card whose centre is on screen and not under a toolbar or the walk trail. */
+async function tapUncoveredCard(page: Page, selector: string) {
+  const point = await page.evaluate(cardSelector => {
+    for (const card of document.querySelectorAll(cardSelector)) {
+      const box = card.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      if (y > 0 && y < innerHeight && card.contains(document.elementFromPoint(x, y))) return { x, y };
+    }
+    return null;
+  }, selector);
+  expect(point).not.toBeNull();
+  await page.touchscreen.tap(point!.x, point!.y);
+}
+
+/** The page outside the drawing area, measured down the middle of the screen, in pixels. */
+async function pageStripOutsideCanvas(page: Page) {
+  return page.evaluate(() => {
+    const flow = [...document.querySelectorAll('.react-flow')].find(element => element.checkVisibility())!.getBoundingClientRect();
+    const covered = Math.max(0, Math.min(flow.bottom, innerHeight) - Math.max(flow.top, 0));
+    return innerHeight - covered;
+  });
+}
+
+/** Scrolls the workspace column with a wheel over a strip of page outside the canvas row, and checks that it moved. */
+async function scrollPageOutsideCanvas(page: Page) {
+  const column = page.locator('.shell > main');
+  const before = await column.evaluate(element => element.scrollTop);
+  const stripY = await page.evaluate(() => {
+    for (let y = innerHeight - 4; y > 0; y -= 4) {
+      const element = document.elementFromPoint(innerWidth / 2, y);
+      if (element?.closest('.shell > main') && !element.closest('.canvas-row, .toolbar, .tabs')) return y;
+    }
+    return null;
+  });
+  expect(stripY).not.toBeNull();
+  await page.mouse.move(page.viewportSize()!.width / 2, stripY!);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => column.evaluate(element => element.scrollTop)).toBeGreaterThan(before);
+}
+
+// At 390 px with touch the taller toolbars no longer take the graph's room: the column scrolls, a strip of
+// page outside the canvas is always on screen to swipe, and a tapped card's details heading comes into view.
+async function checkPhoneCanvasRoom() {
+  const page = await openPage(390, 844, true);
+  await check('390×844 touch: Graph and Neighborhood keep their drawing room, and details stay reachable', async () => {
+    for (const tabName of ['Graph', 'Neighborhood']) {
+      await page.locator('.tabs').getByRole('button', { name: tabName, exact: true }).click();
+      if (tabName === 'Neighborhood') {
+        await pickCenter(page, name40);
+        await expect.poll(() => centerOf(page)).toBe('ontology/40');
+      }
+      await expect(page.locator('.full-graph-loading')).toHaveCount(0, { timeout: 60_000 });
+      await visibleGraph(page);
+      const flow = (await page.locator('.react-flow').boundingBox())!;
+      // Main drew 597 px of Graph and 517 px of Neighborhood here, or 205 px of Neighborhood above its open inspector.
+      const inspectorOpen = (await page.locator('.inspector').count()) > 0;
+      expect(flow.height).toBeGreaterThanOrEqual(minimumDrawingHeight(tabName, inspectorOpen));
+      expect(await pageStripOutsideCanvas(page)).toBeGreaterThanOrEqual(44);
+      await page.locator('.shell > main').evaluate(element => element.scrollTo(0, 0));
+      if (tabName === 'Graph') await showEveryEntity(page);
+      await tapUncoveredCard(page, tabName === 'Graph' ? '.react-flow__node-entity' : '.react-flow__node:not([data-id="ontology/40"])');
+      await expect(page.locator('.inspector h2')).toBeInViewport();
+      expect(await pageStripOutsideCanvas(page)).toBeGreaterThanOrEqual(44);
+      await scrollPageOutsideCanvas(page);
+      expect(await pageStripOutsideCanvas(page)).toBeGreaterThanOrEqual(44);
+      await expect(page.locator('.inspector h2')).toBeInViewport();
+      await page.getByRole('button', { name: 'Close details', exact: true }).click();
+      await page.locator('.shell > main').evaluate(element => element.scrollTo(0, 0));
+    }
+  });
+  await page.close();
+}
+
 try {
   for (const [width, height] of [
     [1280, 720],
@@ -477,6 +557,7 @@ try {
       });
     await page.close();
   }
+  await checkPhoneCanvasRoom();
   const page = await openPage(1920, 1080);
   await check('overview-selected entity becomes neighborhood center and survives desktop resizing', async () => {
     await page.locator('.tabs').getByRole('button', { name: 'Overview', exact: true }).click();

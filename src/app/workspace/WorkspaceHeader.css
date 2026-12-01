@@ -277,11 +277,19 @@ header.workspace-header.header-phone {
   padding-left: 0;
   border-left: 0;
 }
-/* A save that needs action shows its label beside the dot, cut to fit, with the full text in the
-   tooltip. */
+/* A save that needs action shows its words on a row of their own under the file name: beside the
+   44 px controls they would leave the name only a few letters of width. */
+header.workspace-header.header-phone:has(.save-dot.needs-action) {
+  flex-wrap: wrap;
+}
+.header-phone:has(.save-dot.needs-action) .header-actions {
+  display: contents;
+}
 .header-phone .header-actions .save-dot.needs-action {
+  order: 1;
+  flex: 1 1 100%;
+  justify-content: flex-start;
   width: auto;
-  max-width: 38vw;
   gap: 5px;
   padding: 0 4px;
   color: var(--color-danger-text);
@@ -291,8 +299,7 @@ header.workspace-header.header-phone {
   width: auto;
   height: auto;
   clip-path: none;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 /* The reason Commit is off shows under it on hover and focus, kept inside the window's right edge. */

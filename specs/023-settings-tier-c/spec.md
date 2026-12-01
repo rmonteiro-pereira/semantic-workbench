@@ -60,6 +60,13 @@ finding 4 counted Admin too.
   itself; a floor there grows every card at every zoom level and broke the Neighborhood view. The rule
   is narrow: graph and lineage toolbars, full-screen and zoom buttons, the inspector and Back keep the
   44 px floor at touch, and `touchTargetProblems` still reports them.
+- **A phone canvas keeps main's drawing room** (integrator's layout choice, 1 Dec): at 760 px and less,
+  the 44 px toolbars above a graph or lineage canvas no longer take its height. Each canvas has a
+  minimum height equal to main's measured room at 390 px (Graph 597 px, Neighborhood 517 px or 205 px
+  above the open inspector, contract lineage 512 px around a card and 550 px in the overview, table
+  lineage 350 px and 388 px), and the workspace column scrolls instead. Toolbars stay 44 px and cards
+  keep main's fitted size. Every canvas stays shorter than an 844 px screen, so a strip of page outside
+  it is always there to swipe, and a tapped card's details heading is on screen.
 - **Hit area, not always a bigger box**: a checkbox or radio gets its 44 px through its label row; an
   icon button through its padding. Text size does not change.
 - **Toolbar selects** (graph and lineage toolbars) use the same Select in its compact form: same face,

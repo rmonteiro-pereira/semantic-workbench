@@ -46,11 +46,6 @@ body {
     min-block-size: var(--touch-target);
     min-inline-size: var(--touch-target);
   }
-  /* Only a label that holds its own box centres it; a field label around a group of checkboxes keeps its
-     title at the start. */
-  label:has(> input:is([type='checkbox'], [type='radio'])) {
-    align-items: center;
-  }
   /* A text area keeps any taller size its screen gives it, so its floor has only an element's weight. */
   textarea {
     min-block-size: var(--touch-target);
@@ -1214,6 +1209,9 @@ main {
 .inspector h2 {
   font-family: system-ui, sans-serif;
 }
+.inspector select {
+  font-family: system-ui, sans-serif;
+}
 .full-entity strong {
   font-size: 16px;
   line-height: 1.25;
@@ -1767,6 +1765,33 @@ dialog.validation-backdrop:not([open]) {
 .inspector-close {
   min-inline-size: max(28px, var(--touch-target));
   min-block-size: max(28px, var(--touch-target));
+}
+/* The 44 px toolbars of a phone take height that main gave to the graph, which shrank the fitted cards.
+   Each canvas row keeps the drawing room main had at 390 px, and the workspace column scrolls instead.
+   A row minimum is main's drawing height plus the bars inside the row on this branch:
+   Graph 597 + 66, Neighborhood 517 + 222 (205 above the open inspector needs 766),
+   contract lineage 512 + 321 in the detail view and 550 + 227 in the overview.
+   Every row stays shorter than an 844 px screen, so a strip of page outside the canvas is always there to swipe. */
+@media (max-width: 760px) {
+  .shell > main:has(> .canvas-row .react-flow) {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .canvas-row:not(.is-fullscreen, .window-fill):has(.full-graph) {
+    min-height: 663px;
+  }
+  .canvas-row:not(.is-fullscreen, .window-fill):has(.neighborhood-graph) {
+    min-height: 739px;
+  }
+  .canvas-row.has-inspector:not(.is-fullscreen, .window-fill):has(.neighborhood-graph) {
+    min-height: 766px;
+  }
+  .canvas-row:not(.is-fullscreen, .window-fill):has(> .canvas .lineage-view):not(:has(.odcs-lineage-host)) {
+    min-height: 833px;
+  }
+  .canvas-row:not(.is-fullscreen, .window-fill):has(> .canvas .lineage-card-overview):not(:has(.odcs-lineage-host)) {
+    min-height: 777px;
+  }
 }
 main > footer {
   flex: 0 0 auto;
@@ -2484,6 +2509,14 @@ main > .status {
 }
 .dialog-error {
   color: var(--color-danger-text) !important;
+}
+/* A save error written after the last field stays in sight at the bottom of the scrolling body when
+   the touch-size fields push it below the footer. Where it fits, it sits where it always did. */
+.workbench-dialog.has-footer > .dialog-body > .dialog-error {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--color-surface);
 }
 /* The outline identifies a destructive action before it opens a confirmation. */
 button.destructive:not(:disabled, [aria-disabled='true']) {

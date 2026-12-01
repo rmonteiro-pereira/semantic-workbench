@@ -20,6 +20,15 @@
   needs a page scroll, the stage is shortened to fit an 844 px screen. At 1440 px the stage stays identical to main
   or each difference is explained. Integrator, 1 Dec.
 
+- **A phone canvas keeps main's drawing room.** At 760 px and less each graph and lineage canvas has a minimum
+  height equal to main's measured room at 390 px, and the workspace column scrolls instead of squeezing it:
+  Graph 597 px, Neighborhood 517 px (205 px above the open inspector), contract lineage 512 px around a card
+  and 550 px in the overview, table lineage 350 px and 388 px. Toolbars stay 44 px and cards keep main's fitted
+  size. A strip of page outside the canvas is always on screen to swipe, and a tapped card brings the details
+  heading into view; `test:responsive` checks both at 390 × 844 with touch. Full screen and Back are compared
+  stage by stage with main in the journey. This replaces the earlier rule that shortened a stage to fit the
+  screen. Integrator, 1 Dec.
+
 - **Sidebar names on touch take up to three lines.** The 44 px row buttons leave a file or project name less
   width, so on a coarse pointer the name may wrap to three lines before it is cut, with the full name in the
   tooltip. A mouse keeps main's two lines. `test:trash` asserts three lines on touch and two otherwise.
@@ -37,15 +46,25 @@
 
 | Suite | Assertion | Proof on `main` 25bb2ff1 |
 | --- | --- | --- |
-| `test:responsive` | `responsive-ui-tests.ts:547`, the zoom after leaving Graph full screen is not restored | Same assertion on 25bb2ff1 (expected `matrix(1.00515, …)`, received `matrix(0.598185, …)`), after both 390 × 844 Neighborhood checks pass |
+| `test:responsive` | `responsive-ui-tests.ts:628` (`:547` before the 390 touch check was added), the zoom after leaving Graph full screen is not restored | Same assertion on 25bb2ff1 (expected `matrix(1.00515, …)`, received `matrix(0.598185, …)`), after both 390 × 844 Neighborhood checks pass |
 | `test:graph` | Neighborhood pane 458.6 px against a 480 px minimum | Same value in the 021 gate on `main` |
 | `test:lineage` | UBL first view over 2 s | Same assertion in the 021 gate on `main` |
+
+## Flaky suites inherited from `main`
+
+Each suite ran five times on each version, one worker, on the same machine after the journey.
+
+| Suite | Assertion that flakes | `main` 25bb2ff1 | Branch 9bae9113 |
+| --- | --- | --- | --- |
+| `test:admin` | The rollback "Dry-run result" region is not found in time | 4 of 5 failed | 1 of 5 failed |
+| `test:theme` | The first `.react-flow__edge-path` is still hidden | 1 of 5 failed | 1 of 5 failed |
 
 ## Clipping inherited from `main`
 
 | Place | What is clipped | Note |
 | --- | --- | --- |
 | Neighborhood walk trail at 390 px | The breadcrumb scrolls sideways and its start is hidden at the left edge | Clipped on `main` too; the touch-size Back and Forward buttons hide a few more characters. Wrapping the trail breaks `responsive-ui-tests.ts:459`. Left for a later fix, not 023 work. |
+| Neighborhood walk-trail chip at 390 px | The current concept's chip in the trail is cut at the right edge | Same cut on `main`; it scrolls with the trail above. Integrator, 1 Dec. |
 
 ## Whole-journey comparison
 

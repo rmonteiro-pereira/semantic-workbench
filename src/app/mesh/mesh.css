@@ -52,26 +52,9 @@
   scroll-margin-top: 3rem;
 }
 
-ul.mesh-import-list {
-  padding-inline-start: 1.25rem;
-  margin: 0;
-}
-
-.mesh-import-list li {
-  padding-block: 0.25rem;
-}
-
-.mesh-import-list li > div {
-  margin-top: 0.15rem;
-}
-
-.mesh-import-list li > button {
-  display: block;
-  margin-top: 0.4rem;
-}
-
-.mesh-import-list:empty {
-  display: none;
+/* The imports keep the panel's body text size, as they had before they became labelled records. */
+.mesh-import-list .record-list-records {
+  font-size: inherit;
 }
 
 .mesh-import-editor fieldset {
