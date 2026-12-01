@@ -124,7 +124,7 @@ export function ChangeGroup({ title, items, all, ...rowProps }: GroupProps) {
         <span>{title}</span>
         <small>{items.length}</small>
         {all && (
-          <button className="link" onClick={all.run} disabled={busy || !access.can('stage')}>
+          <button onClick={all.run} disabled={busy || !access.can('stage')}>
             {all.label}
           </button>
         )}

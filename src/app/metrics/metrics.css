@@ -1031,9 +1031,6 @@
   padding: 7px 11px;
   gap: 5px;
 }
-.kpi-edit {
-  background: var(--color-surface);
-}
 
 /* Keep the tabular list readable even with no detail selected on a wide monitor. */
 @media (min-width: 1920px) {
@@ -1078,15 +1075,7 @@
   margin-top: 5px;
   padding: 3px 9px;
   font-size: var(--text-small);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
   cursor: pointer;
-  white-space: nowrap;
-}
-.metrics-add-attributes:hover {
-  background: var(--color-surface-sunken);
 }
 .kpi-wizard input[readonly] {
   background: var(--color-surface-page);

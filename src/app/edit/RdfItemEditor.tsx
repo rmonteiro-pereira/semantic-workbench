@@ -199,7 +199,7 @@ export function RdfItemEditor({ doc, base, subject, label, kind, onClose, onSave
           {doc.path}
           {ok?.line ? ` · line ${ok.line}` : ''}
         </span>
-        <button type="button" className="link" onClick={() => onOpenSource(refusal?.line ?? ok?.line ?? 1)}>
+        <button type="button" onClick={() => onOpenSource(refusal?.line ?? ok?.line ?? 1)}>
           <FileCode size={13} />
           Open in Source
         </button>

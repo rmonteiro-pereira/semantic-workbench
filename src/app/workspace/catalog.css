@@ -32,7 +32,6 @@
   font-size: var(--text-small);
   padding: 4px 8px;
   gap: 4px;
-  background: var(--color-surface);
 }
 @media (min-width: 651px) and (hover: hover) and (pointer: fine) {
   /* Keeping the row in the layout keeps card heights steady when Edit appears. */

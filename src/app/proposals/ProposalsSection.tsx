@@ -46,7 +46,7 @@ export function ProposalsSection({ project, projects, version }: Props) {
     <section className="scm-group proposals" aria-label="Proposals">
       <h3>
         <span>Proposals</span>
-        <button className="link" disabled={!choices.length} onClick={() => setCreating(true)} title={choices.length ? undefined : 'You cannot edit any project of this repository.'}>
+        <button disabled={!choices.length} onClick={() => setCreating(true)} title={choices.length ? undefined : 'You cannot edit any project of this repository.'}>
           <Plus size={13} /> New proposal
         </button>
       </h3>

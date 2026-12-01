@@ -137,7 +137,9 @@ window with a fine pointer keeps its existing control sizes.
 
 Removal actions use `button.destructive`, which takes its outline and label from the danger
 tokens. A confirmation dialog uses the filled `button.danger` for the action that completes
-the removal.
+the removal. Plain buttons are secondary. Use one filled `button.primary` per area for its
+main action and reserve `button.link` for navigation inside text. Tree rows, graph controls and
+other selectable rows have presentation that identifies their role and state.
 
 ## White-labelling
 

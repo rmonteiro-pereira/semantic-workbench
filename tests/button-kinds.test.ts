@@ -10,7 +10,27 @@ const BUTTON_KINDS = new Set(['primary', 'danger', 'destructive', 'link']);
  * Button classes that are not actions in the hierarchy but rows, tree items or toggles, so they keep
  * their own look. Each entry says why; the list is reviewed in the hierarchy task.
  */
-const NOT_ACTION_LOOKS = new Map<string, string>();
+const NOT_ACTION_LOOKS = new Map<string, string>([
+  ['nav', 'Workspace navigation rows show the active view.'],
+  ['sidebar-row', 'Utility navigation shares the sidebar row treatment.'],
+  ['workspace-scrim', 'The drawer backdrop covers the workspace and dismisses the drawer.'],
+  ['document', 'File tree rows show selection and whether the file is valid.'],
+  ['project-toggle', 'Project tree rows show whether their files are expanded.'],
+  ['grouping-trigger', 'The graph grouping picker shows its current mode.'],
+  ['grouping-item', 'Graph option rows show the checked choice.'],
+  ['proposal-row', 'A proposal row selects a record to read.'],
+  ['scm-file', 'A changed-file row selects a diff to read.'],
+  ['scm-commit-row', 'A history row selects a commit to read.'],
+  ['commit-file', 'A commit dialog row selects the file shown in the diff.'],
+  ['kpi-badge', 'The metric count is a status badge on the graph node.'],
+  ['walk-button', 'An in-node control changes the neighborhood center.'],
+  ['expand-button', 'An in-node control expands or collapses neighbors.'],
+  ['lineage-card-title', 'The card title selects the asset on the canvas.'],
+  ['lineage-row', 'Column rows select path endpoints and show path membership.'],
+  ['lineage-more-button', 'The disclosure opens a canvas card’s list of columns.'],
+  ['lineage-finding', 'The alert marker represents a finding on the graph node.'],
+  ['lineage-walk-target', 'An in-node control changes the lineage center.'],
+]);
 
 /** A state such as selected, current or hover may change a button's look without being a new kind. */
 const STATE = /\[aria-(current|pressed|selected|expanded)|:(hover|focus|focus-visible|active|disabled)|\.is-|\.active|\.selected|\.chosen/;

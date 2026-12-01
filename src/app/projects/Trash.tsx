@@ -137,7 +137,6 @@ export function TrashDialog({
             <h3>Deleted files in {sections.otherFiles.find(item => item.project === project)!.projectName}</h3>
             <button
               type="button"
-              className="link"
               onClick={() => {
                 if (onSelectProject(project)) onClose();
               }}

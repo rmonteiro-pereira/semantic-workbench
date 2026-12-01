@@ -256,7 +256,7 @@
   font-size: var(--text-small);
   color: var(--color-text-secondary);
 }
-.scm-group h3 .link {
+.scm-group h3 button {
   margin-left: auto;
   text-transform: none;
   letter-spacing: 0;

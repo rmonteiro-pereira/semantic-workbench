@@ -43,17 +43,6 @@ dialog.validation-backdrop:has(.item-editor) {
   border-radius: 5px;
   padding: 2px 7px;
 }
-button.link {
-  border: 0;
-  background: none;
-  padding: 2px 4px;
-  color: var(--color-accent-text);
-  font-size: var(--text-small);
-  gap: 4px;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: underline;
-}
 .item-tabs {
   display: flex;
   gap: 3px;

@@ -53,9 +53,26 @@ targeted test green and the formatter applied. No task edits an existing test on
   `scm-remove-remote` and every other destructive look. Proof: a list of the classes replaced.
   The shared outline replaces `admin-remove`, `item-delete`, `row-delete`, `scm-remove-remote`,
   `agent-connection-revoke`, `settings-action-destructive` and `stale-overwrite`.
-- [ ] T012 [US4] Reduce the 53 screen-specific button classes to layout only, each mapped to primary,
+- [x] T012 [US4] Reduce the 53 screen-specific button classes to layout only, each mapped to primary,
   secondary, destructive or link-in-text; at most one primary per area. Proof: T004's test passes; a table
   of class to kind in this file.
+
+  | Class | Kind or role |
+  | --- | --- |
+  | `agent-connection-revoke`, `item-delete`, `row-action` / `row-delete`, `stale-overwrite` | Destructive. The row and editor classes keep placement. |
+  | `area-show-all`, `inspector-close`, `workspace-close` | Secondary |
+  | `git-banner-action` and the banner dismiss button | Secondary |
+  | `suggestions-count`, `kpi-edit`, `metrics-add-attributes`, `catalog-edit` | Secondary |
+  | `lineage-hops-list`, `lineage-path-toggle`, `lineage-path-action` | Secondary |
+  | `odcs-link`, including `fk`, and `odcs-lineage-link` | Secondary |
+  | `attribute-inherited`, `link-button` | Link in text |
+  | `nav`, `sidebar-row`, `workspace-scrim` | Sidebar navigation and drawer surface |
+  | `document`, including invalid files, and `project-toggle` | Project tree rows |
+  | `grouping-trigger`, `grouping-item` | Graph choice picker and option rows |
+  | `proposal-row`, `scm-file`, `scm-commit-row`, `commit-file` | Selectable list rows |
+  | `kpi-badge`, `walk-button`, `expand-button` | Neighborhood node affordances |
+  | `lineage-card-title`, `lineage-row`, `lineage-more-button`, `lineage-finding`, `lineage-walk-target` | Lineage node selection, disclosure and status controls |
+
 - [ ] T013 [US4] Disabled buttons: visible in light and dark, each with a hint of what enables it. Proof:
   captures of the four screens named by findings 47 and 54.
 

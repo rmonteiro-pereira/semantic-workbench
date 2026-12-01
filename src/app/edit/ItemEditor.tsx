@@ -317,7 +317,7 @@ export function ItemEditor({ doc, base, path, kind, projectDocs, choices, onClos
         <span>
           {doc.path} · line {fragment.line}
         </span>
-        <button type="button" className="link" onClick={() => onOpenSource(fragment.line)}>
+        <button type="button" onClick={() => onOpenSource(fragment.line)}>
           <FileCode size={13} />
           Open in Source
         </button>

@@ -89,7 +89,7 @@ export function ModelOverview(props: Props) {
       <p className="overview-grouping-note">
         Grouped by {inSentence(overview.groupingLabel)}, as in Graph.{' '}
         {canChangeInGraph && (
-          <button type="button" className="link-button" onClick={props.onOpenGraph}>
+          <button type="button" className="link" onClick={props.onOpenGraph}>
             Change in Graph
           </button>
         )}

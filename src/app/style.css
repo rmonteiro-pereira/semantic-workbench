@@ -104,6 +104,17 @@ button {
 button:hover {
   background: var(--color-surface-hover);
 }
+button.link {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  color: var(--color-accent-text);
+  font-size: var(--text-small);
+  gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+}
 /* A disabled button keeps a readable label: muted writing on a sunken fill, at least 3:1, instead
    of a faded copy of the enabled button. */
 button:disabled,
@@ -198,9 +209,7 @@ button[aria-disabled='true']:hover {
   padding: 12px 8px;
 }
 .document span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .chosen {
   background: var(--color-surface-sunken);
@@ -807,23 +816,16 @@ main {
   font-size: var(--text-small);
   color: var(--text-muted);
 }
-.overview-grouping-note .link-button {
-  border: 0;
-  background: none;
+.overview-grouping-note .link {
   padding: 0;
   font-size: inherit;
-  color: var(--color-accent-text);
-  text-decoration: underline;
 }
 .area-show-all {
   align-self: flex-start;
-  border: 0;
-  background: none;
   margin: 0 15px 10px;
   padding: 2px 0;
   font-size: var(--text-small);
   font-weight: 600;
-  color: var(--color-accent-text);
 }
 .area-entities {
   flex: 1 1 auto;
@@ -1033,12 +1035,9 @@ main {
 }
 
 .inspector-close {
-  border: 0;
-  background: none;
   padding: 0 3px;
   font-size: 18px;
   line-height: 1;
-  color: var(--text-muted);
 }
 @media (max-width: 1100px) {
 }
@@ -1675,7 +1674,6 @@ dialog.validation-backdrop:not([open]) {
   top: 15px;
   padding: 5px;
   z-index: 2;
-  background: var(--color-surface);
 }
 .workspace-sidebar .workspace-label {
   margin: 24px 8px 10px;
@@ -2089,9 +2087,7 @@ main > .status {
   color: var(--color-text);
 }
 .project-toggle span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   flex: 1;
   text-align: left;
 }
@@ -2157,15 +2153,10 @@ main > .status {
 }
 .git-banner .git-banner-action {
   flex: none;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  background: var(--color-surface);
   padding: 3px 9px;
   font-size: var(--text-small);
 }
 .git-banner button:not(.git-banner-action) {
-  border: 0;
-  background: transparent;
   padding: 0 4px;
   font-size: 16px;
   line-height: 1;
@@ -2276,9 +2267,6 @@ main > .status {
 .tree-row > .document span,
 .project-toggle span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tree-row:hover {
   background: var(--color-surface-hover);
@@ -3493,10 +3481,6 @@ main > .status {
   margin: 6px 0;
   padding: 7px 9px;
   font-size: var(--text-small);
-  color: var(--color-warning-text);
-  background: var(--color-warning-soft);
-  border: 1px solid var(--color-warning-border);
-  border-radius: 7px;
   text-align: left;
 }
 .suggestions-dialog .suggestion {
