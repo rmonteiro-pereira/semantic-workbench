@@ -1,4 +1,5 @@
 // Carries the resolved identity and policy snapshot from the access boundary to route handlers.
+import type { ReviewSettings } from '../../shared/proposals/promotion-readiness';
 import type { Action } from '../../shared/auth/actions';
 import type { AccessScope } from './authorize';
 import type { RemoteCredentials } from './remote-credentials';
@@ -40,9 +41,13 @@ export type AccessRequest = Request & {
   [requestPublicationRefusal]?: string;
   [requestPublication]?: { previous: string | null; commit: string | null };
   [requestProposal]?: ProposalAuditFacts;
+  [requestReviewSettings]?: (projects: string[], reviewers: string[]) => ReviewSettings;
 };
 /** Marks a publication whose browser confirmation included the mesh disclosure. */
 export const requestDisclosureShown = Symbol('requestDisclosureShown');
+
+/** Current review policy supplied by the operation boundary for every publication route. */
+export const requestReviewSettings = Symbol('requestReviewSettings');
 
 /** The completed publication attached by its route for the one request audit record. */
 export const requestPublication = Symbol('requestPublication');
@@ -86,11 +91,13 @@ export function attachIdentity(
     requestId: string;
     remote: RemoteCredentials | 'local';
     auditProjects?: Set<string> | null;
+    reviewSettings?: (projects: string[], reviewers: string[]) => ReviewSettings;
   },
 ): void {
   attachRequestSurface(request, caller);
   const attached = request as AccessRequest;
   attached[requestAccess] = context.scope;
+  attached[requestReviewSettings] = context.reviewSettings;
   attached[requestAuditId] = context.requestId;
   attached[requestSourceIp] ??= caller.sourceIp;
   attached[requestRemote] = context.remote;
@@ -131,7 +138,7 @@ export function requestReader(request: Request): Reader {
   const scope = requestScope(request);
   const { principal } = scope;
   if (principal.kind === 'local') return LOCAL_READER;
-  const reader = { view: scope.view(), owner: principal.id, verifiedEmail: principal.verifiedEmail, guard: guardFor(scope) };
+  const reader = { view: scope.view(), owner: principal.id, verifiedEmail: principal.verifiedEmail, reviewSettings: (request as AccessRequest)[requestReviewSettings], guard: guardFor(scope) };
   if (principal.kind !== 'person') return reader;
   // Only a person who may edit a project works in a copy of it; everyone else reads the
   // published state.

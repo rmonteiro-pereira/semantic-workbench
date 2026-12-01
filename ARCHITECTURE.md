@@ -246,7 +246,7 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   `shared/proposals/promotion-readiness.ts` keeps the latest verdict per eligible reviewer, counting approvals on the current head and unresolved objections across heads,
   excluding the author. `proposal-review-policy.ts` reads per-project `approvalsRequired` from the access
   configuration in `admin/projects.json` (default 1) and rechecks reviewer grants. Promotion evaluates
-  readiness inside the queued ref move; preview checks cannot authorize a later move. Local mode is exempt.
+  readiness inside the queued ref move. The shared publication guard also checks every newly included open proposal tip, including ancestors of the candidate commit; preview checks cannot authorize a later move. Local mode is exempt.
   `proposal-review-readiness.ts` supplies that decision to the detailed view, preview and queued move.
   `proposal-review-anchors.ts` uses the existing item comparison and committed-side reader to offer
   changed-item anchors. Thread reads resolve original anchors through address history at the proposal

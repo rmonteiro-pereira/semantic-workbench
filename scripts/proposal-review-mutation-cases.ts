@@ -3,6 +3,8 @@ import { createProposalContext } from '../src/server/projects/proposal-context';
 import type { ReviewEntry, ReviewVerdict } from '../src/shared/proposals/review';
 import type { promotionReadiness } from '../src/shared/proposals/promotion-readiness';
 import type { createPromotions } from '../src/server/projects/proposal-promotion';
+import type { requirePublicationReviews } from '../src/server/projects/proposal-review-readiness';
+import type { judgePublish } from '../src/server/projects/publishing';
 import type { proposalRequirements } from '../src/server/auth/proposal-access';
 
 function entry(author: string, verdict: ReviewVerdict = 'approve', head = 'tip', id = author): ReviewEntry {
@@ -61,8 +63,48 @@ async function queuedCases(create: typeof createPromotions) {
   await assert.rejects(service.promote('sales', 'proposal', { expectedTip: 'tip' }, caller as never), /changes-requested/);
 }
 
+async function publicationCases(check: typeof requirePublicationReviews) {
+  const record = { id: 'first', projects: ['sales'], createdBy: 'alice', status: 'open', base: 'base' };
+  let records = [record];
+  let reviews: ReviewEntry[] = [];
+  const ancestry = new Set(['tip:tip', 'tip:descendant']);
+  const deps = {
+    store: { read: () => records, reviews: { read: () => reviews } },
+    refs: { readTip: async () => 'tip' },
+    worktrees: { baseDir: () => 'repository' },
+    git: { isAncestor: async (_directory: string, from: string, to: string) => ancestry.has(from + ':' + to) },
+  };
+  const reader = { owner: 'dave', view: {}, reviewSettings: () => ({ approvalsRequired: 1, eligibleReviewers: ['bob'] }) };
+  const context = createProposalContext(deps as never);
+  await assert.rejects(check(context, 'repository', reader as never, { previous: 'base', next: 'tip' }), /independent/);
+  await assert.rejects(check(context, 'repository', reader as never, { previous: 'base', next: 'descendant' }), /independent/);
+  reviews = [{ ...entry('bob'), proposal: 'first' }];
+  await check(context, 'repository', reader as never, { previous: 'base', next: 'descendant' });
+  records = [record, { ...record, id: 'second' }];
+  await assert.rejects(check(context, 'repository', reader as never, { previous: 'base', next: 'descendant' }), /independent/);
+  records = [record];
+  reviews = [];
+  await check(context, 'repository', reader as never, { previous: 'tip', next: 'descendant' });
+  await check(context, 'repository', reader as never, { previous: 'base', next: 'unrelated' });
+}
+
+async function publicationGuardCases(judge: typeof judgePublish) {
+  const deps = {
+    repoOf: () => 'repository',
+    reviewPublication: async (_repository: string, _reader: unknown, previous: string | null, next: string) => {
+      assert.equal(previous, 'base');
+      assert.equal(next, 'tip');
+      throw new Error('Review gate refused');
+    },
+  };
+  const guard = judge(deps as never, {} as never, 'sales', {} as never);
+  await assert.rejects(guard('base', 'tip'), /Review gate refused/);
+}
+
 /** Runs focused semantic assertions against a candidate module, without browsers or network access. */
 export async function proposalReviewCases(loaded: Record<string, unknown>) {
+  if ('requirePublicationReviews' in loaded) return publicationCases(loaded.requirePublicationReviews as typeof requirePublicationReviews);
+  if ('judgePublish' in loaded) return publicationGuardCases(loaded.judgePublish as typeof judgePublish);
   if ('promotionReadiness' in loaded) return readinessCases(loaded.promotionReadiness as typeof promotionReadiness);
   if ('createPromotions' in loaded) return queuedCases(loaded.createPromotions as typeof createPromotions);
   const requirements = loaded.proposalRequirements as typeof proposalRequirements;

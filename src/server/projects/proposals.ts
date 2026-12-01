@@ -1,6 +1,8 @@
 // The proposal service of one workspace: it creates, lists and reads proposals, and composes the
 // operations that contribute to, promote, close and restore them. Every change runs inside the
 // repository's serialized queue, so two operations on one repository never interleave.
+import { requirePublicationReviews } from './proposal-review-readiness';
+import type { Reader } from './reader';
 import { deriveId, MAX_OPEN_PROPOSALS, ProposalInputError, validateName, type ProposalRecord, type ProposalSummary, type ProposalView } from '../../shared/proposals/proposal';
 import { BadRequestError, HiddenResourceError, ProposalRefusalError } from './errors';
 import { createProposalContext, type Mutation, type ProposalCaller, type ProposalDeps } from './proposal-context';
@@ -120,7 +122,18 @@ export function createProposals(deps: ProposalDeps) {
     return { path, from: record.base, to: tip, before: before.text, after: after.text, binary: before.binary || after.binary, beforeExists: !!beforeBytes, afterExists: !!afterBytes };
   }
 
-  return { create, list, read, diff, ...createProposalReviews(context), ...createContributions(context), ...createPromotions(context), ...createClosing(context), context };
+  return {
+    requirePublicationReviews: (repository: string, reader: Reader, previous: string | null, next: string) => requirePublicationReviews(context, repository, reader, { previous, next }),
+    create,
+    list,
+    read,
+    diff,
+    ...createProposalReviews(context),
+    ...createContributions(context),
+    ...createPromotions(context),
+    ...createClosing(context),
+    context,
+  };
 }
 
 /** The proposal service of one workspace. */

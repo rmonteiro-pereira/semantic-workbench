@@ -106,6 +106,9 @@ test('a proposal published by someone else cannot be closed', async () => {
   using fixture = await proposalFixture();
   const { sales } = fixture.projects;
   const { proposal, dave } = await contributedProposal(fixture);
+  const tip = (await fixture.ws.proposals.context.deps.refs.readTip(fixture.repository, proposal.id))!;
+  const reviewed = await fixture.bob().call(`/api/projects/${sales.slug}/proposals/${proposal.id}/verdicts`, 'POST', { expectedTip: tip, body: '', verdict: 'approve' });
+  expect(reviewed.status).toBe(201);
   // Dave's copy is on the contribution branch, so publishing it publishes the proposal's work.
   expect((await dave.call(`/api/projects/${sales.slug}/git/publish`, 'POST', {})).status).toBe(200);
   const refused = await act(dave, fixture, proposal.id, 'close');

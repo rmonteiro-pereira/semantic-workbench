@@ -1,4 +1,5 @@
 // Decides and executes operations through the same handler and durable audit path.
+import { requestProposalReviewSettings } from './proposal-review-policy';
 import { receiptReplay, type ReceiptReplay, type ReceiptReplayRequest } from './receipt-replay';
 import { executeOperation } from './operation-execution';
 import { operationClassifiers } from './operation-classifiers';
@@ -24,6 +25,7 @@ import { actorPseudonym, setRequestActor } from '../observability/request-contex
 import { auditDenial, agentRefusal } from './refusal';
 import { requestSurface } from './request-surface';
 import { routeTarget } from '../usage/usage-items';
+import type { AdminRepository } from './admin-repo';
 import type { UsageRecorder } from '../usage/usage-recorder';
 
 /** Dependencies needed to decide and execute authenticated operations. */
@@ -32,6 +34,9 @@ export type OperationBoundaryOptions = {
   access: AccessControl;
   audit: AuditLog;
   remoteCredentials?: RemoteCredentials;
+  /** The configured lifetime of refreshed reviewer membership. */
+  administration?: AdminRepository;
+  now?: () => number;
   /** Counts the items of successful counted answers; absent or no-op when counters are off. */
   usage?: UsageRecorder;
 };
@@ -144,7 +149,13 @@ export function createOperationBoundary(ws: Workspace, options: OperationBoundar
     const { request, requestId, caller, target } = input;
     const scope = access.forRequest(caller.principal, { sourceIp: caller.sourceIp });
     const projects = target.row.action === 'readAudit' ? auditScope(scope, ws) : undefined;
-    attachIdentity(request, caller, { scope, requestId, remote: options.remoteCredentials ?? 'local', auditProjects: projects });
+    attachIdentity(request, caller, {
+      scope,
+      requestId,
+      remote: options.remoteCredentials ?? 'local',
+      auditProjects: projects,
+      reviewSettings: (declared, reviewers) => requestProposalReviewSettings(ws, access, { projects: declared, reviewers }, { now: options.now, administration: options.administration }),
+    });
     setRequestActor(actorPseudonym(scope.principal));
     const trash = mode === 'server' ? trashLookup(ws, request) : undefined;
     const verdict = routeVerdict(scope, target.row, mode, {

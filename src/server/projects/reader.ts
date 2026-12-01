@@ -1,4 +1,5 @@
 // Carries an explicit read boundary through workspace services.
+import type { ReviewSettings } from '../../shared/proposals/promotion-readiness';
 import type { AccessView } from '../auth/authorize';
 import type { ContentGuard } from '../auth/guards';
 import type { CommitAuthor } from './git';
@@ -18,7 +19,7 @@ export type CopyAccess = {
  * published state.
  */
 export type Reader =
-  | { view: AccessView; owner: string; guard: ContentGuard; verifiedEmail?: string | null; copy?: CopyAccess }
+  | { view: AccessView; owner: string; guard: ContentGuard; verifiedEmail?: string | null; reviewSettings?: (projects: string[], reviewers: string[]) => ReviewSettings; copy?: CopyAccess }
   | { view: undefined; owner: undefined; guard?: undefined; copy?: undefined };
 /** Explicit authority for local workspace operations. */
 export const LOCAL_READER: Reader = Object.freeze({ view: undefined, owner: undefined });

@@ -13,6 +13,7 @@ import { createLocalPublication } from '../local-publication';
 import { judgePublish } from '../publishing';
 import { createWorkspaceProposals } from './proposals';
 import type { WorkingCopies } from '../working-copies';
+import type { Reader } from '../reader';
 import type { WorkspaceOptions } from '../workspace';
 
 /** Services used by the workspace publishing operations. */
@@ -39,8 +40,10 @@ type Context = {
 export function createWorkspacePublishing(context: Context) {
   const { layout, git, snapshots, projects, lock, projectsIn, repoOf, options, published, worktrees, localPublication, publication, copies, rescan, events, entry } = context;
   const dependents = createDependentsRegistry(layout.mesh, snapshots, projects, lock);
+  let proposals: ReturnType<typeof createWorkspaceProposals>;
   const meshPublishing = {
     snapshots,
+    reviewPublication: (repository: string, reader: Reader, previous: string | null, next: string) => proposals.requirePublicationReviews(repository, reader, previous, next),
     projectsIn,
     repoOf,
     repositoryOf: (project: string) => (projects().some(entry => entry.slug === project) ? repoOf(project) : null),
@@ -62,7 +65,7 @@ export function createWorkspacePublishing(context: Context) {
     rescan,
     emit: (e, d, tags) => events.emit(e, d, tags),
   });
-  const proposals = createWorkspaceProposals({
+  proposals = createWorkspaceProposals({
     layout,
     git,
     worktrees,

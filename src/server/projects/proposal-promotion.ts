@@ -1,6 +1,7 @@
 // Checking and promoting a proposal. Promotion moves the default branch to the proposal's tip through
 // the publication path, so it keeps publication's ordering, durable intent, compare-and-swap and
 // refresh of every project; this module adds the proposal's own bookkeeping around that one move.
+import type { Reader } from './reader';
 import { proposalReviewReadiness } from './proposal-review-readiness';
 import type { PromotionCheck, PromotionReason, ProposalRecord } from '../../shared/proposals/proposal';
 import { GuardedChangeError } from '../auth/guards';
@@ -11,6 +12,11 @@ import type { PublicationResult } from './publication';
 
 /** What the promoter reviewed. */
 export type PromotionRequest = { expectedTip: unknown };
+
+function reviewReader(caller: ProposalCaller): Reader {
+  if (!caller.reader.view) return caller.reader;
+  return { ...caller.reader, reviewSettings: caller.authority.reviewSettings ?? caller.reader.reviewSettings };
+}
 
 const SIZE_LIMIT_WORDS = /limit|too large|exceed/i;
 
@@ -54,16 +60,19 @@ export function createPromotions(context: ProposalContext) {
     if (!published) reasons.push('invalid');
     else if (!reasons.length) {
       try {
-        await deps.checkCandidate(slug, caller.reader, { previous: published, next: tip, paths: pathsBetween(repository) });
+        await deps.checkCandidate(slug, reviewReader(caller), { previous: published, next: tip, paths: pathsBetween(repository) });
       } catch (error) {
-        const mapped = reasonOf(error);
-        if (!mapped) throw error;
-        reasons.push(mapped.reason);
-        files.push(...mapped.files);
+        if (error instanceof ProposalApprovalError) reasons.push(...error.readiness.reasons);
+        else {
+          const mapped = reasonOf(error);
+          if (!mapped) throw error;
+          reasons.push(mapped.reason);
+          files.push(...mapped.files);
+        }
       }
     }
     reasons.push(...proposalReviewReadiness(context, caller, { repository, record, tip }).reasons);
-    return { ok: reasons.length === 0, reasons, files };
+    return { ok: reasons.length === 0, reasons: [...new Set(reasons)], files };
   }
 
   // Runs inside the repository queue once the default branch has moved: the record and the ref follow it.
@@ -91,7 +100,7 @@ export function createPromotions(context: ProposalContext) {
     if (record.projects.some(project => !known.has(project))) throw new ProposalRefusalError('missing-project', 'A project this proposal declares is no longer in the repository.');
     let result: PublicationResult;
     try {
-      result = await deps.promote(slug, caller.reader, {
+      result = await deps.promote(slug, reviewReader(caller), {
         tip,
         paths: pathsBetween(repository),
         before: async () => {

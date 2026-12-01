@@ -33,6 +33,8 @@ export type PublishingDeps = {
   repoOf: (slug: string) => string;
   projectsIn: (repo: string) => string[];
   publicationChanged: () => void;
+  /** Checks open proposals newly included by any publication entry point. */
+  reviewPublication?: (repository: string, reader: Reader, previous: string | null, next: string) => Promise<void>;
   /** Rescans one project of the published state and announces what changed. */
   rescan: (slug: string) => Promise<unknown>;
   emit: (event: string, data: unknown, tags: EventTags) => void;
@@ -47,10 +49,12 @@ export type PublishingDeps = {
  * comes from a copy or from the remote.
  */
 /** The publishing services the dependency checks of a publication read. */
-export type PublicationDependencyDeps = Pick<PublishingDeps, 'snapshots' | 'projectsIn' | 'repositoryOf' | 'repoOf'>;
+export type PublicationDependencyDeps = Pick<PublishingDeps, 'snapshots' | 'projectsIn' | 'repositoryOf' | 'repoOf' | 'reviewPublication'>;
 
+/** Judges review readiness, protected changes and dependencies at the shared publication boundary. */
 export function judgePublish(deps: PublicationDependencyDeps, place: Place, slug: string, reader: Reader, listPaths?: (previous: string | null, next: string) => Promise<string[]>) {
   const guard: PublicationGuard = async (previous, next) => {
+    await deps.reviewPublication?.(deps.repoOf(slug), reader, previous, next);
     if (reader.guard) {
       const changes = await place.scm.changesBetween(slug, previous, next, await listPaths?.(previous, next));
       reader.guard(changes, { operation: 'publish' });
