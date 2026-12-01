@@ -91,10 +91,11 @@ function AttributeRecords({ entries, removed = [], onOpenRemoved, annotationsFor
         <button type="button" aria-label={`Move ${entry.name} down`} disabled={!canEdit || position === ownNames.length - 1} onClick={() => onMove(entry.name, 'down')}>
           <ArrowDown size={12} />
         </button>
-        {branchControlFor?.(entry)}
         <button type="button" className="destructive" aria-label={`Remove ${entry.name}`} disabled={!canEdit} onClick={() => onRemove(entry.relationshipIndex, entry.name)}>
           <Trash2 size={12} />
         </button>
+        {/* The branch status and its action follow the row actions, so Remove stays with them. */}
+        {branchControlFor?.(entry)}
       </>
     );
   }

@@ -25,7 +25,8 @@ test('one line of the reading sentence is exactly as tall as the Name input, in 
   const fieldInput = declarations('src/app/edit/edit.css', `.item-fields ${TEXT_INPUT},\n.item-fields select`);
   const reading = declarations('src/app/attributes/attributes.css', '.item-fields .attribute-reading textarea');
   expect(reading.get('field-sizing')).toBe('content');
-  expect(reading.get('min-height')).toBe('0');
+  // No minimum beyond the touch-target floor, which every text field shares: 0 with a mouse, 44 px by touch.
+  expect(reading.get('min-block-size')).toBe('var(--touch-target)');
   expect(reading.get('margin-top')).toBe('0');
   // Inputs keep the browser's system face and normal line height, so the textarea names both.
   expect(reading.get('font-family')).toBe('system-ui, sans-serif');

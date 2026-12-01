@@ -95,7 +95,8 @@ dialog.validation-backdrop:has(.item-editor) {
 /* Text inputs and selects get the textarea's frame; without it the browser draws its own heavy inset border.
    Checkboxes, radios, ranges and colour pickers keep their native look. Only the frame changes, never the height:
    dialogs keep their own padding (.workbench-dialog input in style.css). */
-.item-fields input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']) {
+.item-fields input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+.item-fields select {
   border: 1px solid var(--color-border);
   border-radius: 5px;
 }
