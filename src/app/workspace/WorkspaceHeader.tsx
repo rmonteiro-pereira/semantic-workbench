@@ -38,6 +38,8 @@ type Props = {
   openStale: () => Promise<void>;
   setCommitting: React.Dispatch<React.SetStateAction<boolean>>;
   status: WorkspaceStatus | null;
+  /** A workspace page shown instead of a file, such as the glossary: its title and one line under it. The file actions are left out. */
+  page?: { title: string; subtitle: string };
 };
 /** Renders workspace header. */
 export const WorkspaceHeader = React.memo(function WorkspaceHeader({
@@ -62,6 +64,7 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
   openStale,
   setCommitting,
   status,
+  page,
 }: Props) {
   const access = useCapabilities(current?.project);
   const listRefreshedSinceSave = useListRefreshedSinceSave(saveStatus, projects);
@@ -154,28 +157,37 @@ export const WorkspaceHeader = React.memo(function WorkspaceHeader({
         >
           {renderWorkspaceToggleIcon()}
         </button>
-        <HeaderTitle
-          fileName={current?.filename ?? null}
-          tooltip={model?.name ?? current?.filename ?? ''}
-          projectName={projectName}
-          kind={model?.kind ?? 'ODCS + Apache Ossie'}
-          showMeta={!isPhone}
-          saveState={saveStateButton}
-        />
-        <HeaderActions
-          leadingStatus={isPhone ? saveStateButton : undefined}
-          newItems={canCreate ? newItems() : []}
-          newTitle="Create a new file or item"
-          newDisabled={canCreate ? false : 'Your role cannot create items here.'}
-          download={download}
-          exportTitle={exportTitle}
-          exportDisabled={!hasSource}
-          hasFile={!!current}
-          onCommitClick={handleCommitClick}
-          uncommittedFiles={uncommittedFiles}
-          commitDisabled={commitDisabled}
-          commitTitle={commitTitle}
-        />
+        {page ? (
+          <div className="workspace-title workspace-page-title">
+            <h1>{page.title}</h1>
+            <p>{page.subtitle}</p>
+          </div>
+        ) : (
+          <>
+            <HeaderTitle
+              fileName={current?.filename ?? null}
+              tooltip={model?.name ?? current?.filename ?? ''}
+              projectName={projectName}
+              kind={model?.kind ?? 'ODCS + Apache Ossie'}
+              showMeta={!isPhone}
+              saveState={saveStateButton}
+            />
+            <HeaderActions
+              leadingStatus={isPhone ? saveStateButton : undefined}
+              newItems={canCreate ? newItems() : []}
+              newTitle="Create a new file or item"
+              newDisabled={canCreate ? false : 'Your role cannot create items here.'}
+              download={download}
+              exportTitle={exportTitle}
+              exportDisabled={!hasSource}
+              hasFile={!!current}
+              onCommitClick={handleCommitClick}
+              uncommittedFiles={uncommittedFiles}
+              commitDisabled={commitDisabled}
+              commitTitle={commitTitle}
+            />
+          </>
+        )}
         <div className="header-group header-account" role="group" aria-label="Account">
           {personMenu}
         </div>

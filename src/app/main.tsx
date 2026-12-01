@@ -19,6 +19,8 @@ import { WorkspaceHeader } from './workspace/WorkspaceHeader';
 import { WorkspaceSidebar } from './workspace/WorkspaceSidebar';
 import { WorkspaceToolbar } from './workspace/WorkspaceToolbar';
 import { GitBanner } from './projects/GitBanner';
+import { GLOSSARY_HEADING, GlossaryPage } from './glossary/GlossaryPage';
+import { useGlossaryOpen } from './glossary/use-glossary-open';
 import { GitSetupProvider } from './scm/GitSetup';
 import { startBrowserReporting } from './observability/page-reporting';
 import { startUiProfiling, UiProfiler } from './observability/ui-profiling';
@@ -126,6 +128,8 @@ function App() {
   const exportSource = useStableHandler(download);
   const flushSave = useStableHandler(saving.autosave.flush);
   const openStale = useStableHandler(saving.openStale);
+  const glossaryShown = tab === 'glossary';
+  const openGlossaryTerm = useGlossaryOpen({ docs, current, entities: validationState.model?.entities, openDocument, setTab, selectEntity });
   const shellClassName = ['shell', sidebar.sidebarOpen ? 'workspace-open' : 'workspace-closed', sidebar.resizingSidebar && 'sidebar-resizing'].filter(Boolean).join(' ');
   const canvasClassName = [
     'canvas-row',
@@ -302,8 +306,9 @@ function App() {
             openStale={openStale}
             setCommitting={saving.setCommitting}
             status={status}
+            page={glossaryShown ? GLOSSARY_HEADING : undefined}
           />
-          {(!!current || !!source) && (
+          {!glossaryShown && (!!current || !!source) && (
             <WorkspaceToolbar
               tab={tab}
               isContract={lineageState.isContract}
@@ -320,132 +325,138 @@ function App() {
               search={search}
             />
           )}
-          <div ref={inspector.canvasRow} className={canvasClassName}>
-            <UiProfiler area="canvas">
-              <WorkspaceCanvas
-                loadExample={loadExample}
-                pageDetails={inspector.pageDetails}
+          {glossaryShown ? (
+            <GlossaryPage projects={projects} onOpen={openGlossaryTerm} />
+          ) : (
+            <>
+              <div ref={inspector.canvasRow} className={canvasClassName}>
+                <UiProfiler area="canvas">
+                  <WorkspaceCanvas
+                    loadExample={loadExample}
+                    pageDetails={inspector.pageDetails}
+                    tab={tab}
+                    isContract={lineageState.isContract}
+                    current={current}
+                    contractObject={lineageState.contractObject}
+                    model={validationState.model}
+                    docs={docs}
+                    setContractObject={lineageState.setContractObject}
+                    openInLineage={lineageState.openInLineage}
+                    continueInNeighborhood={lineageState.continueInNeighborhood}
+                    gitVersion={workspaceEvents.gitVersion}
+                    docText={itemEditing.docText}
+                    applySaved={itemEditing.applySaved}
+                    setMessage={setMessage}
+                    project={selectedProject}
+                    setGitBusy={saving.setGitBusy}
+                    autosave={saving.autosave}
+                    setCommitting={saving.setCommitting}
+                    projects={projects}
+                    source={source}
+                    historyPath={itemEditing.historyPath}
+                    refresh={refresh}
+                    docsRef={docsRef}
+                    openDocument={openDocument}
+                    setTab={setTab}
+                    kpiProject={metrics.kpiProject}
+                    kpis={metrics.kpis}
+                    kpiError={metrics.kpiError}
+                    kpiLoading={metrics.kpiLoading}
+                    selectedKpi={metrics.selectedKpi}
+                    setSelectedKpi={metrics.setSelectedKpi}
+                    kpiFilter={metrics.kpiFilter}
+                    setWizard={itemEditing.setWizard}
+                    editKpi={itemEditing.editKpi}
+                    editMappingItem={itemEditing.editMappingItem}
+                    commitImports={imports.commitImports}
+                    sample={sample}
+                    sourceEditor={sourceEditor}
+                    setSource={setSource}
+                    setEditorIssues={validationState.setEditorIssues}
+                    plainText={validationState.plainText}
+                    assumeOssieVersion={validationState.assumeOssieVersion}
+                    validateAsShippedVersion={validationState.validateAsShippedVersion}
+                    result={validationState.result}
+                    search={search}
+                    selectEntity={selectEntity}
+                    kpiBadges={metrics.kpiBadges}
+                    entityTarget={itemEditing.entityTarget}
+                    rdfTarget={itemEditing.rdfTarget}
+                    setEditing={itemEditing.setEditing}
+                    setRdfEditing={itemEditing.setRdfEditing}
+                    mappingId={lineageState.mappingId}
+                    mappingView={lineageState.mappingView}
+                    fullscreen={inspector.fullscreen}
+                    graphViewSwitch={lineageState.graphViewSwitch}
+                    lineage={lineageState.lineage}
+                    lineageCenterId={lineageState.lineageCenterId}
+                    lineageCenterChanged={lineageState.lineageCenterChanged}
+                    groupingOverview={groupingOverview}
+                    grouping={grouping}
+                    selected={selected}
+                    selectedEdge={selectedEdge}
+                    setSelectedEdge={setSelectedEdge}
+                    setSelected={setSelected}
+                    setSearch={setSearch}
+                    showNeighborhood={showNeighborhood}
+                    walk={walk}
+                    dispatchWalk={dispatchWalk}
+                    walkTo={walkNavigation.walkTo}
+                    setKpiFilter={metrics.setKpiFilter}
+                    crossFile={references.crossFile}
+                    crossTo={walkNavigation.crossTo}
+                    emptyProject={emptyProject}
+                    onImportInto={slug => setImporting({ project: slug })}
+                    onNewFileInto={setCreatingFile}
+                  />
+                </UiProfiler>
+                <UiProfiler area="details">
+                  <DetailsPanel
+                    inspectorVisible={inspector.inspectorVisible}
+                    pageDetails={inspector.pageDetails}
+                    entity={entity}
+                    relationship={references.relationship}
+                    setSelected={setSelected}
+                    setSelectedEdge={setSelectedEdge}
+                    activeGroup={references.activeGroup}
+                    selectedEdge={selectedEdge}
+                    relationshipTarget={itemEditing.relationshipTarget}
+                    rdfEdgeTarget={itemEditing.rdfEdgeTarget}
+                    setRdfEditing={itemEditing.setRdfEditing}
+                    source={source}
+                    setEditing={itemEditing.setEditing}
+                    setDeleting={itemEditing.setDeleting}
+                    model={validationState.model}
+                    setSource={setSource}
+                    current={current}
+                    setDefinition={setDefinition}
+                    showNeighborhood={showNeighborhood}
+                    rdfTarget={itemEditing.rdfTarget}
+                    setRdfDeleting={itemEditing.setRdfDeleting}
+                    entityTarget={itemEditing.entityTarget}
+                    setAdding={itemEditing.setAdding}
+                    relatedDocuments={references.relatedDocuments}
+                    openDocument={openDocument}
+                    sections={{ documentOf: itemEditing.documentOf, projectDocsOf: itemEditing.projectDocsOf, applySaved: itemEditing.applySaved }}
+                  />
+                </UiProfiler>
+              </div>
+              <StatusFooter
+                error={validationState.result.error}
+                hasSource={!!source}
+                hasDocument={!!current}
+                dirty={!!current && source !== current.source}
+                setShowValidation={setShowValidation}
+                issueCount={validationState.validation.issues.length}
+                validated={validationState.validated}
+                kind={validationState.model?.kind}
+                entityCount={validationState.model?.entities.length ?? 0}
+                relationshipCount={validationState.model?.edges.length ?? 0}
+                message={message}
                 tab={tab}
-                isContract={lineageState.isContract}
-                current={current}
-                contractObject={lineageState.contractObject}
-                model={validationState.model}
-                docs={docs}
-                setContractObject={lineageState.setContractObject}
-                openInLineage={lineageState.openInLineage}
-                continueInNeighborhood={lineageState.continueInNeighborhood}
-                gitVersion={workspaceEvents.gitVersion}
-                docText={itemEditing.docText}
-                applySaved={itemEditing.applySaved}
-                setMessage={setMessage}
-                project={selectedProject}
-                setGitBusy={saving.setGitBusy}
-                autosave={saving.autosave}
-                setCommitting={saving.setCommitting}
-                projects={projects}
-                source={source}
-                historyPath={itemEditing.historyPath}
-                refresh={refresh}
-                docsRef={docsRef}
-                openDocument={openDocument}
-                setTab={setTab}
-                kpiProject={metrics.kpiProject}
-                kpis={metrics.kpis}
-                kpiError={metrics.kpiError}
-                kpiLoading={metrics.kpiLoading}
-                selectedKpi={metrics.selectedKpi}
-                setSelectedKpi={metrics.setSelectedKpi}
-                kpiFilter={metrics.kpiFilter}
-                setWizard={itemEditing.setWizard}
-                editKpi={itemEditing.editKpi}
-                editMappingItem={itemEditing.editMappingItem}
-                commitImports={imports.commitImports}
-                sample={sample}
-                sourceEditor={sourceEditor}
-                setSource={setSource}
-                setEditorIssues={validationState.setEditorIssues}
-                plainText={validationState.plainText}
-                assumeOssieVersion={validationState.assumeOssieVersion}
-                validateAsShippedVersion={validationState.validateAsShippedVersion}
-                result={validationState.result}
-                search={search}
-                selectEntity={selectEntity}
-                kpiBadges={metrics.kpiBadges}
-                entityTarget={itemEditing.entityTarget}
-                rdfTarget={itemEditing.rdfTarget}
-                setEditing={itemEditing.setEditing}
-                setRdfEditing={itemEditing.setRdfEditing}
-                mappingId={lineageState.mappingId}
-                mappingView={lineageState.mappingView}
-                fullscreen={inspector.fullscreen}
-                graphViewSwitch={lineageState.graphViewSwitch}
-                lineage={lineageState.lineage}
-                lineageCenterId={lineageState.lineageCenterId}
-                lineageCenterChanged={lineageState.lineageCenterChanged}
-                groupingOverview={groupingOverview}
-                grouping={grouping}
-                selected={selected}
-                selectedEdge={selectedEdge}
-                setSelectedEdge={setSelectedEdge}
-                setSelected={setSelected}
-                setSearch={setSearch}
-                showNeighborhood={showNeighborhood}
-                walk={walk}
-                dispatchWalk={dispatchWalk}
-                walkTo={walkNavigation.walkTo}
-                setKpiFilter={metrics.setKpiFilter}
-                crossFile={references.crossFile}
-                crossTo={walkNavigation.crossTo}
-                emptyProject={emptyProject}
-                onImportInto={slug => setImporting({ project: slug })}
-                onNewFileInto={setCreatingFile}
               />
-            </UiProfiler>
-            <UiProfiler area="details">
-              <DetailsPanel
-                inspectorVisible={inspector.inspectorVisible}
-                pageDetails={inspector.pageDetails}
-                entity={entity}
-                relationship={references.relationship}
-                setSelected={setSelected}
-                setSelectedEdge={setSelectedEdge}
-                activeGroup={references.activeGroup}
-                selectedEdge={selectedEdge}
-                relationshipTarget={itemEditing.relationshipTarget}
-                rdfEdgeTarget={itemEditing.rdfEdgeTarget}
-                setRdfEditing={itemEditing.setRdfEditing}
-                source={source}
-                setEditing={itemEditing.setEditing}
-                setDeleting={itemEditing.setDeleting}
-                model={validationState.model}
-                setSource={setSource}
-                current={current}
-                setDefinition={setDefinition}
-                showNeighborhood={showNeighborhood}
-                rdfTarget={itemEditing.rdfTarget}
-                setRdfDeleting={itemEditing.setRdfDeleting}
-                entityTarget={itemEditing.entityTarget}
-                setAdding={itemEditing.setAdding}
-                relatedDocuments={references.relatedDocuments}
-                openDocument={openDocument}
-                sections={{ documentOf: itemEditing.documentOf, projectDocsOf: itemEditing.projectDocsOf, applySaved: itemEditing.applySaved }}
-              />
-            </UiProfiler>
-          </div>
-          <StatusFooter
-            error={validationState.result.error}
-            hasSource={!!source}
-            hasDocument={!!current}
-            dirty={!!current && source !== current.source}
-            setShowValidation={setShowValidation}
-            issueCount={validationState.validation.issues.length}
-            validated={validationState.validated}
-            kind={validationState.model?.kind}
-            entityCount={validationState.model?.entities.length ?? 0}
-            relationshipCount={validationState.model?.edges.length ?? 0}
-            message={message}
-            tab={tab}
-          />
+            </>
+          )}
         </main>
       </div>
     </GitSetupProvider>

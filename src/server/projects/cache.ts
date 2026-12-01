@@ -6,7 +6,7 @@ import type { GlossaryTerm } from '../../shared/glossary/term';
 import { GLOSSARY_SCHEMA, putGlossary } from './glossary-index';
 import type { Issue } from '../../shared/validation/diagnostics';
 /** Schema version required for the rebuildable SQLite cache. */
-export const CACHE_VERSION = 6;
+export const CACHE_VERSION = 7;
 /** The copy id of the published state, which local mode and Viewers read. */
 export const PUBLISHED_COPY = '';
 /** Indexed file metadata, validation status, visibility, and Git state. */

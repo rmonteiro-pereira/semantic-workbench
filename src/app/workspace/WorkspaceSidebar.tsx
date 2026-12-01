@@ -4,7 +4,7 @@ import { supportedImportFile } from './hooks/useImport';
 import { useCapabilities } from '../auth/Capabilities';
 import { useMe } from '../auth/useMe';
 import { useGitSetup } from '../scm/GitSetup';
-import { FileCode, GitBranch, Network, Trash2, Waypoints, X } from 'lucide-react';
+import { BookOpenText, FileCode, GitBranch, Network, Trash2, Waypoints, X } from 'lucide-react';
 import { BrandLogo } from '../brand/BrandContext';
 import React from 'react';
 import type { Doc, ProjectInfo, Suggestion } from '../projects/api';
@@ -114,6 +114,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
   const access = useCapabilities();
   const openGitSetup = useGitSetup();
   const [meshOpen, setMeshOpen] = React.useState(false);
+  const modelExplorerShown = tab !== 'scm' && tab !== 'source' && tab !== 'glossary';
   function handleButtonClick() {
     setTab('fullgraph');
     if (compact) closeWorkspace();
@@ -127,6 +128,12 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
   function handleButtonClick3() {
     setHistoryPath(undefined);
     setTab('scm');
+    if (compact) closeWorkspace();
+  }
+
+  // The glossary searches every readable project, so like Source control it is a page of the workspace, not a view of one file.
+  function openGlossary() {
+    setTab('glossary');
     if (compact) closeWorkspace();
   }
 
@@ -209,7 +216,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
         <div className="workspace-label" title={me?.mode === 'server' ? 'Project folders live on the shared server.' : 'Project folders live on this machine.'}>
           {me?.mode === 'server' ? 'SHARED WORKSPACE' : 'LOCAL WORKSPACE'}
         </div>
-        <button className={`nav${tab !== 'scm' && tab !== 'source' ? ' active' : ''}`} aria-current={tab !== 'scm' && tab !== 'source' ? 'page' : undefined} onClick={handleButtonClick}>
+        <button className={`nav${modelExplorerShown ? ' active' : ''}`} aria-current={modelExplorerShown ? 'page' : undefined} onClick={handleButtonClick}>
           <Network size={18} /> Model explorer
         </button>
         <button className={`nav${tab === 'source' ? ' active' : ''}`} aria-current={tab === 'source' ? 'page' : undefined} onClick={handleButtonClick2}>
@@ -230,6 +237,9 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
         </button>
         <button className="nav" aria-haspopup="dialog" onClick={openMesh}>
           <Waypoints size={18} /> Mesh
+        </button>
+        <button className={`nav${tab === 'glossary' ? ' active' : ''}`} aria-current={tab === 'glossary' ? 'page' : undefined} onClick={openGlossary}>
+          <BookOpenText size={18} /> Glossary
         </button>
         <div className="section-label">
           PROJECTS <span>{projects.length}</span>

@@ -32,6 +32,18 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* A workspace page's title and its line wrap instead of being cut, since nothing else shares the header with them. */
+.workspace-page-title h1 {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.workspace-page-title p {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+}
 /* With no file open the title is a prompt, not a name. */
 .workspace-title h1.no-file {
   color: var(--color-text-muted);

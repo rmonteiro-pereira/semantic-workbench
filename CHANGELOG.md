@@ -17,6 +17,9 @@ not configure a production deployment.
   full-text index for names, labels, synonyms and definitions. The glossary API supports
   case- and accent-insensitive Unicode search and alphabetical pages scoped to the reader's files
   and projects.
+- A **Glossary** page in the sidebar: one search across every readable project and mesh provider,
+  and an A to Z list with a letter bar when the search is empty. Filters by project, kind and
+  status; each term opens its file at the item.
 
 - Private endpoints enabled by default for Azure Files, Key Vault and the registry, with public
   access disabled, dedicated subnet parameters and private DNS or existing central DNS zones.

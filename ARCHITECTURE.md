@@ -90,6 +90,9 @@ The integration view shows what the application reads and contacts, and what it 
 - `src/shared/attributes/` owns the attribute rule, inheritance and display order over Ossie relationships.
 - `src/app/attributes/` renders and edits attribute rows and shows where value types are used.
 - `src/app/agent-context/` edits item context and labels the preview as working copy content.
+- `src/app/glossary/` draws the Glossary page: the search and A to Z list over the glossary API,
+  accent-insensitive marking of matched words (`search-text.ts`), and opening a term's file at its
+  item (`use-glossary-open.ts`).
 - `src/app/governance/` presents ontology and metric governance using the shared governance model.
 
 - `src/shared/core/address-kinds.ts` owns the versioned item-address kind registry and parent rules.
@@ -183,7 +186,8 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
 - `routes/item-addresses.ts` validates scoped locator requests and dispatches these services only after the shared
   operation boundary admits their inventoried HTTP or in-process twin; the route authorizes the target file before passing its reader.
 - Shared `grouping-addresses.ts` translates stable assignment keys while keeping renderer IDs at the UI boundary.
-- `src/shared/glossary/` extracts names, descriptions, labels and synonyms from parsed documents.
+- `src/shared/glossary/` extracts names, descriptions, labels and synonyms from parsed documents,
+  and `fold.ts` holds the one folding rule (case, accents, final sigma) the index and the page share.
   Structured terms use the item address registry, and named RDF resources use their IRIs.
 - `scanner.ts`, `cache.ts` and `watcher.ts` maintain derived models/findings and detect disk
   changes. `glossary-index.ts` stores terms and their full-text fields by content hash and

@@ -259,10 +259,11 @@ refetch the thread after an event. The audit record carries the entry identifier
 
 Each term has `name`, `kind`, `definition`, `status` (null when the item has none), `labels`,
 `synonyms`, `project`, `file` and `address`. `kind` and `status` narrow both requests to one stored
-value. On the alphabetical list, `from` (one letter or digit) starts the page at that letter and
-cannot be combined with `cursor`; `total` and `letters` count the terms and their first letters
-under the filter, and `kinds` and `statuses` list every value the caller's glossary holds, so a
-filter menu keeps its choices while a filter is on.
+value. On the alphabetical list, `from` (one character) starts the page at that letter and
+cannot be combined with `cursor`; `total` counts the terms under the filter and `letters` lists their
+first characters, lower case and without accents; `kinds` and `statuses` list every value the
+caller's glossary holds in the chosen project (or in all projects), whatever `kind` and `status`
+are, so a filter menu keeps its choices while a filter is on.
 
 Omit `project` to read across all projects visible to the caller. Search requires 1–256
 characters after trimming whitespace. Its `limit` defaults to 50 and accepts integers from 1 to
