@@ -2,9 +2,12 @@
 import { EyeOff, FileCode, Minus, Plus } from 'lucide-react';
 import type { useCapabilities } from '../auth/Capabilities';
 import type { GitChange } from '../projects/api';
+import { RowActions } from '../components/RecordList';
 import { IgnoreChooser } from './IgnoreChooser';
 
+/** The Git state that groups a set of changed files. */
 export type Group = 'conflicts' | 'staged' | 'changes';
+/** The selected diff and its group, which can share a path with another diff. */
 export type Selection = { path: string; group: Group } | null;
 
 const STATE: Record<string, string> = {
@@ -70,19 +73,20 @@ function ChangeRow({ gitChange, group, project, selected, ignoring, busy, access
           </em>
         )}
       </button>
-      <span className="scm-actions">
+      <RowActions className="scm-actions">
         {!gitChange.hidden && gitChange.project && !(group === 'staged' && gitChange.index === 'D') && gitChange.worktree !== 'D' && (
-          <button aria-label={`Open ${gitChange.path}`} title="Open in the editor" onClick={openInEditor}>
+          <button type="button" aria-label={`Open ${gitChange.path}`} title="Open in the editor" onClick={openInEditor}>
             <FileCode size={13} />
           </button>
         )}
         {group === 'changes' && !gitChange.outside && access.can('edit', gitChange.project ?? project) && (
-          <button aria-label={`Add ${gitChange.path} to .gitignore`} title="Add to .gitignore" onClick={() => onToggleIgnore(gitChange.path)}>
+          <button type="button" aria-label={`Add ${gitChange.path} to .gitignore`} title="Add to .gitignore" onClick={() => onToggleIgnore(gitChange.path)}>
             <EyeOff size={13} />
           </button>
         )}
         {group === 'staged' ? (
           <button
+            type="button"
             aria-label={`Unstage ${gitChange.path}`}
             title={access.control('stage').title ?? 'Unstage'}
             onClick={() => onStage(gitChange, false)}
@@ -92,6 +96,7 @@ function ChangeRow({ gitChange, group, project, selected, ignoring, busy, access
           </button>
         ) : (
           <button
+            type="button"
             aria-label={`Stage ${gitChange.path}`}
             title={access.control('stage').title ?? (group === 'conflicts' ? 'Mark as resolved (stage)' : 'Stage')}
             onClick={() => onStage(gitChange, true)}
@@ -100,7 +105,7 @@ function ChangeRow({ gitChange, group, project, selected, ignoring, busy, access
             <Plus size={13} />
           </button>
         )}
-      </span>
+      </RowActions>
       <span className={`scm-state s-${statusLetter === '?' ? 'u' : statusLetter.toLowerCase()}`} title={STATE[statusLetter] ?? statusLetter}>
         {statusLetter}
       </span>
@@ -115,6 +120,7 @@ type GroupProps = Omit<RowProps, 'gitChange'> & {
   all?: { label: string; run: () => void };
 };
 
+/** Lists changes with the actions available for each file. */
 export function ChangeGroup({ title, items, all, ...rowProps }: GroupProps) {
   if (items.length === 0) return null;
   const { busy, access, group } = rowProps;

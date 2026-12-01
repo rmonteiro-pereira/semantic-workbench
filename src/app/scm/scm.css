@@ -327,31 +327,14 @@
 .hidden-file .scm-name {
   color: var(--color-text-muted);
 }
-.scm-actions {
-  display: flex;
+.row-actions.scm-actions {
+  flex-wrap: nowrap;
   gap: 2px;
-  opacity: 0.55;
-}
-.scm-row:hover .scm-actions,
-.scm-row.selected .scm-actions,
-.scm-actions:focus-within {
-  opacity: 1;
-}
-@media (hover: none) {
-  .scm-actions {
-    opacity: 1;
-  }
 }
 .scm-actions button {
   padding: 4px;
-  border: 0;
-  background: none;
-  border-radius: 4px;
-  min-width: 26px;
-  min-height: 26px;
-}
-.scm-actions button:hover {
-  background: var(--color-accent-soft-strong);
+  min-width: max(26px, var(--touch-target));
+  min-height: max(26px, var(--touch-target));
 }
 .scm-state {
   font:

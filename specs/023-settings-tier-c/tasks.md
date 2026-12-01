@@ -82,7 +82,7 @@ targeted test green and the formatter applied. No task edits an existing test on
   attributes. Proof: their tests pass; 390 px reads as cards with no sideways scroll.
 - [x] T015 [US3] `RowActions` in the metrics table, contract properties, dataset tables, contract overview
   and model relationships. Proof: as T014; desktop tables keep their columns.
-- [ ] T016 [US3] Source-control change list: same action order and kinds in its compact rows. Proof:
+- [x] T016 [US3] Source-control change list: same action order and kinds in its compact rows. Proof:
   `test:scm` unchanged.
 
 ## Phase 5: Gate
