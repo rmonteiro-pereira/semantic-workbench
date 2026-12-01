@@ -40,6 +40,7 @@ test('the Approver role is built in and custom roles may select proposal approva
   await expect(roles.getByRole('region', { name: 'Approver', exact: true })).toContainText('Built-in role');
   await roles.getByRole('region', { name: 'Viewer', exact: true }).getByRole('button', { name: 'Duplicate as custom role' }).click();
   const permission = page.getByRole('region', { name: 'New role', exact: true }).getByRole('checkbox', { name: 'Approve proposal', exact: true });
+  expect((await permission.locator('..').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await permission.check();
   await expect(permission).toBeChecked();
   await page.close();

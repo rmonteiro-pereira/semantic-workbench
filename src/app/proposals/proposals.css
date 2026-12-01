@@ -181,3 +181,7 @@
   min-width: 0;
   max-width: 100%;
 }
+
+.workbench-dialog .dialog-footer button.proposal-promote {
+  min-height: var(--size-touch-target);
+}

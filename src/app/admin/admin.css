@@ -629,3 +629,7 @@
 .admin-scope input.project-approvals {
   min-height: var(--size-touch-target);
 }
+
+.admin-scope .role-actions label:has(> input[aria-describedby='action-id-approveProposal']) {
+  min-height: var(--size-touch-target);
+}

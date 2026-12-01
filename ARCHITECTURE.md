@@ -247,6 +247,7 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   excluding the author. `proposal-review-policy.ts` reads per-project `approvalsRequired` from the access
   configuration in `admin/projects.json` (default 1) and rechecks reviewer grants. Promotion evaluates
   readiness inside the queued ref move; preview checks cannot authorize a later move. Local mode is exempt.
+  `proposal-review-readiness.ts` supplies that decision to the detailed view, preview and queued move.
   `proposal-review-anchors.ts` uses the existing item comparison and committed-side reader to offer
   changed-item anchors. Thread reads resolve original anchors through address history at the proposal
   head, preserving comments across recorded renames and moves without consulting a reviewer’s own copy. A failed ref transaction checks the expected refs again.
@@ -669,8 +670,11 @@ the bundle outside the source trees.
 1. Create registers a proposal ref at the published commit; Work on it gives the caller `work/<handle>.<id>`.
 2. Contribute checks the tip is not stale, the branch descends from it, the declared-project scope,
    per-path `edit` and the content guards, then moves the ref by compare-and-swap.
-3. Promote dry-runs publication, then fast-forwards the default branch through the shared publication
-   path. A tip inside published history reads as promoted.
+3. The proposal detail and promotion preview use the same review readiness calculation. A passing
+   preview belongs to the displayed head and is invalidated by a newer proposal event.
+4. Promote checks current review authority and thresholds inside the repository queue, then
+   fast-forwards the default branch through the shared publication path. A tip inside published
+   history reads as promoted.
 
 Startup persists recovered promotion outcomes and their expected tips before removing any
 open refs. Later startups retry a promoted proposal's cleanup only when its open ref still

@@ -1,13 +1,13 @@
 // One proposal in a dialog: its status and projects, the files it changes, the actions the person's
 // authority allows, and the promotion check that must pass before it is published.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { Modal } from '../projects/Modal';
 import type { PromotionCheck as CheckResult, ProposalView } from '../../shared/proposals/proposal';
 import { proposals } from './api';
 import { PromotionCheck } from './PromotionCheck';
 import { ProposalReview } from './ProposalReview';
 import { ProposalChanges } from './ProposalChanges';
-import { CONFINEMENT_NOTE, STATUS_LABEL, behindLine, problemText } from './proposal-wording';
+import { CONFINEMENT_NOTE, REASON_TEXT, STATUS_LABEL, behindLine, problemText } from './proposal-wording';
 
 type Props = { project: string; id: string; version: number; onClose: () => void; onChanged: () => void };
 
@@ -31,15 +31,16 @@ function useProposal(project: string, id: string, version: number) {
 
 /** Shows a proposal and the actions its status and the person's authority allow. */
 export function ProposalDetail({ project, id, version, onClose, onChanged }: Props) {
+  const reasonId = useId();
   const { view, failure, reload } = useProposal(project, id, version);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [check, setCheck] = useState<{ tip: string; result: CheckResult } | null>(null);
+  const [check, setCheck] = useState<{ tip: string; version: number; result: CheckResult } | null>(null);
   const names = new Map(view?.projects.map(item => [item.slug, item.name]));
   const projectName = (slug: string) => names.get(slug) ?? slug;
   // Runs one operation, then reloads: a refusal is shown and the proposal is read again so a stale view heals.
-  async function run(operation: () => Promise<string | void>) {
+  async function run(operation: () => Promise<string | void>, changed = true) {
     setBusy(true);
     setProblem(null);
     setNotice(null);
@@ -50,7 +51,7 @@ export function ProposalDetail({ project, id, version, onClose, onChanged }: Pro
       setProblem(problemText(error));
     }
     await reload();
-    onChanged();
+    if (changed) onChanged();
     setBusy(false);
   }
   function reviewChanged() {
@@ -72,22 +73,28 @@ export function ProposalDetail({ project, id, version, onClose, onChanged }: Pro
     );
   }
   const tip = view.tip ?? '';
-  const checked = check?.tip === tip ? check.result : null;
+  const checked = check?.tip === tip && check.version === version ? check.result : null;
   const open = view.status === 'open';
   const promotable = open && view.may.promote;
+  const review = view.reviewReadiness;
+  const reviewBlocked = review?.ok === false;
+  const shownCheck = reviewBlocked ? { ok: false, reasons: [...new Set([...(checked?.reasons ?? []), ...review.reasons])], files: checked?.files ?? [] } : checked;
+  const firstReason = reviewBlocked ? review.reasons[0] : checked?.reasons[0];
+  const reason = firstReason ? REASON_TEXT[firstReason] : 'Check the promotion before publishing.';
+  const promoteProposal = () => void run(async () => void (await proposals.promote(project, id, tip)));
   const workOnProposal = () => run(async () => `Now on ${(await proposals.work(project, id)).branch}.`);
-  const checkPromotion = () => run(async () => void setCheck({ tip, result: await proposals.check(project, id, tip) }));
+  const checkPromotion = () => run(async () => void setCheck({ tip, version, result: await proposals.check(project, id, tip) }), false);
   return (
     <Modal
       title={view.name}
       size="wide"
       onCancel={onClose}
-      footerNote={promotable && !checked?.ok ? 'Check the promotion before publishing.' : undefined}
+      footerNote={promotable && (reviewBlocked || !checked?.ok) ? reason : undefined}
       footer={
         <>
           <button onClick={onClose}>Done</button>
           {promotable && (
-            <button className="primary" disabled={busy || !checked?.ok} onClick={() => void run(async () => void (await proposals.promote(project, id, tip)))}>
+            <button className="primary proposal-promote" disabled={busy || reviewBlocked || !checked?.ok} aria-describedby={reasonId} onClick={promoteProposal}>
               Promote proposal
             </button>
           )}
@@ -153,7 +160,15 @@ export function ProposalDetail({ project, id, version, onClose, onChanged }: Pro
             {problem}
           </p>
         )}
-        {checked && <PromotionCheck result={checked} />}
+        {review && (
+          <p>
+            Independent approvals: {review.approvals} of {review.required} required.
+          </p>
+        )}
+        <div id={reasonId}>
+          {shownCheck && <PromotionCheck result={shownCheck} />}
+          {!shownCheck && promotable && <p className="scm-empty">{reason}</p>}
+        </div>
         {!failure && <ProposalReview project={project} view={view} version={version} onChanged={reviewChanged} />}
         <ProposalChanges project={project} id={id} changes={view.changes} projectName={projectName} />
       </div>

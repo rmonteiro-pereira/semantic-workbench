@@ -313,6 +313,10 @@ for changes blocks promotion until that reviewer approves. An Admin can change t
 in **Projects → Required independent approvals**; 0 permits promotion without review. Changes to the
 count are audited. Local mode has no approval requirement.
 
+The proposal shows the number of independent approvals and each missing review requirement before
+you check promotion. **Promote proposal** stays disabled while review is missing or changes were
+requested. After reviewers resolve those requirements, use **Check promotion** before publishing.
+A new proposal event invalidates an earlier passing check, even when the head commit is unchanged.
 
 Push, Sync and Push default send only commits in the published default branch’s history. The
 destination must be outside `work/`, `proposal/` and `refs/workbench/`. To send new changes, publish

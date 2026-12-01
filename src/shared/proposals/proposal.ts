@@ -1,4 +1,4 @@
-import type { ApprovalReason } from './promotion-readiness';
+import type { ApprovalReason, PromotionReadiness } from './promotion-readiness';
 // What a shared proposal is: the durable record, the view a reader receives, the rules for its name
 // and identifier, and how its status follows from the record and the Git refs. Pure, no I/O.
 
@@ -141,6 +141,8 @@ export type ProposalSummary = {
 
 /** What one reader receives about one proposal. */
 export type ProposalView = ProposalSummary & {
+  /** Current independent approvals and the requirements still missing. */
+  reviewReadiness?: PromotionReadiness;
   /** Review permissions are separate from contribution and publication authority. */
   reviewPermissions?: { comment: boolean; verdict: boolean };
   createdBy?: string;

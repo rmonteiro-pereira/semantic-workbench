@@ -1,7 +1,7 @@
 // Checking and promoting a proposal. Promotion moves the default branch to the proposal's tip through
 // the publication path, so it keeps publication's ordering, durable intent, compare-and-swap and
 // refresh of every project; this module adds the proposal's own bookkeeping around that one move.
-import { promotionReadiness } from '../../shared/proposals/promotion-readiness';
+import { proposalReviewReadiness } from './proposal-review-readiness';
 import type { PromotionCheck, PromotionReason, ProposalRecord } from '../../shared/proposals/proposal';
 import { GuardedChangeError } from '../auth/guards';
 import { BadRequestError, NotFastForwardError, ProposalApprovalError, ProposalRefusalError, SnapshotUnreadableError } from './errors';
@@ -33,13 +33,6 @@ export function createPromotions(context: ProposalContext) {
     return (await refs.changedPaths(repository, previous, next)).map(change => change.path);
   };
 
-  function readiness(repository: string, record: ProposalRecord, tip: string, caller: ProposalCaller) {
-    const verdicts = store.reviews.read(repository).filter(entry => entry.proposal === record.id && entry.verdict);
-    const reviewers = [...new Set(verdicts.map(entry => entry.author.id))];
-    const settings = caller.authority.reviewSettings?.(record.projects, reviewers) ?? { approvalsRequired: 1, eligibleReviewers: [] };
-    return promotionReadiness({ createdBy: record.createdBy, tip }, verdicts, { ...settings, local: !caller.reader.view });
-  }
-
   async function check(slug: string, id: string, request: { expectedTip?: unknown }, caller: ProposalCaller): Promise<PromotionCheck> {
     const { repository, record } = context.find(slug, id, caller);
     const facts = await context.facts(repository, record);
@@ -69,7 +62,7 @@ export function createPromotions(context: ProposalContext) {
         files.push(...mapped.files);
       }
     }
-    reasons.push(...readiness(repository, record, tip, caller).reasons);
+    reasons.push(...proposalReviewReadiness(context, caller, { repository, record, tip }).reasons);
     return { ok: reasons.length === 0, reasons, files };
   }
 
@@ -105,7 +98,7 @@ export function createPromotions(context: ProposalContext) {
           const current = store.read(repository).find(candidate => candidate.id === id);
           if (!current || (await context.openTip(repository, current)) !== expectedTip)
             throw new ProposalRefusalError('stale-tip', 'Someone changed this proposal after you reviewed it. Review it again.');
-          const review = readiness(repository, current, expectedTip, caller);
+          const review = proposalReviewReadiness(context, caller, { repository, record: current, tip: expectedTip });
           if (!review.ok) throw new ProposalApprovalError(review);
         },
         after: settle(repository, record, tip, caller),

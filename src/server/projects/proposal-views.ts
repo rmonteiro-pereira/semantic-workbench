@@ -1,6 +1,7 @@
 // Builds what a reader receives about a proposal: the standing derived from the record and the refs,
 // the declared projects they may read, the files changed in those projects, and the actions their
 // authority allows. Nothing here writes.
+import { proposalReviewReadiness } from './proposal-review-readiness';
 import { contributionBranch } from '../../shared/proposals/contribution-branch';
 import { ownerOfPath } from '../../shared/proposals/contribution-scope';
 import {
@@ -111,8 +112,9 @@ export async function describeProposal(context: ProposalContext, caller: Proposa
   const summary = await summarizeProposal(context, caller, repository, record, refs);
   if (!summary) throw new HiddenResourceError();
   const reviewPermissions = { comment: summary.status === 'open', verdict: summary.status === 'open' && caller.authority.allows('verdict', await context.facts(repository, record)) };
-  const reviewed = { ...summary, createdBy: record.createdBy, reviewPermissions };
   const tip = summary.tip;
+  const reviewReadiness = tip ? proposalReviewReadiness(context, caller, { repository, record, tip }) : undefined;
+  const reviewed = { ...summary, createdBy: record.createdBy, reviewPermissions, reviewReadiness };
   if (!tip) return { ...reviewed, behindPublished: 0, changes: [], mine: null };
   const behindPublished = refs.published ? await context.deps.refs.behind(repository, tip, refs.published) : 0;
   const mine = summary.status === 'open' ? await myContribution(context, caller, repository, record, tip) : null;
