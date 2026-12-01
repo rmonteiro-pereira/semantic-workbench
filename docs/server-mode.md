@@ -254,8 +254,15 @@ refetch the thread after an event. The audit record carries the entry identifier
 
 | Request | Result |
 | --- | --- |
-| `GET /api/glossary/search?q=receita+liquida&project=sales&limit=50` | `{ terms }` with case- and accent-insensitive matches, exact names first. |
-| `GET /api/glossary/terms?project=sales&cursor=…` | `{ terms, cursor }` in alphabetical order, up to 50 terms per page. |
+| `GET /api/glossary/search?q=receita+liquida&project=sales&kind=metric&status=approved&limit=50` | `{ terms }` with case- and accent-insensitive matches, exact names first. |
+| `GET /api/glossary/terms?project=sales&kind=metric&status=approved&from=r&cursor=…` | `{ terms, cursor, total, letters, kinds, statuses }` in alphabetical order, up to 50 terms per page. |
+
+Each term has `name`, `kind`, `definition`, `status` (null when the item has none), `labels`,
+`synonyms`, `project`, `file` and `address`. `kind` and `status` narrow both requests to one stored
+value. On the alphabetical list, `from` (one letter or digit) starts the page at that letter and
+cannot be combined with `cursor`; `total` and `letters` count the terms and their first letters
+under the filter, and `kinds` and `statuses` list every value the caller's glossary holds, so a
+filter menu keeps its choices while a filter is on.
 
 Omit `project` to read across all projects visible to the caller. Search requires 1–256
 characters after trimming whitespace. Its `limit` defaults to 50 and accepts integers from 1 to

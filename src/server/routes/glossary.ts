@@ -31,6 +31,24 @@ function readCursor(value: string | null): GlossaryCursor | undefined {
   return [project, file, hash, ordinal];
 }
 
+/** An optional filter value: absent, or a short text naming one kind or status. */
+function readFilterValue(value: string | null, name: string): string | undefined {
+  if (value === null) return undefined;
+  if (!value || value.length > 100) throw new BadRequestError(`Glossary ${name} must contain 1 to 100 characters.`);
+  return value;
+}
+
+function readFilter(parameters: URLSearchParams) {
+  return { kind: readFilterValue(parameters.get('kind'), 'kind'), status: readFilterValue(parameters.get('status'), 'status') };
+}
+
+/** The letter an alphabetical page starts at: one letter or digit. */
+function readLetter(value: string | null): string | undefined {
+  if (value === null) return undefined;
+  if (!/^[\p{L}\p{N}]$/u.test(value)) throw new BadRequestError('Glossary from must be one letter or digit.');
+  return value;
+}
+
 /** Serves search and alphabetical pages from the caller's file index. */
 export const glossaryRoutes: Route = (workspace, request, url) => {
   if (request.method !== 'GET' || (url.pathname !== SEARCH && url.pathname !== TERMS)) return null;
@@ -42,10 +60,13 @@ export const glossaryRoutes: Route = (workspace, request, url) => {
     const query = parameters.get('q')?.trim();
     if (!query || query.length > 256) throw new BadRequestError('Glossary query must contain 1 to 256 characters.');
     const limit = readLimit(parameters.get('limit'));
-    return Response.json(createGlossary(workspace, reader, project).search(query, limit), { headers });
+    return Response.json(createGlossary(workspace, reader, project).search(query, limit, readFilter(parameters)), { headers });
   }
 
-  const cursor = readCursor(parameters.get('cursor'));
-  const { terms, next } = createGlossary(workspace, reader, project).list(PAGE_SIZE, cursor);
-  return Response.json({ terms, cursor: next && Buffer.from(JSON.stringify(next)).toString('base64url') }, { headers });
+  const start = { cursor: readCursor(parameters.get('cursor')), letter: readLetter(parameters.get('from')) };
+  if (start.cursor && start.letter) throw new BadRequestError('Glossary cursor and from cannot be combined.');
+  const filter = readFilter(parameters);
+  const glossary = createGlossary(workspace, reader, project);
+  const { terms, next } = glossary.list(PAGE_SIZE, start, filter);
+  return Response.json({ terms, cursor: next && Buffer.from(JSON.stringify(next)).toString('base64url'), ...glossary.overview(filter) }, { headers });
 };
