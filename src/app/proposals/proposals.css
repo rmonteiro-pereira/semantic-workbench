@@ -18,6 +18,33 @@
   background: var(--color-surface-sunken);
   color: var(--color-text-secondary);
 }
+.proposal-list .proposal-status {
+  display: inline-block;
+  overflow-wrap: normal;
+}
+/* The changes pane is narrow even when the window has room for a desktop table. */
+@media (min-width: 601px) {
+  .proposal-list .record-list-records {
+    table-layout: fixed;
+  }
+  .proposal-list :is(th, td) {
+    padding-inline: 2px;
+  }
+  .proposal-list th {
+    overflow-wrap: anywhere;
+  }
+  .proposal-list th:first-child {
+    width: 30%;
+  }
+  .proposal-list th:nth-child(4) {
+    width: 27%;
+  }
+  .proposal-list .proposal-row {
+    padding-inline: 4px;
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
 .proposal-status.status-open {
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
