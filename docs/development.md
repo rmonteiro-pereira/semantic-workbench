@@ -340,6 +340,12 @@ browser component tests and `scripts/proposals-browser-check.ts`. The `proposals
 (`scripts/proposals-mutants.ts`) runs under `bun run test:mutation`. The restore-limit case allows ten seconds to
 create every filler proposal before asserting the same limit refusal.
 
+The Glossary page has `bun run test:glossary` (`scripts/glossary-browser-check.ts`), next to the unit and route tests
+`tests/glossary-*.test.ts(x)`. It runs one real search over an isolated workspace and opens the result. Then it answers the
+glossary routes from a fixed set of terms to check that a late "Show more terms" answer never replaces a newer filter, that
+a term whose file is gone shows an alert, and that no text is cut in the search, A to Z and no-results states at 1440, 768
+and 390 px in light and dark. Set `SW_BASE_URL` to a running frontend; screenshots go to `SW_SCREENSHOT_DIR`.
+
 Do not remove a failed assertion, increase its budget or exclude an error to make a release pass.
 Use a targeted reproducer, preserve failure evidence and rerun on the corrected frozen state.
 Important current limits include 30 ms mean editor keystroke time, 500 ms finding latency and
