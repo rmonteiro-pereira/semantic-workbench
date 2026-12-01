@@ -246,7 +246,10 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   `shared/proposals/promotion-readiness.ts` counts the latest verdict per eligible reviewer on the current head,
   excluding the author. `proposal-review-policy.ts` reads per-project `approvalsRequired` from the access
   configuration in `admin/projects.json` (default 1) and rechecks reviewer grants. Promotion evaluates
-  readiness inside the queued ref move; preview checks cannot authorize a later move. Local mode is exempt. A failed ref transaction checks the expected refs again.
+  readiness inside the queued ref move; preview checks cannot authorize a later move. Local mode is exempt.
+  `proposal-review-anchors.ts` uses the existing item comparison and committed-side reader to offer
+  changed-item anchors. Thread reads resolve original anchors through address history at the proposal
+  head, preserving comments across recorded renames and moves without consulting a reviewer’s own copy. A failed ref transaction checks the expected refs again.
   A mismatch is stale state, while a storage failure returns a generic operation error.
   `proposals.ts` creates, lists and views; `proposal-contribution.ts`,
   `proposal-promotion.ts` (also startup recovery) and `proposal-closing.ts` do the rest, all inside the

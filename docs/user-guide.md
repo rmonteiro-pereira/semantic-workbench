@@ -300,6 +300,20 @@ the copy and try again. Stewards
 and Admins use **Check**, **Promote**, **Close proposal** and **Restore**. A repository holds up to 50
 open proposals, and a name has up to 80 characters. Local mode has no proposals.
 
+The **Review** section holds comments and verdicts. Anyone who may read the proposal may comment;
+**Comment on** chooses the whole proposal or a changed item. Item comments keep their original
+address and follow recorded renames and moves in the proposal. Everyone reading the same proposal
+sees new comments and verdicts without reopening it. Earlier verdicts remain visible with a warning
+when the proposal changes.
+
+Stewards, Admins and people with the **Approver** role may **Approve proposal** or **Request changes**.
+Approver also has read access, without permission to edit, commit or publish. Approval normally needs
+a person other than the proposal’s author and must apply to the current revision. A current request
+for changes blocks promotion until that reviewer approves. An Admin can change the required count
+in **Projects → Required independent approvals**; 0 permits promotion without review. Changes to the
+count are audited. Local mode has no approval requirement.
+
+
 Push, Sync and Push default send only commits in the published default branch’s history. The
 destination must be outside `work/`, `proposal/` and `refs/workbench/`. To send new changes, publish
 first, then use **Push default**. Sync checks before pulling and checks the resulting commit again

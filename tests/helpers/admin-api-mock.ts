@@ -46,7 +46,7 @@ const roles = {
   version: VERSION,
   builtIn: builtin.roles,
   custom: [metricReviewer],
-  actions: ['read', 'export', 'history', 'edit', 'approveMetric', 'publish', 'push', 'admin'],
+  actions: ['read', 'export', 'history', 'edit', 'approveMetric', 'approveProposal', 'publish', 'push', 'admin'],
   conditions: ['branch', 'path', 'docType', 'maxLevel'],
   usage: {
     r_metricreviewer: { grants: 1, people: 1 },

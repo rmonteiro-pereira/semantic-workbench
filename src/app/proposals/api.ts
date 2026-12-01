@@ -1,4 +1,5 @@
 // The browser's typed client for the shared proposal routes of one project's repository.
+import type { ReviewAnchor, ReviewThreadEntry, ReviewVerdict } from '../../shared/proposals/review';
 import { apiFetch } from '../projects/api';
 import type { PromotionCheck, ProposalSummary, ProposalView } from '../../shared/proposals/proposal';
 
@@ -44,6 +45,12 @@ async function copyPosition(project: string) {
 
 /** Proposal operations of one project's repository. */
 export const proposals = {
+  thread: async (project: string, id: string) => answer<ReviewThreadEntry[]>(await apiFetch(`${base(project, id)}/thread`)),
+  reviewAnchors: async (project: string, id: string) => answer<ReviewAnchor[]>(await apiFetch(`${base(project, id)}/review-anchors`)),
+  comment: async (project: string, id: string, expectedTip: string, body: string, anchor?: string) =>
+    answer<ReviewThreadEntry>(await apiFetch(`${base(project, id)}/comments`, post({ expectedTip, body, ...(anchor ? { anchor } : {}) }))),
+  verdict: async (project: string, id: string, expectedTip: string, body: string, verdict: ReviewVerdict) =>
+    answer<ReviewThreadEntry>(await apiFetch(`${base(project, id)}/verdicts`, post({ expectedTip, body, verdict }))),
   list: async (project: string) => answer<ProposalSummary[]>(await apiFetch(base(project))),
   read: async (project: string, id: string) => answer<ProposalView>(await apiFetch(base(project, id))),
   diff: async (project: string, id: string, owner: string, path: string) =>

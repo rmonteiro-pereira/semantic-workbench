@@ -4,6 +4,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Page, Route } from '@playwright/test';
+import type { ReviewAnchor, ReviewThreadEntry } from '../../src/shared/proposals/review';
 import type { Me } from '../../src/app/auth/useMe';
 import type { ProjectInfo } from '../../src/app/projects/api';
 import type { PromotionCheck, ProposalSummary, ProposalView } from '../../src/shared/proposals/proposal';
@@ -22,6 +23,8 @@ export type ProposalsMock = {
   listDelayMs: number;
   listStatus: number;
   check: PromotionCheck;
+  reviewEntries: ReviewThreadEntry[];
+  reviewAnchors: ReviewAnchor[];
   refuse?: { status: number; error: string; message: string };
 };
 
@@ -54,7 +57,7 @@ export function proposalView(overrides: Partial<ProposalView> = {}): ProposalVie
 
 /** A fresh mock with one open proposal. */
 export function proposalsMock(overrides: Partial<ProposalsMock> = {}): ProposalsMock {
-  return { requests: [], mode: 'server', views: [proposalView()], listDelayMs: 0, listStatus: 200, check: { ok: true, reasons: [], files: [] }, ...overrides };
+  return { reviewEntries: [], reviewAnchors: [], requests: [], mode: 'server', views: [proposalView()], listDelayMs: 0, listStatus: 200, check: { ok: true, reasons: [], files: [] }, ...overrides };
 }
 
 const me = (mode: 'server' | 'local'): Me => ({ mode, name: 'Alice Andrade', verifiedEmail: null, roles: { workspace: [], projects: {} }, roleNames: {}, can: {} });
@@ -91,6 +94,23 @@ async function listOrCreate(route: Route, mock: ProposalsMock, method: string, b
 
 async function act(route: Route, mock: ProposalsMock, view: ProposalView, action?: string) {
   if (!action) return route.fulfill({ json: view });
+  if (action === 'thread') return route.fulfill({ json: mock.reviewEntries });
+  if (action === 'review-anchors') return route.fulfill({ json: mock.reviewAnchors });
+  if (action === 'comments' || action === 'verdicts') {
+    const body = route.request().postDataJSON();
+    const entry: ReviewThreadEntry = {
+      id: `review-${mock.reviewEntries.length + 1}`,
+      proposal: view.id,
+      author: { id: 'bob', name: 'Bob' },
+      at: '2026-12-01T00:00:00Z',
+      head: body.expectedTip,
+      body: body.body,
+      ...(body.anchor ? { anchor: body.anchor } : {}),
+      ...(body.verdict ? { verdict: body.verdict } : {}),
+    };
+    mock.reviewEntries.push(entry);
+    return route.fulfill({ status: 201, json: entry });
+  }
   if (action === 'diff')
     return route.fulfill({ json: { path: 'sales.ontology.yaml', before: 'name: Sales\n', after: 'name: Sales\n# changed\n', binary: false, beforeExists: true, afterExists: true } });
   if (action === 'promotion-check') return route.fulfill({ json: mock.check });

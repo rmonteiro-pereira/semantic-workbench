@@ -2722,6 +2722,21 @@
         "increment": "never",
         "reason": "The relay authenticates with its own credential and carries the agent's protocol messages; each file request inside them runs as the twin of an ordinary route."
       }
+    },
+    "GET /api/projects/:slug/proposals/:id/review-anchors": {
+      "id": "proposals.reviewAnchors",
+      "handlerChecks": [],
+      "limits": {
+        "request": "none",
+        "response": "bounded",
+        "work": "git"
+      },
+      "effects": ["read"],
+      "dispatch": "twin",
+      "exposure": {
+        "increment": "later",
+        "reason": "Shared proposal tools require a later agent increment."
+      }
     }
   },
   "browserCapabilities": [

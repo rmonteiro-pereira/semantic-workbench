@@ -96,6 +96,7 @@ export const routeExamples: { method: string; path: string; body?: unknown }[] =
   { method: 'GET', path: '/api/projects/missing/proposals/example' },
   { method: 'GET', path: '/api/projects/missing/proposals/example/diff' },
   { method: 'GET', path: '/api/projects/missing/proposals/example/thread' },
+  { method: 'GET', path: '/api/projects/missing/proposals/example/review-anchors' },
   { method: 'POST', path: '/api/projects/missing/proposals/example/comments' },
   { method: 'POST', path: '/api/projects/missing/proposals/example/verdicts' },
   { method: 'POST', path: '/api/projects/missing/proposals' },

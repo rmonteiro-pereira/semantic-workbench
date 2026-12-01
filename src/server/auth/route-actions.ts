@@ -67,6 +67,7 @@ function proposalRows(): RouteAction[] {
     proposal('GET', '/:id', 'read'),
     proposal('GET', '/:id/diff', 'history'),
     proposal('GET', '/:id/thread', 'read'),
+    proposal('GET', '/:id/review-anchors', 'read'),
     proposal('POST', '/:id/comments', 'read'),
     proposal('POST', '/:id/verdicts', 'approveProposal'),
     proposal('POST', '', 'branch'),

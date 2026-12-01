@@ -724,3 +724,12 @@ Run focused mesh tests with `bun test tests/mesh`. The isolated browser journey 
 The development server compiled the 200-part, 20-import, 20 MB fixture in 4,383 ms
 (`bun test tests/mesh/compile-scale.test.ts`). The test checks the measured compile time
 and validates the generated bundle.
+
+The focused proposal review browser suite is `bun run test:proposal-review`. It exercises comments,
+changed-item anchors, verdict permissions, live updates and promotion refusals in Chromium at phone
+and desktop widths in both themes, together with the existing proposal detail, section and list
+checks. It uses the existing browser harness and produces no screenshot files.
+
+The focused review mutation gate is `bun scripts/mutation-tests.ts --only proposal-review`. It uses
+the repository’s existing mutation runner for independent approval counting, reviewer authority and
+the queued promotion refusal, without adding a mutation dependency.

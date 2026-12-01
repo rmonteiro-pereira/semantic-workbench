@@ -184,6 +184,7 @@ Regenerate this page with `bun scripts/operation-inventory-table.ts` after revie
 | agentRelay.frames | POST /api/acp/relay/:session/frames | read | workspace | localWrite | AGENT_PANEL_REQUEST_LIMIT | never |
 | agentRelay.stream | GET /api/acp/relay/:session/stream | read | workspace | read | none | never |
 | agentRelay.bye | POST /api/acp/relay/:session/bye | read | workspace | localWrite | AGENT_PANEL_REQUEST_LIMIT | never |
+| proposals.reviewAnchors | GET /api/projects/:slug/proposals/:id/review-anchors | read | project | read | none | later |
 
 ## Internal publication steps
 

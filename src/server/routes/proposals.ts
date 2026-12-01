@@ -99,7 +99,8 @@ async function getProposal(proposals: Workspace['proposals'], request: Request, 
   const { slug, id, action } = target;
   if (id === undefined) return Response.json(await proposals.list(slug, caller));
   if (action === undefined) return Response.json(await proposals.read(slug, id, caller));
-  if (action === 'thread') return Response.json(proposals.thread(slug, id, caller));
+  if (action === 'review-anchors') return Response.json(await proposals.reviewAnchors(slug, id, caller));
+  if (action === 'thread') return Response.json(await proposals.readThread(slug, id, caller));
   const url = new URL(request.url);
   if (action === 'promotion-check') return Response.json(await proposals.check(slug, id, { expectedTip: url.searchParams.get('expectedTip') ?? undefined }, caller));
   if (action === 'diff') return Response.json(await proposals.diff(slug, id, { path: url.searchParams.get('path'), project: url.searchParams.get('project') ?? undefined }, caller));

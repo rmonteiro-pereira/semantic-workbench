@@ -48,6 +48,7 @@ if (category.startsWith('mcp-')) {
   if (!run) throw new Error(`Unknown agent endpoint case ${category}.`);
   await run(process.argv[2]);
 }
+if (category.startsWith('proposal-review-')) await (await import('./proposal-review-mutation-cases')).proposalReviewCases(loadedModule);
 if (category === 'proposals') await (await import('./proposals-mutation-cases')).proposalsCases(loadedModule);
 if (category.startsWith('attributes-')) await (await import('./attributes-mutation-cases')).attributesMutationCase(loadedModule);
 if (category === 'tessera') await (await import('./tessera-mutation-cases')).tesseraCase(loadedModule);

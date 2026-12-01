@@ -1,4 +1,5 @@
 // Wires the proposal service to the workspace services it is built from.
+import { readCommittedDiffSide } from '../item-diff-sides';
 import { join } from 'node:path';
 import type { Events } from '../events';
 import type { Git } from '../git';
@@ -36,6 +37,7 @@ export function createWorkspaceProposals(context: WorkspaceProposalsContext) {
   const directory = (repository: string) => join(layout.projects, repository);
   return createProposals({
     store: createProposalStore(layout),
+    reviewSide: (project, head, reader) => readCommittedDiffSide({ git, layout }, project, head, reader),
     refs: createProposalRefs(git, directory),
     git,
     worktrees,

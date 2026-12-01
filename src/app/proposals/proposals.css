@@ -155,3 +155,29 @@
   flex: 1 1 200px;
   min-width: 0;
 }
+
+.proposal-review button,
+.proposal-review select,
+.proposal-review textarea {
+  min-height: var(--size-touch-target);
+}
+.proposal-review .admin-field {
+  display: grid;
+  min-width: 0;
+}
+.proposal-review .admin-field-choice,
+.proposal-review code {
+  overflow-wrap: anywhere;
+}
+.proposal-review-body {
+  white-space: pre-wrap;
+}
+.proposal-review-entry {
+  flex-direction: column;
+  min-width: 0;
+}
+.proposal-review select,
+.proposal-review textarea {
+  min-width: 0;
+  max-width: 100%;
+}

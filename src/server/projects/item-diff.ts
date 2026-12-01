@@ -43,6 +43,11 @@ function parseSide(project: string, captured: LoadedDiffSide, side: NotCompared[
 /** Computes one bounded item comparison from two independently authorized definition sides. */
 export async function compareProjectItems(readers: SideReaders, project: string, from: DiffSide, to: DiffSide, reader: Reader): Promise<ItemDiff> {
   const [previous, current] = await Promise.all([captureSide(readers, project, from, reader), captureSide(readers, project, to, reader)]);
+  return compareCapturedItems(project, previous, current);
+}
+
+/** Compares two authorized immutable sides using the same pairing, migration and response bounds. */
+export function compareCapturedItems(project: string, previous: LoadedDiffSide, current: LoadedDiffSide): ItemDiff {
   const before = parseSide(project, previous, 'from');
   const after = parseSide(project, current, 'to');
   const notCompared = [...before.failed, ...after.failed];

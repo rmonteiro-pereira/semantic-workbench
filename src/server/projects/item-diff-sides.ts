@@ -92,7 +92,7 @@ async function readableRevision(git: Git, directory: string, name: 'branch' | 'c
   return null;
 }
 
-async function committedDefinitions(deps: SideDependencies, project: string, commit: string, reader: Reader) {
+async function committedDefinitions(deps: Pick<SideDependencies, 'git' | 'layout' | 'limits'>, project: string, commit: string, reader: Reader) {
   const { git, layout, limits = SNAPSHOT_LIMITS } = deps;
   const directory = repoDir(layout, project);
   const prefix = projectPrefix(layout, project);
@@ -119,6 +119,13 @@ async function committedDefinitions(deps: SideDependencies, project: string, com
   return { documents, unreadable };
 }
 
+/** Reads definitions and address history from a commit already authorized by its owning operation. */
+export async function readCommittedDiffSide(deps: Pick<SideDependencies, 'git' | 'layout' | 'limits'>, project: string, commit: string, reader: Reader): Promise<LoadedDiffSide> {
+  const { documents, unreadable } = await committedDefinitions(deps, project, commit, reader);
+  const records = await readCommittedAddressMigrations(deps.git, deps.layout, project, commit, reader);
+  return { version: { side: `commit:${commit}`, version: commit }, documents, unreadable, records };
+}
+
 /** Captures published and saved working project states without reading editor drafts. */
 export function createItemDiffSides(deps: SideDependencies) {
   const { git, snapshots, layout, limits = SNAPSHOT_LIMITS } = deps;
@@ -128,9 +135,8 @@ export function createItemDiffSides(deps: SideDependencies) {
       const directory = repoDir(layout, project);
       const commit = await readableRevision(git, directory, name, reference, reader, deps.ownBranch(reader));
       if (!commit) throw new SnapshotUnavailableError('unavailable');
-      const { documents, unreadable } = await committedDefinitions(deps, project, commit, reader);
-      const records = await readCommittedAddressMigrations(git, layout, project, commit, reader);
-      return { version: { side: `${name}:${reference}`, version: commit }, documents, unreadable, records };
+      const captured = await readCommittedDiffSide(deps, project, commit, reader);
+      return { ...captured, version: { side: `${name}:${reference}`, version: commit } };
     },
     async published(project: string, reader: Reader): Promise<LoadedDiffSide> {
       return snapshots.withPin(async pin => {

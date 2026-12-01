@@ -1,3 +1,4 @@
+import { proposalReviewAnchors, resolvedReviewThread } from './proposal-review-anchors';
 import { randomUUID } from 'node:crypto';
 import { parseAddress } from '../../shared/core/item-address';
 import { mayGiveVerdict, type ReviewEntry } from '../../shared/proposals/review';
@@ -27,7 +28,14 @@ export function createProposalReviews(context: ProposalContext) {
     if (value === undefined) return undefined;
     if (typeof value !== 'string') throw new BadRequestError('Invalid review anchor.');
     const parsed = parseAddress(value);
-    if (!parsed.ok || parsed.address.form !== 'absolute' || !parsed.address.document || !parsed.address.chain.length || parsed.address.snapshot) {
+    if (
+      !parsed.ok ||
+      parsed.address.form !== 'absolute' ||
+      !parsed.address.document ||
+      !parsed.address.chain.length ||
+      parsed.address.snapshot ||
+      parsed.address.chain.some(segment => 'position' in segment)
+    ) {
       throw new BadRequestError('Use an absolute item address for a review anchor.');
     }
     if (!projects.includes(parsed.address.project!) || !visible({ anchor: value } as ReviewEntry, caller)) throw new HiddenResourceError();
@@ -49,6 +57,10 @@ export function createProposalReviews(context: ProposalContext) {
         if (!mayGiveVerdict({ allows: caller.authority.allows('verdict', facts) }, record)) throw new BadRequestError('Verdicts require approval authority.');
       }
       const anchor = anchorOf(request.anchor, record.projects, caller);
+      if (anchor) {
+        const choices = await proposalReviewAnchors(context, slug, id, caller);
+        if (!choices.some(choice => choice.address === anchor || choice.previousAddress === anchor)) throw new BadRequestError('Choose a changed item from this proposal.');
+      }
       const entry: ReviewEntry = {
         id: randomUUID(),
         proposal: id,
@@ -65,5 +77,7 @@ export function createProposalReviews(context: ProposalContext) {
     });
   }
 
-  return { thread, addReview };
+  const readThread = (slug: string, id: string, caller: ProposalCaller) => resolvedReviewThread(context, { slug, id, entries: thread(slug, id, caller) }, caller);
+  const reviewAnchors = (slug: string, id: string, caller: ProposalCaller) => proposalReviewAnchors(context, slug, id, caller);
+  return { thread, readThread, reviewAnchors, addReview };
 }

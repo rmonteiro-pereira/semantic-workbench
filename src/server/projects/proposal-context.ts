@@ -1,5 +1,6 @@
 // What every proposal operation shares: the services it is built from, the caller's authority, and
 // the small lookups that keep one operation's reading of a proposal the same as every other's.
+import type { LoadedDiffSide } from './item-diff-sides';
 import type { ReviewSettings } from '../../shared/proposals/promotion-readiness';
 import type { FileChange } from '../../shared/governance/guards';
 import type { ProposalAccessInput, ProposalOperation } from '../auth/proposal-access';
@@ -52,6 +53,8 @@ export type PromotionMove = {
 /** The services proposals are built from. */
 export type ProposalDeps = {
   store: ProposalStore;
+  /** Reads a proposal-authorized revision with file visibility and snapshot limits. */
+  reviewSide: (project: string, head: string, reader: Reader) => Promise<LoadedDiffSide>;
   refs: ProposalRefs;
   git: Git;
   worktrees: Worktrees;

@@ -5,6 +5,7 @@ import { Modal } from '../projects/Modal';
 import type { PromotionCheck as CheckResult, ProposalView } from '../../shared/proposals/proposal';
 import { proposals } from './api';
 import { PromotionCheck } from './PromotionCheck';
+import { ProposalReview } from './ProposalReview';
 import { ProposalChanges } from './ProposalChanges';
 import { CONFINEMENT_NOTE, STATUS_LABEL, behindLine, problemText } from './proposal-wording';
 
@@ -51,6 +52,11 @@ export function ProposalDetail({ project, id, version, onClose, onChanged }: Pro
     await reload();
     onChanged();
     setBusy(false);
+  }
+  function reviewChanged() {
+    setCheck(null);
+    void reload();
+    onChanged();
   }
   if (!view) {
     return (
@@ -148,6 +154,7 @@ export function ProposalDetail({ project, id, version, onClose, onChanged }: Pro
           </p>
         )}
         {checked && <PromotionCheck result={checked} />}
+        {!failure && <ProposalReview project={project} view={view} version={version} onChanged={reviewChanged} />}
         <ProposalChanges project={project} id={id} changes={view.changes} projectName={projectName} />
       </div>
     </Modal>

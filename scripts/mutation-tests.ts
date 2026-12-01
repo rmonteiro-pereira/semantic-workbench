@@ -1,3 +1,4 @@
+import { proposalReviewMutants } from './proposal-review-mutants';
 import { itemDiffMutants } from './item-diff-mutants';
 // Introduces faults into temporary source copies and checks that the test suite detects them.
 import { tmpdir } from 'node:os';
@@ -615,7 +616,7 @@ mutants.push(...mcpMutants);
 mutants.push(...(await import('./acp-mutants')).acpMutants);
 mutants.push(...connectionsMutants);
 // Shared proposals: scope, authority, the publication path and the push rule.
-mutants.push(...proposalsMutants);
+mutants.push(...proposalsMutants, ...proposalReviewMutants);
 // Usage counters: what is counted, what is stored, who reads it, how it moves and when it expires.
 mutants.push(...usageMutants);
 // The Tessera format, its compiler and its command line.
