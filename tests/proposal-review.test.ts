@@ -60,7 +60,7 @@ test('queued comments and verdicts retain the head, return audit identifiers and
   await expect(reviews.addReview(slug, proposal.id, { ...request, verdict: 'approve' }, caller(false))).rejects.toThrow('Policy refusal');
   const verdict = await reviews.addReview(slug, proposal.id, { ...request, verdict: 'request-changes' }, caller(true));
   expect(verdict.audit.verdict).toBe('request-changes');
-  expect(reviews.thread(slug, proposal.id, caller(false))).toHaveLength(2);
+  expect(await reviews.thread(slug, proposal.id, caller(false))).toHaveLength(2);
   await expect(reviews.addReview(slug, proposal.id, { ...request, expectedTip: 'old' }, caller(true))).rejects.toThrow('changed');
   expect(fixture.ws.events.replay(0)!.filter(event => event.event === 'proposal' && (event.data as { kind: string }).kind === 'reviewed')).toHaveLength(2);
 });

@@ -1,3 +1,4 @@
+import { readRepositoryRefs, summarizeProposal } from './proposal-views';
 import { proposalReviewAnchors, resolvedReviewThread } from './proposal-review-anchors';
 import { randomUUID } from 'node:crypto';
 import { parseAddress } from '../../shared/core/item-address';
@@ -19,8 +20,10 @@ export function createProposalReviews(context: ProposalContext) {
     return !caller.reader.view || caller.reader.view.canRead(parsed.address.project, parsed.address.document.join('/'));
   }
 
-  function thread(slug: string, id: string, caller: ProposalCaller) {
-    const { repository } = context.find(slug, id, caller);
+  async function thread(slug: string, id: string, caller: ProposalCaller) {
+    const { repository, record } = context.find(slug, id, caller);
+    const summary = await summarizeProposal(context, caller, repository, record, await readRepositoryRefs(context, repository));
+    if (!summary) throw new HiddenResourceError();
     return deps.store.reviews.read(repository).filter(entry => entry.proposal === id && visible(entry, caller));
   }
 
@@ -77,7 +80,7 @@ export function createProposalReviews(context: ProposalContext) {
     });
   }
 
-  const readThread = (slug: string, id: string, caller: ProposalCaller) => resolvedReviewThread(context, { slug, id, entries: thread(slug, id, caller) }, caller);
+  const readThread = async (slug: string, id: string, caller: ProposalCaller) => resolvedReviewThread(context, { slug, id, entries: await thread(slug, id, caller) }, caller);
   const reviewAnchors = (slug: string, id: string, caller: ProposalCaller) => proposalReviewAnchors(context, slug, id, caller);
   return { thread, readThread, reviewAnchors, addReview };
 }

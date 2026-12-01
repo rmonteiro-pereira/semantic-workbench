@@ -110,3 +110,19 @@ test('review routes have in-process twins and enforce connection consent before 
   });
   expect((await thread.response.json()).map((entry: { id: string }) => entry.id)).toEqual([response.id]);
 });
+
+test('a damaged proposal hides its thread exactly like its detail from an approver', async () => {
+  using fixture = await proposalFixture();
+  const slug = fixture.projects.sales.slug;
+  const proposal = await createProposal(fixture.alice(), slug, 'Damaged review', [slug]);
+  const path = proposalsPath(slug, proposal.id);
+  const bob = fixture.bob();
+  expect((await bob.call(path + '/comments', 'POST', requestBody(proposal.tip))).status).toBe(201);
+  await fixture.ws.proposals.context.deps.refs.removeRef(fixture.repository, proposal.id, proposal.tip);
+  const detail = await bob.call(path);
+  const thread = await bob.call(path + '/thread');
+  const missing = await bob.call(proposalsPath(slug, 'missing') + '/thread');
+  expect(detail.status).toBe(404);
+  expect(thread).toEqual(missing);
+  expect(thread.status).toBe(404);
+});

@@ -238,7 +238,7 @@ changes reload affected browser sessions through access events. Non-Admins recei
 mode/readiness/Git information from `/api/status`.
 
 
-Proposal threads return immutable entries containing their author, timestamp, reviewed head, comment text,
+Proposal threads use the detail view’s visibility decision, including hiding damaged proposals from readers without promotion authority. They return immutable entries containing their author, timestamp, reviewed head, comment text,
 optional canonical item anchor and optional verdict. Comments accept `{expectedTip, body, anchor?}`;
 verdicts accept `{expectedTip, body, verdict}` with `approve` or `request-changes`. The current head is
 required, and stale writes return `stale-tip` without changing the thread. Any reader of a declared
