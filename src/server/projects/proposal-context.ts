@@ -1,5 +1,6 @@
 // What every proposal operation shares: the services it is built from, the caller's authority, and
 // the small lookups that keep one operation's reading of a proposal the same as every other's.
+import type { ReviewSettings } from '../../shared/proposals/promotion-readiness';
 import type { FileChange } from '../../shared/governance/guards';
 import type { ProposalAccessInput, ProposalOperation } from '../auth/proposal-access';
 import type { ProposalEventKind, ProposalRecord } from '../../shared/proposals/proposal';
@@ -24,6 +25,8 @@ export type ProposalAuthority = {
   files: (files: { project: string; path: string }[]) => void;
   /** Refuses when the caller may not check out the branch. */
   checkout: (branch: string) => void;
+  /** Reads current approval settings and reviewer authority inside the repository queue. */
+  reviewSettings?: (projects: string[], reviewers: string[]) => ReviewSettings;
 };
 
 /** The person asking, with what they read and what they are allowed to do. */

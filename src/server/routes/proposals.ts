@@ -5,6 +5,7 @@ import { GIT_REQUEST_LIMIT, decodeSegment, readJson } from '../request';
 import type { HandlerOptions } from '../auth/middleware';
 import { authorizeCheckout } from '../auth/git-access';
 import { authorizeContributedFiles, authorizeProposal } from '../auth/proposal-access';
+import { proposalReviewSettings } from '../auth/proposal-review-policy';
 import { recordProposal, requestReader } from '../auth/request-scope';
 import { WriteAccessError } from '../auth/write-access-error';
 import { BadRequestError } from '../projects/errors';
@@ -15,7 +16,7 @@ import type { Route } from './http';
 const PROPOSAL_PATH = /^\/api\/projects\/([^/]+)\/proposals(?:\/([^/]+)(?:\/([a-z-]+))?)?$/;
 
 /** The caller's authority for one request: the same decisions every other route makes, behind a small interface. */
-function authorityOf(ws: Workspace, request: Request, slug: string): ProposalAuthority {
+function authorityOf(ws: Workspace, request: Request, slug: string, options: HandlerOptions): ProposalAuthority {
   const check: ProposalAuthority['check'] = (operation, facts) => authorizeProposal(request, operation, facts);
   return {
     check,
@@ -27,6 +28,10 @@ function authorityOf(ws: Workspace, request: Request, slug: string): ProposalAut
         if (error instanceof WriteAccessError) return false;
         throw error;
       }
+    },
+    reviewSettings: (projects, reviewers) => {
+      if (!options.access) return { approvalsRequired: 1, eligibleReviewers: [] };
+      return proposalReviewSettings(options.access, ws.state.users().users, projects, reviewers);
     },
     files: files => authorizeContributedFiles(request, files),
     checkout: branch => authorizeCheckout({ ws, request, slug }, branch),
@@ -90,7 +95,7 @@ export const createProposalRoutes =
     const slug = decodeSegment(match[1]);
     const id = match[2] === undefined ? undefined : decodeSegment(match[2]);
     const action = match[3];
-    const caller: ProposalCaller = { reader: requestReader(request), authority: authorityOf(ws, request, slug) };
+    const caller: ProposalCaller = { reader: requestReader(request), authority: authorityOf(ws, request, slug, options) };
     const { proposals } = ws;
     if (request.method === 'GET') {
       if (id === undefined) return Response.json(await proposals.list(slug, caller));

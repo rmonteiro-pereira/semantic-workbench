@@ -242,7 +242,11 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   with ref moves under the repository queue, retaining the reviewed head and canonical item anchor.
   Review audit facts contain entry identifiers and verdicts, never comment text.
   `approveProposal` grants verdict authority to Steward, Admin, Approver and eligible custom roles.
-  Approver combines Viewer read actions with verdict authority, without edit, commit or publication rights. A failed ref transaction checks the expected refs again.
+  Approver combines Viewer read actions with verdict authority, without edit, commit or publication rights.
+  `shared/proposals/promotion-readiness.ts` counts the latest verdict per eligible reviewer on the current head,
+  excluding the author. `proposal-review-policy.ts` reads per-project `approvalsRequired` from the access
+  configuration in `admin/projects.json` (default 1) and rechecks reviewer grants. Promotion evaluates
+  readiness inside the queued ref move; preview checks cannot authorize a later move. Local mode is exempt. A failed ref transaction checks the expected refs again.
   A mismatch is stale state, while a storage failure returns a generic operation error.
   `proposals.ts` creates, lists and views; `proposal-contribution.ts`,
   `proposal-promotion.ts` (also startup recovery) and `proposal-closing.ts` do the rest, all inside the

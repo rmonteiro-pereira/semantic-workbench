@@ -14,6 +14,10 @@ export const STATUS_LABEL: Record<DerivedStatus, string> = {
 
 /** What each reason of a promotion check means for the person reading it. */
 export const REASON_TEXT: Record<PromotionReason, string> = {
+  'approval-required': 'More independent approvals are required on the current revision.',
+  'author-only-approval': 'The proposal author’s approval does not count.',
+  'stale-approval': 'Earlier approvals belong to a previous revision. Ask reviewers to approve the current revision.',
+  'changes-requested': 'A reviewer requested changes on this revision. That reviewer must approve before publication.',
   authority: 'You cannot publish every project in this repository, so you cannot publish this proposal.',
   'stale-tip': 'Someone changed this proposal after you opened it. Reload it and review it again.',
   'not-descendant': 'The published version moved on. Synchronize the proposal with it and review it again.',

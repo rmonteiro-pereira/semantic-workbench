@@ -1,3 +1,4 @@
+import type { PromotionReadiness } from '../../shared/proposals/promotion-readiness';
 // Defines workspace errors translated into HTTP responses by the route layer.
 /** Reports that the branch, the head or a file differs from what a commit was prepared against. */
 export class PreconditionError extends Error {
@@ -214,6 +215,7 @@ export class PublicationAdoptionError extends Error {
 
 /** The reasons a proposal operation is refused with a stable code the interface can word. */
 export type ProposalRefusalCode =
+  | 'approval-required'
   | 'stale-tip'
   | 'not-descendant'
   | 'outside-declared-projects'
@@ -245,5 +247,12 @@ export class MissingOntologySetError extends BadRequestError {
   constructor() {
     super('The ontology set could not be checked.');
     this.name = 'MissingOntologySetError';
+  }
+}
+
+/** Refuses promotion with the same review requirements returned by its readiness check. */
+export class ProposalApprovalError extends ProposalRefusalError {
+  constructor(public readiness: PromotionReadiness) {
+    super('approval-required', `Promotion requires ${readiness.required} independent approval(s) on the current revision: ${readiness.reasons.join(', ')}.`);
   }
 }

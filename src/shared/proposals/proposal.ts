@@ -1,3 +1,4 @@
+import type { ApprovalReason } from './promotion-readiness';
 // What a shared proposal is: the durable record, the view a reader receives, the rules for its name
 // and identifier, and how its status follows from the record and the Git refs. Pure, no I/O.
 
@@ -148,7 +149,7 @@ export type ProposalView = ProposalSummary & {
 /** Reasons a promotion would be refused; a closed list so each has plain wording in the interface. */
 export const PROMOTION_REASONS = ['authority', 'stale-tip', 'not-descendant', 'invalid', 'guard', 'limit', 'missing-project', 'not-open'] as const;
 /** One reason a promotion would be refused. */
-export type PromotionReason = (typeof PROMOTION_REASONS)[number];
+export type PromotionReason = (typeof PROMOTION_REASONS)[number] | ApprovalReason;
 
 /** The answer to "would promoting this proposal work now". */
 export type PromotionCheck = { ok: boolean; reasons: PromotionReason[]; files: string[] };

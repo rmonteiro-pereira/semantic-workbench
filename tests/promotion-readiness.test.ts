@@ -1,0 +1,45 @@
+import { expect, test } from 'bun:test';
+import { promotionReadiness, type ReviewSettings } from '../src/shared/proposals/promotion-readiness';
+import type { ReviewEntry, ReviewVerdict } from '../src/shared/proposals/review';
+
+const proposal = { createdBy: 'alice', tip: 'current' };
+const settings: ReviewSettings = { approvalsRequired: 1, eligibleReviewers: ['alice', 'bob', 'carol'] };
+const verdict = (author: string, decision: ReviewVerdict = 'approve', head = 'current'): ReviewEntry => ({
+  id: `${author}-${decision}-${head}`,
+  proposal: 'review',
+  author: { id: author, name: author },
+  head,
+  verdict: decision,
+  body: '',
+  at: '2026-12-01T00:00:00Z',
+});
+
+test('promotion needs an independent approval on the current revision', () => {
+  expect(promotionReadiness(proposal, [], settings).reasons).toEqual(['approval-required']);
+  expect(promotionReadiness(proposal, [verdict('alice')], settings).reasons).toEqual(['approval-required', 'author-only-approval']);
+  expect(promotionReadiness(proposal, [verdict('bob', 'approve', 'previous')], settings).reasons).toEqual(['approval-required', 'stale-approval']);
+  expect(promotionReadiness(proposal, [verdict('bob')], settings)).toEqual({ ok: true, reasons: [], approvals: 1, required: 1 });
+});
+
+test('only the latest verdict of each independent reviewer counts, without counting comments', () => {
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('bob')], { ...settings, approvalsRequired: 2 }).ok).toBe(false);
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol', 'request-changes')], settings).reasons).toEqual(['changes-requested']);
+  const blocked = [verdict('bob'), verdict('carol', 'request-changes')];
+  expect(promotionReadiness(proposal, [...blocked, verdict('carol')], settings).ok).toBe(true);
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('bob', 'request-changes')], settings).ok).toBe(false);
+  expect(promotionReadiness(proposal, [verdict('alice', 'request-changes'), verdict('bob')], settings).ok).toBe(true);
+  expect(promotionReadiness(proposal, [verdict('bob'), { ...verdict('bob'), verdict: undefined }], settings).ok).toBe(true);
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol')], { ...settings, approvalsRequired: 2 }).approvals).toBe(2);
+});
+
+test('local mode and an explicitly disabled review gate preserve publication', () => {
+  const blocked = [verdict('bob', 'request-changes')];
+  expect(promotionReadiness(proposal, blocked, { ...settings, approvalsRequired: 0 }).ok).toBe(true);
+  expect(promotionReadiness(proposal, blocked, { ...settings, local: true }).required).toBe(0);
+});
+
+test('revoked authority and verdicts on older revisions never count', () => {
+  expect(promotionReadiness(proposal, [verdict('bob')], { ...settings, eligibleReviewers: [] }).ok).toBe(false);
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol', 'request-changes', 'previous')], settings).ok).toBe(true);
+  expect(promotionReadiness({ ...proposal, tip: 'next' }, [verdict('bob')], settings).ok).toBe(false);
+});

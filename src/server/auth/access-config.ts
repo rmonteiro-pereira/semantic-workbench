@@ -41,6 +41,7 @@ export type ProjectsConfig = {
       restricted: { pattern: string; groups: string[]; emails: string[] }[];
       protectedBranches: string[];
       protectedLevel?: Level;
+      approvalsRequired?: number;
     }
   >;
   classification: { levels: Level[]; aliases: Record<string, Level>; protectedLevel: Level };
