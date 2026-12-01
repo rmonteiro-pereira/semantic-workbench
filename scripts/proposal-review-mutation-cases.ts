@@ -20,6 +20,8 @@ function readinessCases(check: typeof promotionReadiness) {
   assert.equal(check(proposal, [entry('bob'), entry('bob', 'approve', 'tip', 'second')], { ...settings, approvalsRequired: 2 }).ok, false);
   assert.deepEqual(check(proposal, [entry('bob'), entry('carol', 'request-changes')], settings).reasons, ['changes-requested']);
   assert.equal(check(proposal, [entry('bob'), entry('carol')], { ...settings, approvalsRequired: 2 }).ok, true);
+  assert.deepEqual(check(proposal, [entry('bob'), entry('carol', 'request-changes', 'previous')], settings).reasons, ['changes-requested']);
+  assert.equal(check(proposal, [entry('carol', 'request-changes', 'previous'), entry('bob'), entry('carol')], settings).ok, true);
   const blocked = [entry('bob', 'request-changes')];
   assert.equal(check(proposal, blocked, { ...settings, approvalsRequired: 0 }).ok, true);
   assert.equal(check(proposal, blocked, { ...settings, local: true }).ok, true);

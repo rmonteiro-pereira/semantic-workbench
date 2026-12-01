@@ -9,18 +9,18 @@ export type ReviewSettings = { approvalsRequired: number; eligibleReviewers: rea
 /** The counting verdicts and the requirements still missing for one proposal head. */
 export type PromotionReadiness = { ok: boolean; reasons: ApprovalReason[]; approvals: number; required: number };
 
-/** Counts each eligible non-author's latest verdict on the current head exactly once. */
+/** Keeps unresolved objections across heads and counts current approvals once per eligible non-author. */
 export function promotionReadiness(proposal: { createdBy: string; tip: string }, verdicts: readonly ReviewEntry[], settings: ReviewSettings): PromotionReadiness {
   const required = settings.local ? 0 : settings.approvalsRequired;
   if (required === 0) return { ok: true, reasons: [], approvals: 0, required };
   const eligible = new Set(settings.eligibleReviewers);
   const current = new Map<string, ReviewEntry>();
   for (const entry of verdicts) {
-    if (!entry.verdict || entry.head !== proposal.tip || entry.author.id === proposal.createdBy || !eligible.has(entry.author.id)) continue;
+    if (!entry.verdict || entry.author.id === proposal.createdBy || !eligible.has(entry.author.id)) continue;
     current.set(entry.author.id, entry);
   }
   const counting = [...current.values()];
-  const approvals = counting.filter(entry => entry.verdict === 'approve').length;
+  const approvals = counting.filter(entry => entry.verdict === 'approve' && entry.head === proposal.tip).length;
   const reasons: ApprovalReason[] = [];
   if (counting.some(entry => entry.verdict === 'request-changes')) reasons.push('changes-requested');
   if (approvals < required) {

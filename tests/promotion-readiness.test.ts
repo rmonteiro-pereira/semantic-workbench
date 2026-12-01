@@ -38,13 +38,22 @@ test('local mode and an explicitly disabled review gate preserve publication', (
   expect(promotionReadiness(proposal, blocked, { ...settings, local: true }).required).toBe(0);
 });
 
-test('revoked authority and verdicts on older revisions never count', () => {
+test('revoked authority and approvals on older revisions never count', () => {
   expect(promotionReadiness(proposal, [verdict('bob')], { ...settings, eligibleReviewers: [] }).ok).toBe(false);
-  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol', 'request-changes', 'previous')], settings).ok).toBe(true);
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol', 'request-changes', 'previous')], settings).ok).toBe(false);
   expect(promotionReadiness({ ...proposal, tip: 'next' }, [verdict('bob')], settings).ok).toBe(false);
 });
 
 test('an author approval does not describe a shortfall when independent approvals exist', () => {
   const readiness = promotionReadiness(proposal, [verdict('alice'), verdict('bob')], { ...settings, approvalsRequired: 2 });
   expect(readiness).toEqual({ ok: false, reasons: ['approval-required'], approvals: 1, required: 2 });
+});
+
+test('an objection persists across contributions until the same reviewer approves', () => {
+  const objection = verdict('carol', 'request-changes', 'previous');
+  const currentApproval = verdict('bob');
+  expect(promotionReadiness(proposal, [objection, currentApproval], settings).reasons).toEqual(['changes-requested']);
+  expect(promotionReadiness(proposal, [objection, currentApproval, verdict('carol')], settings).ok).toBe(true);
+  expect(promotionReadiness({ ...proposal, tip: 'next' }, [objection, currentApproval, verdict('carol')], settings).reasons).toEqual(['approval-required', 'stale-approval']);
+  expect(promotionReadiness(proposal, [objection, { ...verdict('carol'), verdict: undefined }, currentApproval], settings).ok).toBe(false);
 });

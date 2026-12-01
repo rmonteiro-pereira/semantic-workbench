@@ -308,8 +308,8 @@ when the proposal changes.
 
 Stewards, Admins and people with the **Approver** role may **Approve proposal** or **Request changes**.
 Approver also has read access, without permission to edit, commit or publish. Approval normally needs
-a person other than the proposal’s author and must apply to the current revision. A current request
-for changes blocks promotion until that reviewer approves. An Admin can change the required count
+a person other than the proposal’s author and must apply to the current revision. A request
+for changes persists across revisions and blocks promotion until that reviewer approves. An Admin can change the required count
 in **Projects → Required independent approvals**; 0 permits promotion without review. Changes to the
 count are audited. Local mode has no approval requirement.
 

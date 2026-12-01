@@ -2,7 +2,7 @@ import type { ReviewThreadEntry } from '../../shared/proposals/review';
 
 /** Presents a review entry with its revision, original locator and current anchor. */
 export function ProposalReviewEntry({ entry, tip, author }: { entry: ReviewThreadEntry; tip: string | null; author?: string }) {
-  const stale = Boolean(entry.verdict && entry.head !== tip);
+  const stale = Boolean(entry.verdict === 'approve' && entry.head !== tip);
   return (
     <li className="scm-note proposal-review-entry">
       <p>

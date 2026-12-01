@@ -243,7 +243,7 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   Review audit facts contain entry identifiers and verdicts, never comment text.
   `approveProposal` grants verdict authority to Steward, Admin, Approver and eligible custom roles.
   Approver combines Viewer read actions with verdict authority, without edit, commit or publication rights.
-  `shared/proposals/promotion-readiness.ts` counts the latest verdict per eligible reviewer on the current head,
+  `shared/proposals/promotion-readiness.ts` keeps the latest verdict per eligible reviewer, counting approvals on the current head and unresolved objections across heads,
   excluding the author. `proposal-review-policy.ts` reads per-project `approvalsRequired` from the access
   configuration in `admin/projects.json` (default 1) and rechecks reviewer grants. Promotion evaluates
   readiness inside the queued ref move; preview checks cannot authorize a later move. Local mode is exempt.

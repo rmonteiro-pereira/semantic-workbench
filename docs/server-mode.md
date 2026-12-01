@@ -310,7 +310,7 @@ written into the Admin's copy and need publication to reach readers.
 
 ## Shared proposals
 
-A proposal lets several people build one change before it is published. Promotion requires one independent approval by default. A verdict counts only on the head it reviewed, and the author’s own approval never counts. The latest verdict from each eligible reviewer applies; a current request-changes blocks publication until that reviewer approves. In Admin → Projects, an Admin may configure **Required independent approvals** (`approvalsRequired` per project in `projects.json`); 0 disables the review gate for that project. A proposal covering several projects uses the highest requirement and reviewers need approval authority over all declared projects. Local mode is exempt. Review comments and verdicts are stored outside Git content, tied to the head the reviewer saw. Comments may carry canonical item addresses. Review writes share the repository queue with contributions and return identifiers for the audit record; comment text is excluded from audit facts. It is an open Git ref at
+A proposal lets several people build one change before it is published. Promotion requires one independent approval by default. An approval counts only on the head it reviewed, and the author’s own approval never counts. The latest verdict from each eligible reviewer applies; a request-changes persists across heads and blocks publication until that reviewer approves. In Admin → Projects, an Admin may configure **Required independent approvals** (`approvalsRequired` per project in `projects.json`); 0 disables the review gate for that project. A proposal covering several projects uses the highest requirement and reviewers need approval authority over all declared projects. Local mode is exempt. Review comments and verdicts are stored outside Git content, tied to the head the reviewer saw. Comments may carry canonical item addresses. Review writes share the repository queue with contributions and return identifiers for the audit record; comment text is excluded from audit facts. It is an open Git ref at
 `refs/workbench/proposals/<id>`; closed ones move to `refs/workbench/closed-proposals/<id>`. The
 record at `state/proposals/<repo>.json` stores the name, declared projects and base but never the tip,
 so the status (open, closed, promoted, or damaged and unregistered when the ref and record disagree)
@@ -325,7 +325,7 @@ is derived from Git. A tip already inside published history counts as promoted.
 | Comment | `read` on a declared project | Adds a comment to the current proposal head |
 | Give verdict | `approveProposal` on every declared project | Records an approve or request-changes verdict on the current head |
 | Check | `publish` on every project in the repository | Dry run of publication |
-| Promote | `publish` on every project in the repository, with sufficient current independent approvals and no current request-changes | Fast-forwards the default branch through the publication path |
+| Promote | `publish` on every project in the repository, with sufficient current independent approvals and no unresolved request-changes | Fast-forwards the default branch through the publication path |
 | Close, restore | `publish` on every project in the repository | Moves the ref between the open and closed namespaces |
 
 Contributing is a compare-and-swap: a stale tip or a branch that does not descend from it is refused.
