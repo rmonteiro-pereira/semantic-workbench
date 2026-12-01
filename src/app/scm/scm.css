@@ -1128,11 +1128,6 @@
   padding: 0;
   border-radius: 0;
 }
-.workbench-dialog .dialog-footer button.scm-remove-remote:not(:disabled) {
-  background: transparent;
-  color: var(--color-danger-text);
-  border-color: var(--color-danger-border);
-}
 .scm-commit-reason {
   margin: 0;
   font-size: var(--text-small);

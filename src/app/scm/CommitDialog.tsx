@@ -189,13 +189,13 @@ export function CommitDialog({ project, projectName, itemHints = {}, unsaved = [
             <button onClick={() => setConfirmRevert(false)} disabled={busy}>
               Keep it
             </button>
-            <button className="danger" onClick={() => void revert()} disabled={busy || diskHash === undefined}>
+            <button className="destructive" onClick={() => void revert()} disabled={busy || diskHash === undefined}>
               <RotateCcw size={13} />
               Revert
             </button>
           </span>
         ) : (
-          <button className="commit-revert" onClick={() => setConfirmRevert(true)} disabled={busy || change.conflicted} aria-label={`Revert ${change.path} to last commit`}>
+          <button className="commit-revert destructive" onClick={() => setConfirmRevert(true)} disabled={busy || change.conflicted} aria-label={`Revert ${change.path} to last commit`}>
             <RotateCcw size={13} />
             Revert to last commit
           </button>

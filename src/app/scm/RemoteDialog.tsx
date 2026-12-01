@@ -50,7 +50,7 @@ function RemoteFooter(props: FooterProps) {
   return (
     <>
       {existing && (
-        <button type="button" className="scm-remove-remote" disabled={busy} onClick={props.onRemove}>
+        <button type="button" className="destructive" disabled={busy} onClick={props.onRemove}>
           Remove remote
         </button>
       )}

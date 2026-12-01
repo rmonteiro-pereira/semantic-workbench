@@ -206,7 +206,7 @@ export function ItemEditor({ doc, base, path, kind, projectDocs, choices, onClos
   }
   const footer = (
     <>
-      <button type="button" className="item-delete" hidden={!access.can('edit')} onClick={onDelete} disabled={saving}>
+      <button type="button" className="item-delete destructive" hidden={!access.can('edit')} onClick={onDelete} disabled={saving}>
         <Trash2 size={13} />
         Delete…
       </button>

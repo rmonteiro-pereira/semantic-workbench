@@ -45,10 +45,10 @@ export function StaleSaveDialog({
           <button className="primary" onClick={onCancel}>
             Keep editing
           </button>
-          <button onClick={onLoadCurrent} disabled={current === null}>
+          <button className="destructive" onClick={onLoadCurrent} disabled={current === null}>
             Discard my edits and load the current file
           </button>
-          <button className="stale-overwrite" onClick={onKeepMine}>
+          <button className="destructive" onClick={onKeepMine}>
             Keep my version and save over it
           </button>
         </div>

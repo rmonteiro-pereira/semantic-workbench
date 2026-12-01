@@ -26,7 +26,7 @@ function ItemMenu({ label, items }: { label: string; items: { label: string; run
 // Direct delete on every row: same confirmation → undo → trash flow as the menu's Delete.
 function DeleteButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button className="row-action row-delete" aria-label={label} title={label} onClick={onClick}>
+    <button className="row-action row-delete destructive" aria-label={label} title={label} onClick={onClick}>
       <Trash2 size={15} aria-hidden="true" />
     </button>
   );

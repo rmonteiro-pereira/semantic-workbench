@@ -176,7 +176,7 @@ export function RdfItemEditor({ doc, base, subject, label, kind, onClose, onSave
   }
   const footer = (
     <>
-      <button type="button" className="item-delete" hidden={!access.can('edit')} onClick={onDelete} disabled={saving || !!refusal}>
+      <button type="button" className="item-delete destructive" hidden={!access.can('edit')} onClick={onDelete} disabled={saving || !!refusal}>
         <Trash2 size={13} />
         Delete…
       </button>

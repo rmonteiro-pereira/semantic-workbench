@@ -84,7 +84,7 @@ export function AttributeListView({
         <button type="button" aria-label={`Edit ${entry.name}`} disabled={!canEdit} onClick={() => onEdit(entry.relationshipIndex)}>
           <Pencil size={12} />
         </button>
-        <button type="button" aria-label={`Remove ${entry.name}`} disabled={!canEdit} onClick={() => onRemove(entry.relationshipIndex, entry.name)}>
+        <button type="button" className="destructive" aria-label={`Remove ${entry.name}`} disabled={!canEdit} onClick={() => onRemove(entry.relationshipIndex, entry.name)}>
           <Trash2 size={12} />
         </button>
       </>

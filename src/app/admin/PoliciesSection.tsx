@@ -83,7 +83,7 @@ export function PoliciesSection() {
               </label>
               <button onClick={() => setEdit(rule)}>Edit</button>
               <button
-                className="admin-remove"
+                className="destructive"
                 onClick={() =>
                   setChange({
                     rules: data.rules.filter(item => item.id !== rule.id),

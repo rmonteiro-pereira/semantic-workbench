@@ -280,7 +280,6 @@ button.link {
 }
 .item-editor > .dialog-footer .item-delete {
   margin-right: auto;
-  color: var(--color-danger-text);
   gap: 5px;
 }
 .item-state {

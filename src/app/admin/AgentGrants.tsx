@@ -39,7 +39,7 @@ export function AgentGrants({ initial, version, onSaved }: { initial: AgentsConf
               )}
             </label>
           ))}
-          <button className="admin-remove" onClick={() => removeClient(index)}>
+          <button className="destructive" onClick={() => removeClient(index)}>
             Remove client
           </button>
         </fieldset>

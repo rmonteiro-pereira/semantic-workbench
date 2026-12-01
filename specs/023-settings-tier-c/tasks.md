@@ -49,8 +49,10 @@ targeted test green and the formatter applied. No task edits an existing test on
 
 - [x] T010 [US1] The `--touch-target` token and the rules for buttons, selects, tabs, menu items, checkbox
   and radio rows. Proof: T003's test passes at 390 px; 1440 px with a mouse measures as `main`.
-- [ ] T011 [US4] Add `button.destructive`; replace `admin-remove`, `item-delete`, `row-delete`,
+- [x] T011 [US4] Add `button.destructive`; replace `admin-remove`, `item-delete`, `row-delete`,
   `scm-remove-remote` and every other destructive look. Proof: a list of the classes replaced.
+  The shared outline replaces `admin-remove`, `item-delete`, `row-delete`, `scm-remove-remote`,
+  `agent-connection-revoke`, `settings-action-destructive` and `stale-overwrite`.
 - [ ] T012 [US4] Reduce the 53 screen-specific button classes to layout only, each mapped to primary,
   secondary, destructive or link-in-text; at most one primary per area. Proof: T004's test passes; a table
   of class to kind in this file.

@@ -66,7 +66,7 @@ export function ProjectFields({ slug, project, domains, onChange }: { slug: stri
         <fieldset key={index}>
           <legend>Restriction {index + 1}</legend>
           <label>
-            Path pattern, such as private/**
+            Path pattern, such as {'private/**'}
             <WrappingField value={rule.pattern} onValueChange={pattern => changeRule(index, 'pattern', pattern)} />
           </label>
           <label>
@@ -77,7 +77,7 @@ export function ProjectFields({ slug, project, domains, onChange }: { slug: stri
             E-mail addresses allowed (comma separated)
             <ListInput value={rule.emails} onChange={values => changeRule(index, 'emails', values.join(', '))} />
           </label>
-          <button className="admin-remove" onClick={() => removeRestriction(index)}>
+          <button className="destructive" onClick={() => removeRestriction(index)}>
             Remove restriction
           </button>
         </fieldset>

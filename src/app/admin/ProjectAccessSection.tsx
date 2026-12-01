@@ -102,7 +102,7 @@ export function ProjectsEditor({ initial, version, onSaved }: { initial: Project
             {domain.id}
             <WrappingField aria-label={`Domain name ${domain.id}`} value={domain.name} onValueChange={name => renameDomain(domain.id, name)} />
           </label>
-          <button className="admin-remove" aria-label={`Remove domain ${domain.id}`} onClick={() => removeDomain(domain.id)}>
+          <button className="destructive" aria-label={`Remove domain ${domain.id}`} onClick={() => removeDomain(domain.id)}>
             Remove
           </button>
         </div>

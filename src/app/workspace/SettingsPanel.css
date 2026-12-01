@@ -42,10 +42,12 @@
   gap: 10px;
   width: 100%;
   padding: 8px 6px;
-  border: 0;
   border-radius: 8px;
   background: transparent;
   text-align: left;
+}
+.settings-action:not(.destructive) {
+  border: 0;
 }
 .settings-tile {
   flex: none;
@@ -58,13 +60,6 @@
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
 }
-.settings-action-destructive .settings-tile {
-  background: var(--color-danger-soft);
-  color: var(--color-danger-text);
-}
-.settings-action-destructive .settings-text > span {
-  color: var(--color-danger-text);
-}
 .settings-text {
   display: grid;
   gap: 1px;
@@ -73,7 +68,6 @@
 .settings-text > span {
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text);
 }
 .settings-text small {
   font-size: var(--text-small);

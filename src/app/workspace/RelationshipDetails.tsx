@@ -118,7 +118,7 @@ export function RelationshipDetails({
               {whole ? `Edit ${owner}` : 'Edit'}
             </button>
             {!whole && (
-              <button onClick={() => setDeleting(targetValue)} aria-label={`Delete ${relationship.label}`}>
+              <button className="destructive" onClick={() => setDeleting(targetValue)} aria-label={`Delete ${relationship.label}`}>
                 <Trash2 size={13} />
                 Delete
               </button>

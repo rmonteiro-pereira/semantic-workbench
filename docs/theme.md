@@ -135,6 +135,10 @@ The `--touch-target` token sets a 44 px minimum hit area at 760 px and below or 
 pointer. A checkbox or radio keeps its native size and uses its label as the hit area. A wide
 window with a fine pointer keeps its existing control sizes.
 
+Removal actions use `button.destructive`, which takes its outline and label from the danger
+tokens. A confirmation dialog uses the filled `button.danger` for the action that completes
+the removal.
+
 ## White-labelling
 
 The shipped bundle lives in `public/brand/`. A Bun server or container can overlay any subset of

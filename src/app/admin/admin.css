@@ -552,13 +552,6 @@
   overflow-wrap: anywhere;
 }
 
-/* A row action that removes or ends something reads as destructive before it is pressed; the
-   confirmation that follows carries the filled danger button. */
-.admin-scope button.admin-remove:not(:disabled) {
-  color: var(--color-danger-text);
-  border-color: var(--color-danger-border);
-}
-
 /* Save state reads the same in every area: a quiet confirmation after saving, and a marked note
    while a draft holds changes that are not saved yet. */
 .admin-saved {

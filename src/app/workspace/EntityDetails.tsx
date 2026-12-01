@@ -107,7 +107,7 @@ export function EntityDetails({
                 <Pencil size={13} />
                 Edit
               </button>
-              <button onClick={() => setRdfDeleting(rdfItem)} aria-label={`Delete ${entity.name}`}>
+              <button className="destructive" onClick={() => setRdfDeleting(rdfItem)} aria-label={`Delete ${entity.name}`}>
                 <Trash2 size={13} />
                 Delete
               </button>
@@ -168,7 +168,7 @@ export function EntityDetails({
                 {add.label}
               </button>
             )}
-            <button onClick={() => setDeleting(targetValue)} aria-label={`Delete ${entity.name}`}>
+            <button className="destructive" onClick={() => setDeleting(targetValue)} aria-label={`Delete ${entity.name}`}>
               <Trash2 size={13} />
               Delete
             </button>

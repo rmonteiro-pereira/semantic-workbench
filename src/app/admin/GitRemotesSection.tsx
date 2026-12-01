@@ -98,7 +98,7 @@ export function GitRemotesSection() {
                 Set remote
               </button>
               {project.remoteName && (
-                <button className="admin-remove" onClick={() => setRemoving(project)}>
+                <button className="destructive" onClick={() => setRemoving(project)}>
                   Remove remote
                 </button>
               )}

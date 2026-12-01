@@ -79,7 +79,7 @@ export function TrashDialog({
         {confirming === trashItem.entryId ? (
           <span className="trash-confirm">
             Delete permanently?{' '}
-            <button className="danger" onClick={() => act(() => api.purge(trashItem.entryId))}>
+            <button className="destructive" onClick={() => act(() => api.purge(trashItem.entryId))}>
               Yes, delete
             </button>
             <button onClick={() => setConfirming(null)}>No</button>
@@ -89,7 +89,7 @@ export function TrashDialog({
             <button hidden={!access.can('restoreOwn', trashItem.project)} onClick={() => restore(trashItem.entryId)}>
               Restore
             </button>
-            <button hidden={!access.can('purge')} onClick={() => setConfirming(trashItem.entryId)}>
+            <button className="destructive" hidden={!access.can('purge')} onClick={() => setConfirming(trashItem.entryId)}>
               Delete permanently
             </button>
           </span>
@@ -117,7 +117,7 @@ export function TrashDialog({
     ) : (
       <>
         {access.can('purge') && !!items?.length && (
-          <button className="danger" onClick={() => setConfirming('*')}>
+          <button className="destructive" onClick={() => setConfirming('*')}>
             Empty trash
           </button>
         )}

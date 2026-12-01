@@ -76,7 +76,7 @@ export function SettingsSection() {
                 <p>
                   {session.name} ({session.principal}) · created {whenLabel(session.createdAt)} · last seen {whenLabel(session.lastSeenAt)}
                 </p>
-                <button className="admin-remove" onClick={() => setEnd({ principal: session.principal, name: session.name })}>
+                <button className="destructive" onClick={() => setEnd({ principal: session.principal, name: session.name })}>
                   End sessions
                 </button>
               </section>

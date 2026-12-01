@@ -138,7 +138,7 @@ export function AgentProgramsSection() {
                   <button aria-label={`Edit ${program.name || 'new agent program'}`} onClick={() => setEditing(index)}>
                     Edit
                   </button>
-                  <button className="admin-remove" aria-label={`Remove ${program.name || 'agent program'}`} onClick={() => removeProgram(index)}>
+                  <button className="destructive" aria-label={`Remove ${program.name || 'agent program'}`} onClick={() => removeProgram(index)}>
                     Remove
                   </button>
                 </>

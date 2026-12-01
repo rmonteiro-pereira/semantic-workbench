@@ -32,7 +32,7 @@ export function ConnectionListView({ connections, administrator, onRevoke }: { c
             {connection.endReason ? ` (${connection.endReason})` : ''}
           </span>
           {connection.state === 'active' && (
-            <button type="button" className="agent-connection-revoke" onClick={() => onRevoke(connection)}>
+            <button type="button" className="destructive" onClick={() => onRevoke(connection)}>
               Revoke {connection.programName}
             </button>
           )}

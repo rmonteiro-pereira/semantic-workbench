@@ -93,7 +93,7 @@ export function RolesAccessSection({ view }: { view: 'grants' | 'roles' }) {
                   <button aria-label={`Change the grant for ${memberName(item)}`} onClick={() => setGrant(item)}>
                     Change
                   </button>
-                  <button className="admin-remove" aria-label={`Remove the grant for ${memberName(item)}`} onClick={() => setRemoval(item)}>
+                  <button className="destructive" aria-label={`Remove the grant for ${memberName(item)}`} onClick={() => setRemoval(item)}>
                     Remove
                   </button>
                 </>
@@ -117,7 +117,7 @@ export function RolesAccessSection({ view }: { view: 'grants' | 'roles' }) {
               <h3>{item.name}</h3>
               <p>{item.description}</p>
               <button onClick={() => setRole(item)}>Edit</button>
-              <button className="admin-remove" onClick={() => setRemoval(item)}>
+              <button className="destructive" onClick={() => setRemoval(item)}>
                 Delete
               </button>
             </section>
