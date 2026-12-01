@@ -34,6 +34,7 @@ import {
   PendingPublicationError,
   PublicationAdoptionError,
   FAILURE_CODE_HEADER,
+  ProposalApprovalError,
   ProposalRefusalError,
 } from '../projects/errors';
 import { log } from '../observability/log';
@@ -93,6 +94,7 @@ export function errorResponse(error: unknown, publicUrl?: string, context: Error
   if (error instanceof BranchInUseError) return Response.json({ error: error.message, inUseBy: error.inUseBy }, { status: 409 });
   if (error instanceof PersonalBranchError) return Response.json({ error: error.message, branch: error.branch }, { status: 403 });
   if (error instanceof PublicationAdoptionError) return Response.json({ error: error.message }, { status: 409 });
+  if (error instanceof ProposalApprovalError) return Response.json({ error: error.code, message: error.message, ...error.readiness }, { status: error.status });
   if (error instanceof ProposalRefusalError) return Response.json({ error: error.code, message: error.message }, { status: error.status });
   if (error instanceof PendingPublicationError) return Response.json({ error: error.message }, { status: 409 });
   if (error instanceof NotFastForwardError || error instanceof PublicationRefChangedError) return Response.json({ error: error.message, notFastForward: true }, { status: 409 });

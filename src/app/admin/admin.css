@@ -625,3 +625,7 @@
   margin: 2px 0 6px;
   color: var(--color-text-secondary);
 }
+
+.admin-scope input.project-approvals {
+  min-height: var(--size-touch-target);
+}

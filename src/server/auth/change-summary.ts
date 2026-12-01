@@ -51,6 +51,7 @@ function projectPhrases(before: AccessConfig, after: AccessConfig): string[] {
   return [
     ...listPhrases(domains, ['add domain', 'remove domain', 'change domain']),
     ...listPhrases(projects, ['add project access', 'remove project access', 'change project']),
+    ...approvalSettingsChanges(before, after).map(change => `set approvals required for ${change.project} from ${change.previous} to ${change.required}`),
     ...(classificationChanged ? ['change classification'] : []),
   ];
 }
@@ -92,4 +93,14 @@ export function describeChange(area: string, before: AccessConfig, after: Access
   if (!phrases) return commitMessage(area, `Update ${area}`);
   const summary = phrases.join('; ');
   return commitMessage(area, summary.charAt(0).toUpperCase() + summary.slice(1));
+}
+
+/** Lists changed project approval counts with their effective defaults. */
+export function approvalSettingsChanges(before: AccessConfig, after: AccessConfig): { project: string; previous: number; required: number }[] {
+  const projects = new Set([...Object.keys(before.projects.projects), ...Object.keys(after.projects.projects)]);
+  return [...projects].flatMap(project => {
+    const previous = before.projects.projects[project]?.approvalsRequired ?? 1;
+    const required = after.projects.projects[project]?.approvalsRequired ?? 1;
+    return previous === required ? [] : [{ project, previous, required }];
+  });
 }

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { ProjectsConfig } from './types';
 import { LEVELS, type Level } from '../../shared/auth/actions';
 import { SelectField } from './SelectField';
@@ -60,6 +61,7 @@ export function ProjectFields({ slug, project, domains, onChange }: { slug: stri
           <option key={level}>{level}</option>
         ))}
       </SelectField>
+      <ApprovalRequirement value={project.approvalsRequired ?? 1} onChange={approvalsRequired => onChange({ ...project, approvalsRequired })} />
       <h4>Restricted paths</h4>
       <p className="admin-field-hint">A restricted path is hidden from everyone outside its listed groups and addresses, except Admins.</p>
       {project.restricted.map((rule, index) => (
@@ -84,5 +86,24 @@ export function ProjectFields({ slug, project, domains, onChange }: { slug: stri
       ))}
       <button onClick={addRestriction}>Add restricted path</button>
     </fieldset>
+  );
+}
+
+function ApprovalRequirement({ value, onChange }: { value: number; onChange: (value: number) => void }) {
+  const approvalsHint = useId();
+  function changeApprovals(event: React.ChangeEvent<HTMLInputElement>) {
+    const required = event.currentTarget.valueAsNumber;
+    if (Number.isSafeInteger(required) && required >= 0) onChange(required);
+  }
+  return (
+    <>
+      <label>
+        Required independent approvals
+        <input className="project-approvals" type="number" min={0} step={1} value={value} onChange={changeApprovals} aria-describedby={approvalsHint} />
+      </label>
+      <p id={approvalsHint} className="admin-field-hint">
+        Default is 1. Setting 0 permits promotion without review.
+      </p>
+    </>
   );
 }

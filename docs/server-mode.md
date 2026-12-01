@@ -248,7 +248,7 @@ filtered by file visibility. These routes exist only in server mode and have in-
 A successful review write emits one `proposal` event with kind `reviewed`, the repository and proposal
 identifiers, and a `review` object naming the entry, author and optional verdict. Events contain no
 comment text or item addresses and reach only readers of a declared project. Open proposal views
-refetch the thread after an event. The audit record carries the entry identifier and verdict.
+refetch the thread after an event. The audit record carries the entry identifier and verdict. Promotion refusals return `approval-required` with `reasons`, `required` and `approvals`, using the same response for HTTP and internal operations. Approval requirement changes use the existing reviewed Admin save flow; each `adminChange` audit record includes the project and effective previous and new count in `approvalSettings`, including changes made through rollback.
 
 ## Personal working copies and publishing
 
@@ -310,7 +310,7 @@ written into the Admin's copy and need publication to reach readers.
 
 ## Shared proposals
 
-A proposal lets several people build one change before it is published. Promotion requires one independent approval by default. A verdict counts only on the head it reviewed, and the author’s own approval never counts. The latest verdict from each eligible reviewer applies; a current request-changes blocks publication until that reviewer approves. An Admin may configure `approvalsRequired` per project in `projects.json`; 0 disables the review gate for that project. A proposal covering several projects uses the highest requirement and reviewers need approval authority over all declared projects. Local mode is exempt. Review comments and verdicts are stored outside Git content, tied to the head the reviewer saw. Comments may carry canonical item addresses. Review writes share the repository queue with contributions and return identifiers for the audit record; comment text is excluded from audit facts. It is an open Git ref at
+A proposal lets several people build one change before it is published. Promotion requires one independent approval by default. A verdict counts only on the head it reviewed, and the author’s own approval never counts. The latest verdict from each eligible reviewer applies; a current request-changes blocks publication until that reviewer approves. In Admin → Projects, an Admin may configure **Required independent approvals** (`approvalsRequired` per project in `projects.json`); 0 disables the review gate for that project. A proposal covering several projects uses the highest requirement and reviewers need approval authority over all declared projects. Local mode is exempt. Review comments and verdicts are stored outside Git content, tied to the head the reviewer saw. Comments may carry canonical item addresses. Review writes share the repository queue with contributions and return identifiers for the audit record; comment text is excluded from audit facts. It is an open Git ref at
 `refs/workbench/proposals/<id>`; closed ones move to `refs/workbench/closed-proposals/<id>`. The
 record at `state/proposals/<repo>.json` stores the name, declared projects and base but never the tip,
 so the status (open, closed, promoted, or damaged and unregistered when the ref and record disagree)

@@ -4,7 +4,7 @@ import { AdminConfigError, AdminStaleError, type AdminRepository } from './admin
 import { validateAccessDocument, validateAgentReferences, type AccessConfig } from './access-config';
 import { BUILTIN_ROLE_IDS } from '../../shared/auth/actions';
 import { checkLastAdmin, isBootstrapAdmin } from './admin-guard';
-import { commitMessage, describeChange } from './change-summary';
+import { approvalSettingsChanges, commitMessage, describeChange } from './change-summary';
 import { compareAccess } from './dry-run';
 import { replaySample } from './replay-sample';
 import { createGroupNameCache, unresolvedGroupName, type GroupLookup, type GroupName } from './directory';
@@ -274,13 +274,15 @@ export function createAccessAdmin(options: AccessAdminOptions) {
     }
     next.files['grants.json'] = encode({ grants: next.config.grants });
   }
-  function recordChange(actor: Principal, area: string, version: string, requestId: string) {
+  function recordChange(actor: Principal, change: { area: string; version: string; requestId: string; approvalSettings: ReturnType<typeof approvalSettingsChanges> }) {
+    const { area, version, requestId, approvalSettings } = change;
     // The commit is already active, so a failed audit write is reported rather than undone.
     try {
       options.audit.append({
         requestId,
         principal: actor,
         action: 'adminChange',
+        ...(approvalSettings.length ? { approvalSettings } : {}),
         resource: { type: 'workspace', area },
         decision: 'allow',
         rules: [],
@@ -304,6 +306,7 @@ export function createAccessAdmin(options: AccessAdminOptions) {
     guard(next);
     storeGroupNames(next, names);
     const actor = effect.principal;
+    const approvalSettings = approvalSettingsChanges(repository.load(), next.config);
     const version = await repository.replace(next.files, {
       baseVersion: effect.baseVersion,
       author: { name: actor.name, email: actor.verifiedEmail ?? `${actor.key}@workbench.local` },
@@ -313,7 +316,7 @@ export function createAccessAdmin(options: AccessAdminOptions) {
     receipts.clear();
     if (next.area === 'grants' || next.area === 'roles' || next.area === 'rollback') groups.clear();
     await applyToSessions(next, effect.affected);
-    recordChange(actor, next.area, version, effect.requestId);
+    recordChange(actor, { area: next.area, version, requestId: effect.requestId, approvalSettings });
     return { version };
   }
   async function save(area: string, body: Record<string, unknown>, actor: AdminActor) {

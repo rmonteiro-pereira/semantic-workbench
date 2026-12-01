@@ -42,6 +42,8 @@ export type AuditInput = {
   publication?: { previous: string | null; commit: string | null };
   /** The proposal a record is about, its declared projects and the commits involved. */
   proposal?: { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes' };
+  /** Effective project approval requirements before and after an administration change. */
+  approvalSettings?: { project: string; previous: number; required: number }[];
   /** How many refusals of this kind from this source were left out since the last record. */
   suppressed?: number;
   [key: string]: unknown;
@@ -80,6 +82,7 @@ function record(input: AuditInput, at: string, prev: string): AuditEntry {
       ...(input.proposal.review ? { review: input.proposal.review } : {}),
       ...(input.proposal.verdict ? { verdict: input.proposal.verdict } : {}),
     };
+  if (input.approvalSettings) entry.approvalSettings = input.approvalSettings.map(({ project, previous, required }) => ({ project, previous, required }));
   if (input.snapshot) {
     entry.snapshot = {
       grants: [...input.snapshot.grants],
