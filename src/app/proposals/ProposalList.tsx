@@ -1,28 +1,26 @@
+// The rows of the proposals list: name, status, declared projects, contributors and last movement,
+// each wrapping so a long name never gets cut.
 import type { ProposalSummary } from '../../shared/proposals/proposal';
-import { RecordList, RowActions, type RecordColumn } from '../components/RecordList';
 import { STATUS_LABEL } from './proposal-wording';
 
-const proposalDetails: RecordColumn<ProposalSummary>[] = [
-  { label: 'Status', value: item => <span className={`proposal-status status-${item.status}`}>{STATUS_LABEL[item.status]}</span> },
-  { label: 'Projects', value: item => item.projects.map(project => project.name).join(', ') },
-  { label: 'Contributors', value: item => (item.contributors.length ? item.contributors.join(', ') : 'No contributions yet') },
-  { label: 'Last moved', value: item => new Date(item.lastMovementAt).toLocaleString() },
-];
+const movement = (time: string) => new Date(time).toLocaleString();
 
-/** Lists proposals with their names as buttons that open them. */
+/** Lists proposals as buttons that open one. */
 export function ProposalList({ items, onOpen }: { items: ProposalSummary[]; onOpen: (id: string) => void }) {
-  const columns: RecordColumn<ProposalSummary>[] = [
-    {
-      label: 'Proposal',
-      value: item => (
-        <RowActions>
-          <button type="button" className="proposal-row" onClick={() => onOpen(item.id)}>
-            <strong className="proposal-name">{item.name}</strong>
+  return (
+    <ul className="proposal-list" aria-label="Proposals">
+      {items.map(item => (
+        <li key={item.id}>
+          <button className="proposal-row" onClick={() => onOpen(item.id)}>
+            <span className="proposal-name">{item.name}</span>
+            <span className={`proposal-status status-${item.status}`}>{STATUS_LABEL[item.status]}</span>
+            <small className="proposal-meta">{item.projects.map(project => project.name).join(', ')}</small>
+            <small className="proposal-meta">
+              {item.contributors.length ? `Contributors: ${item.contributors.join(', ')}` : 'No contributions yet'} · Last moved {movement(item.lastMovementAt)}
+            </small>
           </button>
-        </RowActions>
-      ),
-    },
-    ...proposalDetails,
-  ];
-  return <RecordList label="Proposals" className="proposal-list" records={items} columns={columns} recordKey={item => item.id} />;
+        </li>
+      ))}
+    </ul>
+  );
 }

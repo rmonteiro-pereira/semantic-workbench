@@ -20,6 +20,7 @@
   overflow-wrap: anywhere;
   max-width: 100%;
 }
+/* Revoking ends a live connection, so its button reads as a destructive action in the list. */
 /* The list and its link use the dialog's own text size and the app's link colour, so the dialog
    reads like the rest of the workbench instead of browser defaults. */
 .agent-connections {
