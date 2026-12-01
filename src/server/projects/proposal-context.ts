@@ -1,5 +1,6 @@
 // What every proposal operation shares: the services it is built from, the caller's authority, and
 // the small lookups that keep one operation's reading of a proposal the same as every other's.
+import type { AuditInput } from '../auth/audit';
 import type { LoadedDiffSide } from './item-diff-sides';
 import type { ReviewSettings } from '../../shared/proposals/promotion-readiness';
 import type { FileChange } from '../../shared/governance/guards';
@@ -18,6 +19,8 @@ import type { CopyOwner, Worktrees } from './worktrees';
 
 /** What the caller's access scope decides, supplied by the route so the service stays free of requests. */
 export type ProposalAuthority = {
+  /** Captures the admitted operation's audit envelope before the review is persisted. */
+  reviewAudit?: (facts: ProposalAudit) => AuditInput;
   /** Refuses by throwing when the caller lacks the authority the operation needs. */
   check: (operation: ProposalOperation, facts: ProposalAccessInput) => void;
   /** The same decision as a yes or no, for the actions a view offers. */
@@ -34,7 +37,7 @@ export type ProposalAuthority = {
 export type ProposalCaller = { reader: Reader; authority: ProposalAuthority };
 
 /** What a mutating call tells the audit record. */
-export type ProposalAudit = { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes' };
+export type ProposalAudit = { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes'; previousVerdict?: 'approve' | 'request-changes' };
 
 /** The result of a mutating call and the audit facts that go with it. */
 export type Mutation<T> = { result: T; audit: ProposalAudit };

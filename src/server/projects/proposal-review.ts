@@ -4,10 +4,35 @@ import { randomUUID } from 'node:crypto';
 import { parseAddress } from '../../shared/core/item-address';
 import { mayGiveVerdict, type ReviewEntry } from '../../shared/proposals/review';
 import { BadRequestError, HiddenResourceError, ProposalRefusalError } from './errors';
+import type { ProposalRecord } from '../../shared/proposals/proposal';
 import type { ProposalCaller, ProposalContext } from './proposal-context';
 
 /** Untrusted input for a comment or verdict on the revision shown to the reviewer. */
 export type ReviewRequest = { expectedTip: unknown; body: unknown; anchor?: unknown; verdict?: unknown };
+
+function persistReview(context: ProposalContext, target: { repository: string; record: ProposalRecord; entry: ReviewEntry; caller: ProposalCaller }) {
+  const { deps } = context;
+  const { repository, record, entry, caller } = target;
+  const previousVerdict = deps.store.reviews.read(repository).findLast(previous => previous.proposal === record.id && previous.author.id === entry.author.id && previous.verdict)?.verdict;
+  const audit = {
+    ...context.audit(record, [entry.head]),
+    review: entry.id,
+    ...(entry.verdict ? { verdict: entry.verdict } : {}),
+    ...(entry.verdict && previousVerdict ? { previousVerdict } : {}),
+  };
+  const intent = caller.authority.reviewAudit?.(audit) ?? {
+    requestId: entry.id,
+    principal: { ...entry.author, kind: caller.reader.view ? 'person' : 'local' },
+    action: entry.verdict ? 'approveProposal' : 'read',
+    resource: { type: 'project', project: record.projects[0] },
+    decision: 'allow' as const,
+    rules: [],
+    outcome: 'ok' as const,
+    proposal: audit,
+  };
+  deps.store.reviews.append(repository, entry, intent);
+  return audit;
+}
 
 /** Creates thread reads and queued writes over the proposal's own visibility and audit boundary. */
 export function createProposalReviews(context: ProposalContext) {
@@ -74,9 +99,9 @@ export function createProposalReviews(context: ProposalContext) {
         ...(anchor ? { anchor } : {}),
         ...(request.verdict ? { verdict: request.verdict } : {}),
       };
-      deps.store.reviews.append(repository, entry);
+      const audit = persistReview(context, { repository, record, entry, caller });
       context.notify('reviewed', repository, record, { entry: entry.id, author: entry.author.id, ...(entry.verdict ? { verdict: entry.verdict } : {}) });
-      return { result: entry, audit: { ...context.audit(record, [head]), review: entry.id, verdict: entry.verdict } };
+      return { result: entry, audit };
     });
   }
 

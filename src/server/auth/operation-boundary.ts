@@ -19,7 +19,7 @@ import type { ResourceRef, Decision } from './resource';
 import { WriteAccessError } from './write-access';
 import { GuardedChangeError } from './guards';
 import { READ_ACTIONS } from '../../shared/auth/actions';
-import { attachIdentity, requestDisclosureShown, requestProposal, requestPublication, requestPublicationRefusal, type AccessRequest } from './request-scope';
+import { requestReviewAuditInput, attachIdentity, requestDisclosureShown, requestProposal, requestPublication, requestPublicationRefusal, type AccessRequest } from './request-scope';
 import { hiddenResponses, requestAuditId } from '../request';
 import { actorPseudonym, setRequestActor } from '../observability/request-context';
 import { auditDenial, agentRefusal } from './refusal';
@@ -185,6 +185,29 @@ export function createOperationBoundary(ws: Workspace, options: OperationBoundar
     try {
       const entry = operationForRow(verdict.row.path);
       if (!entry) throw new Error(`Missing operation inventory entry: ${verdict.row.path}.`);
+      if (entry.id.startsWith('proposals.')) {
+        const repositories = new Set(ws.state.registry().projects.map(project => ws.repoOf(project.slug)));
+        for (const repository of repositories) {
+          try {
+            ws.proposals.context.deps.store.reviews.recoverAudit(repository, sharedAudit);
+          } catch (error) {
+            reportAuditFailure({ requestId: input.requestId, action: verdict.row.action, error });
+          }
+        }
+      }
+      input.request[requestReviewAuditInput] = {
+        ...record,
+        principal: {
+          id: scope.principal.id,
+          kind: scope.principal.kind,
+          name: scope.principal.name,
+          ...(scope.principal.clientId ? { clientId: scope.principal.clientId } : {}),
+        },
+        decision: 'allow',
+        outcome: 'ok',
+        ...(input.caller.origin !== 'http' ? { origin: input.caller.origin, tool: entry.id, connection: input.caller.connection, ...input.caller.attribution } : {}),
+        ...(input.caller.attribution ? { result: 'ok' } : {}),
+      };
       response = await executeOperation(entry, () => run(input.request));
     } catch (error) {
       if (!(error instanceof WriteAccessError)) throw error;
@@ -206,6 +229,10 @@ export function createOperationBoundary(ws: Workspace, options: OperationBoundar
       const reason = input.request[requestPublicationRefusal];
       const proposal = input.request[requestProposal];
       const disclosure = input.request[requestDisclosureShown];
+      if (proposal?.review && proposal.projects[0]) {
+        ws.proposals.context.deps.store.reviews.recoverAudit(ws.repoOf(proposal.projects[0]), sharedAudit);
+        return;
+      }
       input.audit.append({
         ...record,
         ...(disclosure ? { disclosureShown: true } : {}),
@@ -289,7 +316,7 @@ export function createOperationBoundary(ws: Workspace, options: OperationBoundar
     }
     // Counting happens after the answer exists and never waits for the disk or changes the answer.
     try {
-      // A tool call runs inside the agent endpoint's own operation, which does not own the snapshot read that
+      // An agent invocation runs inside the endpoint's own operation, which does not own the snapshot read that
       // counting does, so counting runs as the counted operation itself.
       if (entry?.usage) {
         const counted = {

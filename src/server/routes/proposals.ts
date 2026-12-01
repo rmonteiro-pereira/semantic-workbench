@@ -6,7 +6,7 @@ import type { HandlerOptions } from '../auth/middleware';
 import { authorizeCheckout } from '../auth/git-access';
 import { authorizeContributedFiles, authorizeProposal } from '../auth/proposal-access';
 import { requestProposalReviewSettings } from '../auth/proposal-review-policy';
-import { recordProposal, requestReader } from '../auth/request-scope';
+import { recordProposal, requestReader, reviewAuditInput } from '../auth/request-scope';
 import { WriteAccessError } from '../auth/write-access-error';
 import { BadRequestError } from '../projects/errors';
 import type { ProposalAuthority, ProposalCaller } from '../projects/proposal-context';
@@ -19,6 +19,7 @@ const PROPOSAL_PATH = /^\/api\/projects\/([^/]+)\/proposals(?:\/([^/]+)(?:\/([a-
 function authorityOf(ws: Workspace, request: Request, slug: string, options: HandlerOptions): ProposalAuthority {
   const check: ProposalAuthority['check'] = (operation, facts) => authorizeProposal(request, operation, facts);
   return {
+    reviewAudit: facts => reviewAuditInput(request, facts),
     check,
     allows(operation, facts) {
       try {

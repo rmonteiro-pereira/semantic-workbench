@@ -248,7 +248,7 @@ filtered by file visibility. These routes exist only in server mode and have in-
 A successful review write emits one `proposal` event with kind `reviewed`, the repository and proposal
 identifiers, and a `review` object naming the entry, author and optional verdict. Events contain no
 comment text or item addresses and reach only readers of a declared project. Open proposal views
-refetch the thread after an event. The audit record carries the entry identifier and verdict. Promotion refusals return `approval-required` with `reasons`, `required` and `approvals`, using the same response for HTTP and internal operations. Approval requirement changes use the existing reviewed Admin save flow; each `adminChange` audit record includes the project and effective previous and new count in `approvalSettings`, including changes made through rollback.
+refetch the thread after an event. The audit record carries the entry identifier, verdict and the previous verdict when replaced. Each review write stores its audit intent atomically with the entry. A failed audit append leaves that intent pending; the next admitted proposal operation replays it, including after restart, and recognizes an already durable record before clearing the intent. Comment text is excluded from the intent. Promotion refusals return `approval-required` with `reasons`, `required` and `approvals`, using the same response for HTTP and internal operations. Approval requirement changes use the existing reviewed Admin save flow; each `adminChange` audit record includes the project and effective previous and new count in `approvalSettings`, including changes made through rollback.
 
 ## Personal working copies and publishing
 

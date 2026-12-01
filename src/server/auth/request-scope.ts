@@ -1,4 +1,5 @@
 // Carries the resolved identity and policy snapshot from the access boundary to route handlers.
+import type { AuditInput } from './audit';
 import type { ReviewSettings } from '../../shared/proposals/promotion-readiness';
 import type { Action } from '../../shared/auth/actions';
 import type { AccessScope } from './authorize';
@@ -41,6 +42,7 @@ export type AccessRequest = Request & {
   [requestPublicationRefusal]?: string;
   [requestPublication]?: { previous: string | null; commit: string | null };
   [requestProposal]?: ProposalAuditFacts;
+  [requestReviewAuditInput]?: AuditInput;
   [requestReviewSettings]?: (projects: string[], reviewers: string[]) => ReviewSettings;
 };
 /** Marks a publication whose browser confirmation included the mesh disclosure. */
@@ -54,7 +56,7 @@ export const requestPublication = Symbol('requestPublication');
 /** The proposal, its declared projects and the commits a proposal operation touched. */
 export const requestProposal = Symbol('requestProposal');
 /** What an audit record says about a proposal operation; never the proposal's free-text name. */
-export type ProposalAuditFacts = { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes' };
+export type ProposalAuditFacts = { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes'; previousVerdict?: 'approve' | 'request-changes' };
 /** A bounded refusal reason attached by the adoption route for its audit outcome. */
 export const requestPublicationRefusal = Symbol('requestPublicationRefusal');
 
@@ -159,4 +161,14 @@ export function auditProjects(request: Request): Set<string> | null {
   const projects = (request as AccessRequest)[requestAuditProjects];
   if (projects === undefined) throw Error('Request has no audit scope.');
   return projects;
+}
+
+/** The admitted review operation's audit facts, captured before its durable write. */
+export const requestReviewAuditInput = Symbol('requestReviewAuditInput');
+
+/** Adds immutable review identifiers to the operation's already admitted audit envelope. */
+export function reviewAuditInput(request: Request, proposal: ProposalAuditFacts): AuditInput {
+  const input = (request as AccessRequest)[requestReviewAuditInput];
+  if (!input) throw new Error('Review request has no audit envelope.');
+  return { ...input, proposal };
 }
