@@ -25,6 +25,7 @@ export type ProposalsMock = {
   check: PromotionCheck;
   reviewEntries: ReviewThreadEntry[];
   reviewAnchors: ReviewAnchor[];
+  anchorStatus?: number;
   refuse?: { status: number; error: string; message: string };
 };
 
@@ -95,7 +96,10 @@ async function listOrCreate(route: Route, mock: ProposalsMock, method: string, b
 async function act(route: Route, mock: ProposalsMock, view: ProposalView, action?: string) {
   if (!action) return route.fulfill({ json: view });
   if (action === 'thread') return route.fulfill({ json: mock.reviewEntries });
-  if (action === 'review-anchors') return route.fulfill({ json: mock.reviewAnchors });
+  if (action === 'review-anchors') {
+    if (mock.anchorStatus) return route.fulfill({ status: mock.anchorStatus, json: { error: 'Comparison limit exceeded.' } });
+    return route.fulfill({ json: mock.reviewAnchors });
+  }
   if (action === 'comments' || action === 'verdicts') {
     const body = route.request().postDataJSON();
     const entry: ReviewThreadEntry = {

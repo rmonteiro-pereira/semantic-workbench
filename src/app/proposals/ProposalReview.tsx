@@ -11,17 +11,15 @@ type Props = { project: string; view: ProposalView; version: number; onChanged: 
 function useReview(project: string, id: string, tip: string | null, version: number) {
   const generation = useRef(0);
   const [entries, setEntries] = useState<ReviewThreadEntry[]>([]);
-  const [anchors, setAnchors] = useState<ReviewAnchor[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const reload = useCallback(async () => {
     const requestGeneration = ++generation.current;
     setLoading(true);
     try {
-      const [thread, choices] = await Promise.all([proposals.thread(project, id), proposals.reviewAnchors(project, id)]);
+      const thread = await proposals.thread(project, id);
       if (requestGeneration !== generation.current) return;
       setEntries(thread);
-      setAnchors(choices);
       setProblem(null);
     } catch (error) {
       if (requestGeneration === generation.current) setProblem(problemText(error));
@@ -32,12 +30,37 @@ function useReview(project: string, id: string, tip: string | null, version: num
   useEffect(() => {
     void reload();
   }, [reload, tip, version]);
-  return { entries, anchors, problem, loading, reload };
+  return { entries, problem, loading, reload };
+}
+
+function useReviewAnchors(project: string, id: string, tip: string | null, version: number) {
+  const [anchors, setAnchors] = useState<ReviewAnchor[]>([]);
+  const [unavailable, setUnavailable] = useState(true);
+  useEffect(() => {
+    let active = true;
+    setUnavailable(true);
+    setAnchors([]);
+    void proposals.reviewAnchors(project, id).then(
+      choices => {
+        if (!active) return;
+        setAnchors(choices);
+        setUnavailable(false);
+      },
+      () => {
+        if (active) setUnavailable(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [project, id, tip, version]);
+  return { anchors, unavailable };
 }
 
 /** Shows a live proposal thread with optional changed-item comments and authorized verdicts. */
 export function ProposalReview({ project, view, version, onChanged }: Props) {
-  const { entries, anchors, problem, loading, reload } = useReview(project, view.id, view.tip, version);
+  const { entries, problem, loading, reload } = useReview(project, view.id, view.tip, version);
+  const { anchors, unavailable } = useReviewAnchors(project, view.id, view.tip, version);
   async function changed() {
     await reload();
     onChanged();
@@ -53,7 +76,7 @@ export function ProposalReview({ project, view, version, onChanged }: Props) {
           <ProposalReviewEntry key={entry.id} entry={entry} tip={view.tip} author={view.createdBy} />
         ))}
       </ol>
-      <ProposalReviewForm project={project} view={view} anchors={anchors} loading={loading || Boolean(problem)} onChanged={changed} />
+      <ProposalReviewForm project={project} view={view} anchors={anchors} anchoringUnavailable={unavailable} loading={loading || Boolean(problem)} onChanged={changed} />
     </section>
   );
 }

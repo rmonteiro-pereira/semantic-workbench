@@ -5,10 +5,10 @@ import { SelectField } from '../admin/SelectField';
 import { proposals } from './api';
 import { problemText } from './proposal-wording';
 
-type Props = { project: string; view: ProposalView; anchors: ReviewAnchor[]; loading: boolean; onChanged: () => Promise<void> };
+type Props = { project: string; view: ProposalView; anchors: ReviewAnchor[]; anchoringUnavailable: boolean; loading: boolean; onChanged: () => Promise<void> };
 
 /** Composes comments and verdicts against the revision currently shown in the proposal. */
-export function ProposalReviewForm({ project, view, anchors, loading, onChanged }: Props) {
+export function ProposalReviewForm({ project, view, anchors, anchoringUnavailable, loading, onChanged }: Props) {
   const [body, setBody] = useState('');
   const [anchor, setAnchor] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,7 +16,8 @@ export function ProposalReviewForm({ project, view, anchors, loading, onChanged 
   const [notice, setNotice] = useState<string | null>(null);
   const commentId = useId();
   const permission = view.reviewPermissions;
-  const selectedAnchor = !anchor || anchors.some(choice => choice.address === anchor);
+  const effectiveAnchor = anchoringUnavailable ? '' : anchor;
+  const selectedAnchor = !effectiveAnchor || anchors.some(choice => choice.address === effectiveAnchor);
 
   async function submit(verdict?: ReviewVerdict) {
     if (!view.tip) return;
@@ -25,7 +26,7 @@ export function ProposalReviewForm({ project, view, anchors, loading, onChanged 
     setNotice(null);
     try {
       if (verdict) await proposals.verdict(project, view.id, view.tip, body, verdict);
-      else await proposals.comment(project, view.id, view.tip, body, anchor || undefined);
+      else await proposals.comment(project, view.id, view.tip, body, effectiveAnchor || undefined);
       setBody('');
       setNotice(verdict ? 'Verdict recorded.' : 'Comment added.');
     } catch (error) {
@@ -59,7 +60,7 @@ export function ProposalReviewForm({ project, view, anchors, loading, onChanged 
             Review comment
             <textarea id={commentId} value={body} maxLength={10_000} onChange={changeBody} disabled={busy} rows={3} />
           </label>
-          <SelectField label="Comment on" value={anchor} onChange={changeAnchor} disabled={busy || loading}>
+          <SelectField label="Comment on" value={effectiveAnchor} onChange={changeAnchor} disabled={busy || loading || anchoringUnavailable}>
             <option value="">Whole proposal</option>
             {anchors.map(choice => (
               <option key={choice.address} value={choice.address}>

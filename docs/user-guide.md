@@ -301,7 +301,8 @@ and Admins use **Check**, **Promote**, **Close proposal** and **Restore**. A rep
 open proposals, and a name has up to 80 characters. Local mode has no proposals.
 
 The **Review** section holds comments and verdicts. Anyone who may read the proposal may comment;
-**Comment on** chooses the whole proposal or a changed item. Item comments keep their original
+**Comment on** chooses the whole proposal or a changed item. If item choices cannot load,
+only anchoring is disabled; the thread, whole-proposal comments and verdicts remain available. Item comments keep their original
 address and follow recorded renames and moves in the proposal. Everyone reading the same proposal
 sees new comments and verdicts without reopening it. Earlier verdicts remain visible with a warning
 when the proposal changes.

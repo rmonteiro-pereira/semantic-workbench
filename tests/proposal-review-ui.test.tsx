@@ -111,3 +111,18 @@ for (const width of [390, 1440]) {
     });
   }
 }
+
+test('an unavailable anchor comparison leaves the thread, whole-proposal comments and verdicts usable', async () => {
+  const mock = proposalsMock({ views: [reviewable()], anchorStatus: 409 });
+  const page = await open(mock);
+  await expect(page.getByLabel('Comment on', { exact: true })).toBeDisabled();
+  await page.getByLabel('Review comment', { exact: true }).fill('Review without an item.');
+  await page.getByRole('button', { name: 'Add comment', exact: true }).click();
+  await expect(page.getByText('Review without an item.', { exact: true })).toBeVisible();
+  expect(mock.requests.find(request => request.path.endsWith('/comments'))?.body).toEqual({ expectedTip: tip, body: 'Review without an item.' });
+  await page.getByRole('button', { name: 'Approve proposal', exact: true }).click();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Request changes', exact: true }).click();
+  await expect(page.getByText('Changes requested', { exact: true })).toBeVisible();
+  await page.close();
+});
