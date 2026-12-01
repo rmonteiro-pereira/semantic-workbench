@@ -81,6 +81,10 @@ function userHandle(principal: Principal, users: UserRecord[]): string {
 
 function writeUser(path: string, principal: Principal, at: string): UserRecord {
   const registry = load<UsersRegistry>(path, () => ({ formatVersion: 1, users: [] }));
+  const previous = registry.users.find(user => user.id === principal.id);
+  const storedRefresh = previous?.groupsRefreshedAt;
+  const keepStoredMembership = storedRefresh !== undefined && (!principal.groupsRefreshedAt || Date.parse(storedRefresh) > Date.parse(principal.groupsRefreshedAt));
+  const membership = keepStoredMembership ? previous! : principal;
   const record: UserRecord = {
     key: principal.key,
     id: principal.id,
@@ -89,9 +93,9 @@ function writeUser(path: string, principal: Principal, at: string): UserRecord {
     verifiedEmail: principal.verifiedEmail,
     username: principal.username,
     usernameVerified: principal.usernameVerified === true,
-    groups: [...principal.groups],
-    groupsResolved: principal.groupsResolved,
-    ...(principal.groupsRefreshedAt ? { groupsRefreshedAt: principal.groupsRefreshedAt } : {}),
+    groups: [...membership.groups],
+    groupsResolved: membership.groupsResolved,
+    ...(membership.groupsRefreshedAt ? { groupsRefreshedAt: membership.groupsRefreshedAt } : {}),
     lastSignInAt: at,
     access: principal.grants.length > 0 && !principal.deactivated ? 'granted' : 'none',
     handle: userHandle(principal, registry.users),

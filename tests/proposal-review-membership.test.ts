@@ -24,6 +24,15 @@ test('the user registry preserves supplied membership refresh time but does not 
   const refreshed = '2026-12-01T10:00:00Z';
   const stored = fixture.ws.state.recordUser({ ...principal, groupsRefreshedAt: refreshed }, '2026-12-01T12:00:00Z');
   expect(stored.groupsRefreshedAt).toBe(refreshed);
-  const legacy = fixture.ws.state.recordUser(principal, '2026-12-01T12:30:00Z');
-  expect(legacy.groupsRefreshedAt).toBeUndefined();
+  const cached = { ...principal, groups: ['cached-group'], groupsResolved: 'failed' as const };
+  const legacy = fixture.ws.state.recordUser(cached, '2026-12-01T12:30:00Z');
+  expect(legacy.groupsRefreshedAt).toBe(refreshed);
+  expect(legacy.groups).toEqual(stored.groups);
+  expect(legacy.groupsResolved).toBe(stored.groupsResolved);
+  const older = fixture.ws.state.recordUser({ ...cached, groupsRefreshedAt: '2026-12-01T09:00:00Z' }, '2026-12-01T12:40:00Z');
+  expect(older.groupsRefreshedAt).toBe(refreshed);
+  expect(older.groups).toEqual(stored.groups);
+  const newer = fixture.ws.state.recordUser({ ...cached, groupsRefreshedAt: '2026-12-01T11:00:00Z' }, '2026-12-01T12:50:00Z');
+  expect(newer.groupsRefreshedAt).toBe('2026-12-01T11:00:00Z');
+  expect(newer.groups).toEqual(cached.groups);
 });
