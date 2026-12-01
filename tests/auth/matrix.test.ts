@@ -144,6 +144,8 @@ describe('read route inventory', () => {
           }
           if (path.endsWith('/item-addresses/resolve')) requestBody = { address: `sw1:${project}/${fixtureFiles(project)[0].path}#ontology:O` };
           if (['/api/agent/context', '/api/preview/context'].includes(path)) path += '?project=sales-contracts&mappingId=sales-contracts/sales.mapping.yaml';
+          // A search with no words is refused, so the response scan needs one to read a real answer.
+          if (path === '/api/glossary/search') path += '?q=revenue';
           if (['/api/agent/plan', '/api/preview/plan'].includes(path)) {
             requestBody = {
               project: 'sales-contracts',
