@@ -157,7 +157,15 @@ font-face declarations before the theme stylesheet. Fonts are served from the ap
   The use cases it composes live in `src/server/projects/workspace/`: `import-batch.ts` (imports,
   new projects from a batch, examples, project folder creation), `document-save.ts` (saves and
   reverts), `file-move.ts` (moves between folders and projects) and `git-identity.ts`
-  (repository Git identity and credential helper). Each receives a small context object.
+  (repository Git identity and credential helper).
+  `documents.ts` owns definition reads and the legacy document facade; `grouping.ts` owns grouping
+  state and stable-address adapters; `suggestions.ts` owns indexed facts and suggestion decisions.
+  `publication-startup.ts` restores published checkouts and initializes publication pointers;
+  `working-copies.ts` composes source control for the published base and personal copies;
+  `publishing.ts` wires publication and proposals to their shared dependency view.
+  `registration.ts` handles repository discovery, manifests, project lists and naming;
+  `watching.ts` connects scans and Git changes to events; `files.ts` composes file mutation services;
+  `export.ts` chooses the reader's export source. Each receives a typed context object.
 - `git.ts` composes repository operations over `git-runner.ts` (confined processes and mutation queues),
   `git-credentials.ts` (command credentials and environment), `git-types.ts` (shared contracts)
   and `git-status.ts` (status and blob response parsing). The original Git module retains its exports.
