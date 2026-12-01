@@ -54,6 +54,12 @@ finding 4 counted Admin too.
   width (760 px and less, the app's phone breakpoint) and on any coarse pointer, the hit area of every
   control is at least 44 × 44 px. A desktop with a mouse keeps today's density, so the desktop screens do
   not change. Finding 4 was measured at 390 px. Making 44 px apply on desktop too is one token value.
+- **Graph and lineage canvas cards are outside the 44 px rule** (integrator's layout choice, 1 Dec):
+  cards drawn inside the zoomed layer of a graph or lineage canvas (React Flow's `.react-flow__node`)
+  keep their drawn size, because they are painted at the canvas zoom and a touch user zooms the canvas
+  itself; a floor there grows every card at every zoom level and broke the Neighborhood view. The rule
+  is narrow: graph and lineage toolbars, full-screen and zoom buttons, the inspector and Back keep the
+  44 px floor at touch, and `touchTargetProblems` still reports them.
 - **Hit area, not always a bigger box**: a checkbox or radio gets its 44 px through its label row; an
   icon button through its padding. Text size does not change.
 - **Toolbar selects** (graph and lineage toolbars) use the same Select in its compact form: same face,
