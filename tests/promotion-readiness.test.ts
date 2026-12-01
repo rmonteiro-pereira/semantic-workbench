@@ -67,3 +67,11 @@ test('a second account with the author’s verified address cannot supply indepe
   expect(promotionReadiness(proposal, [verdict('bob')], linked).ok).toBe(true);
   expect(promotionReadiness(authored, [verdict('bob')], settings).ok).toBe(true);
 });
+
+test('eligible accounts sharing a verified address supply one person’s latest verdict', () => {
+  const linked = { ...settings, approvalsRequired: 2, reviewerEmails: { bob: 'BOB@example.org', carol: 'bob@EXAMPLE.org' } };
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol')], linked)).toEqual({ ok: false, reasons: ['approval-required'], approvals: 1, required: 2 });
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol', 'request-changes')], linked).reasons).toContain('changes-requested');
+  expect(promotionReadiness(proposal, [verdict('bob', 'request-changes'), verdict('carol')], linked).reasons).toEqual(['approval-required']);
+  expect(promotionReadiness(proposal, [verdict('bob'), verdict('carol')], { ...settings, approvalsRequired: 2 }).ok).toBe(true);
+});

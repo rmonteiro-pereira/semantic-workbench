@@ -22,7 +22,9 @@ export function promotionReadiness(proposal: { createdBy: string; createdByVerif
   const current = new Map<string, ReviewEntry>();
   for (const entry of verdicts) {
     if (!entry.verdict || isAuthor(entry) || !eligible.has(entry.author.id)) continue;
-    current.set(entry.author.id, entry);
+    const email = settings.reviewerEmails?.[entry.author.id];
+    const person = email ? `email:${email.toLowerCase()}` : `principal:${entry.author.id}`;
+    current.set(person, entry);
   }
   const counting = [...current.values()];
   const approvals = counting.filter(entry => entry.verdict === 'approve' && entry.head === proposal.tip).length;
