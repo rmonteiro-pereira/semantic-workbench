@@ -4,7 +4,7 @@
   margin: 0;
   padding: 0;
 }
-.attribute-row {
+li.attribute-row {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -88,7 +88,8 @@ span.attribute-inherited {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.attribute-actions button {
+.attribute-actions button,
+.attribute-section .row-actions > button {
   padding: 2px 6px;
 }
 

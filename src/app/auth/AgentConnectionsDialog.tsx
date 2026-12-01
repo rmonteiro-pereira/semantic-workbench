@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { Modal } from '../projects/Modal';
 import { loadConnections, revokeConnection, type ConnectionView } from './connection-api';
 import './AgentConnectionsDialog.css';
@@ -13,29 +14,50 @@ export function originWords(origin: string): string {
   return origin;
 }
 
+function connectionStatus(connection: ConnectionView) {
+  return connection.state + (connection.endReason ? ` (${connection.endReason})` : '');
+}
+
+const connectionColumns: RecordColumn<ConnectionView>[] = [
+  { label: 'Program', value: connection => <strong>{connection.programName}</strong> },
+  { label: 'Client ID', value: connection => connection.clientId },
+  { label: 'Connected through', value: connection => originWords(connection.origin) },
+  { label: 'Permissions', value: connection => connection.scopes.join(', ') || 'none' },
+  { label: 'Created', value: connection => whenLabel(connection.createdAt) },
+  { label: 'Last used', value: connection => whenLabel(connection.lastUsedAt) },
+  { label: 'Status', value: connection => `Status: ${connectionStatus(connection)}` },
+];
+
 /** A wrapping connection list with explicit status text and named revocation actions. */
 export function ConnectionListView({ connections, administrator, onRevoke }: { connections: ConnectionView[]; administrator: boolean; onRevoke: (connection: ConnectionView) => void }) {
   if (!connections.length) return <p>No agent connections.</p>;
+
+  function revokeAction(connection: ConnectionView) {
+    if (connection.state !== 'active') return null;
+    return (
+      <button type="button" className="destructive" onClick={() => onRevoke(connection)}>
+        Revoke {connection.programName}
+      </button>
+    );
+  }
+
+  if (!administrator) {
+    return <RecordList label="Agent connections" records={connections} columns={connectionColumns} recordKey={connection => connection.id} actions={revokeAction} />;
+  }
+
   return (
     <ul className="agent-connections-list">
       {connections.map(connection => (
         <li key={connection.id}>
           <strong>{connection.programName}</strong>
           <span>Client ID: {connection.clientId}</span>
-          {administrator && <span>Person: {connection.personName}</span>}
+          <span>Person: {connection.personName}</span>
           <span>Connected through: {originWords(connection.origin)}</span>
           <span>Permissions: {connection.scopes.join(', ') || 'none'}</span>
           <span>Created: {whenLabel(connection.createdAt)}</span>
           <span>Last used: {whenLabel(connection.lastUsedAt)}</span>
-          <span>
-            Status: {connection.state}
-            {connection.endReason ? ` (${connection.endReason})` : ''}
-          </span>
-          {connection.state === 'active' && (
-            <button type="button" className="destructive" onClick={() => onRevoke(connection)}>
-              Revoke {connection.programName}
-            </button>
-          )}
+          <span>Status: {connectionStatus(connection)}</span>
+          {revokeAction(connection)}
         </li>
       ))}
     </ul>
@@ -124,7 +146,7 @@ export function AgentConnectionsDialog({ onClose }: { onClose: () => void }) {
     <Modal
       title="Agent connections"
       onCancel={onClose}
-      size="narrow"
+      size="wide"
       footer={
         <button type="button" onClick={onClose}>
           Close

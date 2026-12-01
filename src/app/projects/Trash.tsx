@@ -2,6 +2,7 @@
  * files. */
 import { useCapabilities } from '../auth/Capabilities';
 import React, { useEffect, useState } from 'react';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { EmptyState } from './EmptyState';
 import { Modal } from './Modal';
 import { api, type TrashItem } from './api';
@@ -15,6 +16,14 @@ function entryLabel(item: TrashItem) {
   if (item.kind === 'subproject') return `Folder of project ${item.projectName}`;
   return `Project ${item.projectName}`;
 }
+const trashColumns: RecordColumn<TrashItem>[] = [
+  { label: 'Item', value: item => <strong>{entryLabel(item)}</strong> },
+  {
+    label: 'Deleted',
+    value: item => new Date(item.deletedAt).toLocaleString() + (item.batchId ? ' · by Clear' : ''),
+  },
+];
+
 /** Reviews trash entries and offers restore or confirmed permanent deletion. */
 export function TrashDialog({
   onClose,
@@ -66,51 +75,50 @@ export function TrashDialog({
       else setError(error.message);
     }
   }
-  function renderRow(trashItem: TrashItem) {
+  function rowActions(trashItem: TrashItem) {
+    if (confirming === trashItem.entryId) {
+      return (
+        <>
+          <span className="trash-confirm">Delete permanently?</span>
+          <button onClick={() => setConfirming(null)}>No</button>
+          <button className="danger" onClick={() => act(() => api.purge(trashItem.entryId))}>
+            Yes, delete
+          </button>
+        </>
+      );
+    }
     return (
-      <li key={trashItem.entryId}>
-        <div>
-          <strong>{entryLabel(trashItem)}</strong>
-          <small>
-            Deleted {new Date(trashItem.deletedAt).toLocaleString()}
-            {trashItem.batchId ? ' · by Clear' : ''}
-          </small>
-        </div>
-        {confirming === trashItem.entryId ? (
-          <span className="trash-confirm">
-            Delete permanently?{' '}
-            <button className="destructive" onClick={() => act(() => api.purge(trashItem.entryId))}>
-              Yes, delete
-            </button>
-            <button onClick={() => setConfirming(null)}>No</button>
-          </span>
-        ) : (
-          <span>
-            <button hidden={!access.can('restoreOwn', trashItem.project)} onClick={() => restore(trashItem.entryId)}>
-              Restore
-            </button>
-            <button className="destructive" hidden={!access.can('purge')} onClick={() => setConfirming(trashItem.entryId)}>
-              Delete permanently
-            </button>
-          </span>
-        )}
-      </li>
+      <>
+        <button hidden={!access.can('restoreOwn', trashItem.project)} onClick={() => restore(trashItem.entryId)}>
+          Restore
+        </button>
+        <button className="destructive" hidden={!access.can('purge')} onClick={() => setConfirming(trashItem.entryId)}>
+          Delete permanently
+        </button>
+      </>
     );
+  }
+
+  function renderList(label: string, records: TrashItem[]) {
+    return <RecordList label={label} records={records} columns={trashColumns} recordKey={item => item.entryId} actions={rowActions} className="trash-list" />;
   }
   const sections = trashSections(items ?? [], selectedProject);
   const count = items?.length ?? 0;
   const emptyingNote = confirming === '*' ? `Permanently delete all ${count} item${count === 1 ? '' : 's'} in the trash, from every project? This cannot be undone.` : undefined;
+  function emptyTrash() {
+    setConfirming(null);
+    void act(() => api.emptyTrash());
+  }
+
+  function switchProject(project: string) {
+    if (onSelectProject(project)) onClose();
+  }
+
   const footer =
     confirming === '*' ? (
       <>
         <button onClick={() => setConfirming(null)}>Cancel</button>
-        <button
-          className="danger"
-          onClick={() => {
-            setConfirming(null);
-            act(() => api.emptyTrash());
-          }}
-        >
+        <button className="danger" onClick={emptyTrash}>
           Empty trash
         </button>
       </>
@@ -135,34 +143,32 @@ export function TrashDialog({
         {[...new Set(sections.otherFiles.map(item => item.project))].map(project => (
           <section key={project} aria-label={`Deleted files in ${project}`}>
             <h3>Deleted files in {sections.otherFiles.find(item => item.project === project)!.projectName}</h3>
-            <button
-              type="button"
-              onClick={() => {
-                if (onSelectProject(project)) onClose();
-              }}
-            >
+            <button type="button" onClick={() => switchProject(project)}>
               Switch to project
             </button>
-            <ul className="trash-list">{sections.otherFiles.filter(item => item.project === project).map(renderRow)}</ul>
+            {renderList(
+              'Deleted files in ' + project,
+              sections.otherFiles.filter(item => item.project === project),
+            )}
           </section>
         ))}
         {sections.files.length > 0 && (
           <section aria-label="Deleted files">
             <h3>Deleted files in {selectedProjectName}</h3>
-            <ul className="trash-list">{sections.files.map(renderRow)}</ul>
+            {renderList('Deleted files', sections.files)}
           </section>
         )}
         {sections.projects.length > 0 && (
           <section aria-label="Deleted projects">
             <h3>Deleted projects</h3>
-            <ul className="trash-list">{sections.projects.map(renderRow)}</ul>
+            {renderList('Deleted projects', sections.projects)}
           </section>
         )}
       </>
     );
   }
   return (
-    <Modal title="Trash" onCancel={onClose} className="trash-dialog" footer={footer} footerNote={emptyingNote}>
+    <Modal title="Trash" size="wide" onCancel={onClose} className="trash-dialog" footer={footer} footerNote={emptyingNote}>
       {dialogBody}
       {occupied && (
         <div role="alert" className="delete-warning">

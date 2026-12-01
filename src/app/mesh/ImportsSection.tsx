@@ -1,4 +1,5 @@
 /** Presents the active root's imports and opens the provider picker. */
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import React, { useState } from 'react';
 import { IMPORTS_PROPERTY } from '../../shared/tessera/additions/imports';
 import type { UnitImport } from '../../shared/tessera/imports';
@@ -22,32 +23,34 @@ type ImportsViewProps = {
   onEdit?: (entry: UnitImport) => void;
 };
 
+const importColumns: RecordColumn<UnitImport>[] = [
+  { label: 'Alias', value: entry => <strong>{entry.alias}</strong> },
+  { label: 'Provider', value: entry => (entry.ontology ? `${entry.project} / ${entry.ontology}` : entry.project) },
+  { label: 'Concepts', value: entry => entry.concepts.join(', ') },
+  { label: 'Version', value: entry => (entry.version === 'latest' ? 'latest published' : `pinned to ${entry.version.pin}`) },
+];
+const unpublishedColumn: RecordColumn<UnitImport> = { label: 'State', value: () => 'Not published' };
+
 /** Displays explicit status text for loading, errors, empty declarations and draft imports. */
 export function ImportsView({ state, canEdit, editing = false, onOpen, onEdit }: ImportsViewProps) {
   if (state.status === 'loading') return <p role="status">Loading imports</p>;
   if (state.status === 'error') return <p role="alert">{state.message}</p>;
   const imports = state.value?.imports ?? [];
+  const columns = state.value?.state === 'needs-update' ? [...importColumns, unpublishedColumn] : importColumns;
+  const editAction =
+    canEdit && onEdit
+      ? (entry: UnitImport) => (
+          <button type="button" onClick={() => onEdit(entry)}>
+            Edit import {entry.alias}
+          </button>
+        )
+      : undefined;
   return (
     <>
       {state.value?.state === 'update-available' && <p role="status">Update available</p>}
       {/* While the editor is open, its own content says what is being added. */}
       {!imports.length && !editing && <p>No imports in this ontology.</p>}
-      <ul className="mesh-import-list">
-        {imports.map(entry => (
-          <li key={entry.alias}>
-            <strong>{entry.alias}</strong> from {entry.project}
-            {entry.ontology ? ` / ${entry.ontology}` : ''}
-            <div>Concepts: {entry.concepts.join(', ')}</div>
-            <div>Version: {entry.version === 'latest' ? 'latest published' : `pinned to ${entry.version.pin}`}</div>
-            {state.value?.state === 'needs-update' && <div>State: Not published</div>}
-            {canEdit && onEdit && (
-              <button type="button" onClick={() => onEdit(entry)}>
-                Edit import {entry.alias}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {imports.length > 0 && <RecordList label="Imports" records={imports} columns={columns} recordKey={entry => entry.alias} actions={editAction} className="mesh-import-list" />}
       {canEdit && (
         <button type="button" onClick={onOpen}>
           Add import

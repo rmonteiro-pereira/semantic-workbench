@@ -15,7 +15,8 @@ import { UNSAVED_SOURCE_NOTE, type DetailsSection } from '../edit/section-contex
 import { saveWrites } from '../edit/save-writes';
 import { useRevisionGate } from '../edit/RevisionConfirmation';
 import { AttributeForm } from './AttributeForm';
-import { AttributeRow } from './AttributeRow';
+import { InheritedMark } from './AttributeRow';
+import { RecordList, type RecordColumn } from '../components/RecordList';
 import { planReorderAttributes } from './attribute-save';
 import './attributes.css';
 
@@ -52,6 +53,93 @@ type ViewProps = {
   onRemove: (relationshipIndex: number, name: string) => void;
 };
 
+type AttributeRecord = {
+  key: string;
+  name: string;
+  valueType: string;
+  multiplicity?: string;
+  reading?: string;
+  description?: string;
+  inheritedFrom?: string;
+  annotations?: React.ReactNode;
+  actions?: React.ReactNode;
+};
+
+const attributeDetails: RecordColumn<AttributeRecord>[] = [
+  { label: 'Multiplicity', value: record => record.multiplicity },
+  { label: 'Reading', value: record => record.reading },
+  { label: 'Description', value: record => record.description },
+];
+
+type AttributeRecordsProps = Pick<ViewProps, 'entries' | 'removed' | 'onOpenRemoved' | 'annotationsFor' | 'branchControlFor' | 'openConcept' | 'canEdit' | 'onEdit' | 'onMove' | 'onRemove'>;
+
+function AttributeRecords({ entries, removed = [], onOpenRemoved, annotationsFor, branchControlFor, openConcept, canEdit, onEdit, onMove, onRemove }: AttributeRecordsProps) {
+  const ownNames = entries.filter(entry => !entry.inheritedFrom).map(entry => entry.name);
+  function actionsFor(entry: AttributeEntry) {
+    if (entry.inheritedFrom) {
+      return openConcept ? <InheritedMark concept={entry.inheritedFrom} onOpen={openConcept} /> : null;
+    }
+    const position = ownNames.indexOf(entry.name);
+    return (
+      <>
+        <button type="button" aria-label={`Edit ${entry.name}`} disabled={!canEdit} onClick={() => onEdit(entry.relationshipIndex)}>
+          <Pencil size={12} />
+        </button>
+        <button type="button" aria-label={`Move ${entry.name} up`} disabled={!canEdit || position === 0} onClick={() => onMove(entry.name, 'up')}>
+          <ArrowUp size={12} />
+        </button>
+        <button type="button" aria-label={`Move ${entry.name} down`} disabled={!canEdit || position === ownNames.length - 1} onClick={() => onMove(entry.name, 'down')}>
+          <ArrowDown size={12} />
+        </button>
+        {branchControlFor?.(entry)}
+        <button type="button" className="destructive" aria-label={`Remove ${entry.name}`} disabled={!canEdit} onClick={() => onRemove(entry.relationshipIndex, entry.name)}>
+          <Trash2 size={12} />
+        </button>
+      </>
+    );
+  }
+  const records: AttributeRecord[] = entries.map(entry => ({
+    key: `${entry.inheritedFrom ?? ''}/${entry.name}`,
+    name: entry.name,
+    valueType: entry.valueType,
+    multiplicity: typeof entry.relationship.multiplicity === 'string' ? entry.relationship.multiplicity : undefined,
+    reading: readingOf(entry),
+    description: typeof entry.relationship.description === 'string' ? entry.relationship.description : undefined,
+    inheritedFrom: entry.inheritedFrom,
+    annotations: annotationsFor?.(entry),
+    actions: actionsFor(entry),
+  }));
+  for (const change of removed) {
+    records.push({
+      key: change.address,
+      name: change.name,
+      valueType: 'Published attribute',
+      annotations: <ChangeMark change="removed" />,
+      actions: (
+        <button type="button" onClick={() => onOpenRemoved?.(change.address)}>
+          View published item
+        </button>
+      ),
+    });
+  }
+
+  const columns: RecordColumn<AttributeRecord>[] = [
+    {
+      label: 'Attribute',
+      value: record => (
+        <>
+          <strong className="attribute-name">{record.name}</strong>
+          {record.inheritedFrom && !openConcept && <InheritedMark concept={record.inheritedFrom} />}
+          {record.annotations && <div className="attribute-annotations">{record.annotations}</div>}
+        </>
+      ),
+    },
+    { label: 'Type', value: record => record.valueType },
+    ...attributeDetails.filter(column => records.some(column.value)),
+  ];
+  return <RecordList label="Attributes" records={records} columns={columns} recordKey={record => record.key} rowClassName="attribute-row" actions={record => record.actions} />;
+}
+
 /** The attribute section as the person sees it, for every state: loading, error, empty, read only and filled. */
 export function AttributeListView({
   removed = [],
@@ -69,27 +157,6 @@ export function AttributeListView({
   onMove,
   onRemove,
 }: ViewProps) {
-  const ownNames = entries.filter(entry => !entry.inheritedFrom).map(entry => entry.name);
-  function actionsFor(entry: AttributeEntry) {
-    if (entry.inheritedFrom) return undefined;
-    const position = ownNames.indexOf(entry.name);
-    return (
-      <>
-        <button type="button" aria-label={`Move ${entry.name} up`} disabled={!canEdit || position === 0} onClick={() => onMove(entry.name, 'up')}>
-          <ArrowUp size={12} />
-        </button>
-        <button type="button" aria-label={`Move ${entry.name} down`} disabled={!canEdit || position === ownNames.length - 1} onClick={() => onMove(entry.name, 'down')}>
-          <ArrowDown size={12} />
-        </button>
-        <button type="button" aria-label={`Edit ${entry.name}`} disabled={!canEdit} onClick={() => onEdit(entry.relationshipIndex)}>
-          <Pencil size={12} />
-        </button>
-        <button type="button" className="destructive" aria-label={`Remove ${entry.name}`} disabled={!canEdit} onClick={() => onRemove(entry.relationshipIndex, entry.name)}>
-          <Trash2 size={12} />
-        </button>
-      </>
-    );
-  }
   const addButton = (
     <button type="button" onClick={onAdd} disabled={!canEdit} title={editNote}>
       <Plus size={13} />
@@ -122,42 +189,18 @@ export function AttributeListView({
   else
     body = (
       <>
-        <ul className="attribute-list">
-          {entries.map(entry => (
-            <AttributeRow
-              key={`${entry.inheritedFrom ?? ''}/${entry.name}`}
-              name={entry.name}
-              valueType={entry.valueType}
-              reading={readingOf(entry)}
-              multiplicity={typeof entry.relationship.multiplicity === 'string' ? entry.relationship.multiplicity : undefined}
-              description={typeof entry.relationship.description === 'string' ? entry.relationship.description : undefined}
-              inheritedFrom={entry.inheritedFrom}
-              onOpenInheritedFrom={openConcept}
-              annotations={annotationsFor?.(entry)}
-              actions={
-                entry.inheritedFrom ? undefined : (
-                  <>
-                    {actionsFor(entry)}
-                    {branchControlFor?.(entry)}
-                  </>
-                )
-              }
-            />
-          ))}
-          {removed.map(change => (
-            <AttributeRow
-              key={change.address}
-              name={change.name}
-              valueType="Published attribute"
-              annotations={<ChangeMark change="removed" />}
-              actions={
-                <button type="button" onClick={() => onOpenRemoved?.(change.address)}>
-                  View published item
-                </button>
-              }
-            />
-          ))}
-        </ul>
+        <AttributeRecords
+          entries={entries}
+          removed={removed}
+          onOpenRemoved={onOpenRemoved}
+          annotationsFor={annotationsFor}
+          branchControlFor={branchControlFor}
+          openConcept={openConcept}
+          canEdit={canEdit}
+          onEdit={onEdit}
+          onMove={onMove}
+          onRemove={onRemove}
+        />
         {addButton}
       </>
     );

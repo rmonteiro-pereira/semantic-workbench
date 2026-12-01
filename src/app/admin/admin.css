@@ -127,8 +127,7 @@
   width: 100%;
   max-width: var(--admin-table-width);
 }
-.admin-actions,
-.row-actions {
+.admin-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -264,34 +263,7 @@
   font-weight: 600;
   margin-bottom: 6px;
 }
-/* On phones each record becomes a card of labelled lines instead of a cramped row of columns. */
 @media (max-width: 600px) {
-  .record-list-records thead {
-    display: none;
-  }
-  .record-list-records,
-  .record-list-records tbody,
-  .record-list-records tr,
-  .record-list-records td {
-    display: block;
-    width: 100%;
-  }
-  .record-list-records tr {
-    border: 1px solid var(--color-border-subtle);
-    border-radius: 8px;
-    padding: 6px 10px;
-    margin-bottom: 8px;
-  }
-  .record-list-records td {
-    border: 0;
-    padding: 4px 0;
-  }
-  .record-list-records td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    font-size: var(--text-small);
-    color: var(--text-muted);
-  }
   .admin-scope .admin-table table {
     font-size: var(--text-small);
   }
@@ -577,23 +549,6 @@
   white-space: normal;
   overflow-wrap: anywhere;
   max-width: 100%;
-}
-/* On a wide screen a record's few actions sit side by side, each label on one line: the actions
-   ask the table for their full width, so a long value in another column wraps instead of them.
-   The buttons are compact, and the middle columns keep a readable width, so the actions do not
-   squeeze short values such as a role and its scope into narrow stacks. On a phone card they may wrap. */
-@media (min-width: 601px) {
-  .record-list-records td:last-child .row-actions {
-    flex-wrap: nowrap;
-    gap: 4px;
-    width: max-content;
-  }
-  .record-list-records td:last-child .row-actions button {
-    padding-inline: 8px;
-  }
-  .record-list-records td:not(:first-child, :last-child) {
-    min-width: 7em;
-  }
 }
 /* Related number fields sit side by side, each with its hint underneath; on a narrow screen they stack. */
 .admin-field-row {

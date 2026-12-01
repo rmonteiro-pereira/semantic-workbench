@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './record-list.css';
 
 /**
  * One column of a record list: its heading, which also labels the value on a phone card, and an
@@ -13,6 +14,8 @@ type RecordListProps<Entry> = {
   columns: RecordColumn<Entry>[];
   /** A stable key for the record; the position helps when records can repeat, such as audit entries. */
   recordKey: (record: Entry, index: number) => string;
+  /** Preserves a feature’s existing row selector. */
+  rowClassName?: string;
   /** The buttons that act on one record; they sit in the last column. */
   actions?: (record: Entry) => ReactNode;
   /** A class for the list's frame, so a feature can size it to its page. */
@@ -27,11 +30,8 @@ export function RowActions({ children }: { children: ReactNode }) {
   return <div className="row-actions">{children}</div>;
 }
 
-/**
- * The one way the app lists records: a real table on wide screens and labelled cards on a phone,
- * with each record's actions as plain buttons in its last column.
- */
-export function RecordList<Entry>({ label, records, columns, recordKey, actions, className }: RecordListProps<Entry>) {
+/** Lists records as a table on wide screens and labelled cards on a phone. */
+export function RecordList<Entry>({ label, records, columns, recordKey, rowClassName, actions, className }: RecordListProps<Entry>) {
   return (
     <div className={className ? `record-list ${className}` : 'record-list'}>
       <table className="record-list-records" aria-label={label}>
@@ -45,7 +45,7 @@ export function RecordList<Entry>({ label, records, columns, recordKey, actions,
         </thead>
         <tbody>
           {records.map((record, index) => (
-            <tr key={recordKey(record, index)}>
+            <tr key={recordKey(record, index)} className={rowClassName}>
               {columns.map(column => (
                 <td key={column.label} data-label={column.label} className={column.className?.(record)}>
                   {column.value(record)}

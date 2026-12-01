@@ -519,7 +519,8 @@ the bundle outside the source trees.
 - `src/app/components/` contains UI used by several features, including the app's one dropdown,
   `SelectField.tsx` (a native select in the app's look that writes out a chosen value too long to show),
   and `RecordList.tsx` with `RowActions` (records as a table on wide screens and labelled cards on a
-  phone, each record's actions as named buttons, destructive last). `src/app/theme/` owns runtime
+  phone, each record's actions as named buttons, destructive last). The component owns the layout
+  in `record-list.css`. `src/app/theme/` owns runtime
   palettes and browser preference. The root of `src/` holds only the three runtime areas,
   `src/generated/` and browser type declarations.
 - `src/app/auth/` consumes server-reported identity and capabilities. `src/app/admin/` is the browser

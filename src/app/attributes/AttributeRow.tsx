@@ -19,7 +19,8 @@ export type AttributeRowProps = {
   actions?: React.ReactNode;
 };
 
-function InheritedMark({ concept, onOpen }: { concept: string; onOpen?: (conceptName: string) => void }) {
+/** Names the declaring concept and opens it when navigation is available. */
+export function InheritedMark({ concept, onOpen }: { concept: string; onOpen?: (conceptName: string) => void }) {
   const label = `Inherited from ${concept}`;
   if (!onOpen) return <span className="attribute-inherited">{label}</span>;
   return (
