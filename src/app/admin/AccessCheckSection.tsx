@@ -39,10 +39,8 @@ export function AccessCheckSection({ principal = '' }: { principal?: string }) {
   const [who, setWho] = useState<Awaited<ReturnType<typeof adminApi.whoCan>> | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const hintId = useId();
-  const personHintId = hintId + '-person';
-  const projectHintId = hintId + '-project';
-  const waitHintId = hintId + '-busy';
+  const guidanceId = 'access-check-guidance';
+  const waitHintId = useId();
   const needsPerson = !hypothetical && !person;
   const needsProject = !project;
   const waitHint = busy ? waitHintId : undefined;
@@ -138,21 +136,20 @@ export function AccessCheckSection({ principal = '' }: { principal?: string }) {
         Branch
         <WrappingField value={branch} onValueChange={setBranch} />
       </label>
-      <div className="admin-section-intro" id="access-check-guidance">
-        <div id={personHintId}>Choose a person or enable Hypothetical person.</div>
-        <div>Leave Project blank to check workspace access.</div>
-        <div id={projectHintId}>Enter a project for Who can access.</div>
-      </div>
+      {/* The guidance names what each button needs, so a disabled button points at it. */}
+      <p className="admin-section-intro" id={guidanceId}>
+        Choose a person or enable Hypothetical person for Check access. Leave Project blank to check workspace access. Enter a project for Who can access.
+      </p>
       {busy && (
         <p id={waitHintId} role="status">
           Wait for the access check to finish.
         </p>
       )}
       <div className="admin-actions">
-        <button disabled={busy || needsPerson} aria-describedby={needsPerson ? personHintId : waitHint} onClick={check}>
+        <button disabled={busy || needsPerson} aria-describedby={needsPerson ? guidanceId : waitHint} onClick={check}>
           Check access
         </button>
-        <button disabled={busy || needsProject} aria-describedby={needsProject ? projectHintId : waitHint} onClick={whoCan}>
+        <button disabled={busy || needsProject} aria-describedby={needsProject ? guidanceId : waitHint} onClick={whoCan}>
           Who can access
         </button>
       </div>

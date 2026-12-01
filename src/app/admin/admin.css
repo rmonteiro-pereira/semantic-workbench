@@ -523,6 +523,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* On touch the field reaches the 44 px floor through its padding, so one line of text sits in the
+   middle of the field instead of at its top. */
+@media (max-width: 760px), (pointer: coarse) {
+  .admin-scope textarea.admin-wrapping-field {
+    padding-block: max(7px, calc((var(--touch-target) - 1lh - 2px) / 2));
+  }
+}
 
 /* Save state reads the same in every area: a quiet confirmation after saving, and a marked note
    while a draft holds changes that are not saved yet. */

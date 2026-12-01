@@ -33,8 +33,38 @@
   align-items: center;
 }
 
-/* On phones each record becomes a card of labelled lines instead of a cramped row of columns. */
+/* Each record becomes a card of labelled lines instead of a cramped row of columns. Admin decides by the
+   window width, as it always has; every other list decides by its own width, because many of them sit in
+   a side panel, a pane or a dialog that is narrow even on a wide screen. */
 @media (max-width: 600px) {
+  .admin-table .record-list-records thead {
+    display: none;
+  }
+  .admin-table .record-list-records,
+  .admin-table .record-list-records tbody,
+  .admin-table .record-list-records tr,
+  .admin-table .record-list-records td {
+    display: block;
+    width: 100%;
+  }
+  .admin-table .record-list-records tr {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
+  .admin-table .record-list-records tbody td {
+    border: 0;
+    padding: 4px 0;
+  }
+  .admin-table .record-list-records td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--text-small);
+    color: var(--text-muted);
+  }
+}
+@container record-list (max-width: 36rem) {
   .record-list-records thead {
     display: none;
   }
@@ -60,30 +90,6 @@
     display: block;
     font-size: var(--text-small);
     color: var(--text-muted);
-  }
-}
-
-/* Record tables need compact cells when the surrounding pane is narrow. */
-@media (min-width: 601px) {
-  @container record-list (max-width: 20rem) {
-    :where(.record-list-records) :where(th, td) {
-      padding-inline: 2px;
-    }
-    .record-list-records .row-actions button {
-      padding-inline: 4px;
-    }
-  }
-
-  @container record-list (max-width: 16rem) {
-    .record-list-records {
-      table-layout: fixed;
-    }
-    .record-list-records th {
-      overflow-wrap: anywhere;
-    }
-    .record-list-records th:last-child {
-      width: max(23%, var(--touch-target));
-    }
   }
 }
 

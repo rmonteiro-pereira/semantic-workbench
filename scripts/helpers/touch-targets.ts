@@ -25,7 +25,7 @@ const TAPPABLE = [
 ].join(',');
 
 /**
- * Lists the visible controls inside `within` whose hit area is under 44 × 44 px. A checkbox or radio
+ * Lists the visible controls inside `within` whose hit area is under 44 × 44 px, outside graph canvas cards. A checkbox or radio
  * inside its label counts the label's box, since tapping the label works the control; a link inside
  * a sentence is left out, since its size is the size of the text it sits in.
  */
@@ -42,6 +42,8 @@ export async function touchTargetProblems(page: Page, within = 'body'): Promise<
       for (const element of scope.querySelectorAll<HTMLElement>(selector)) {
         const own = element.getBoundingClientRect();
         if (own.width < 1 || own.height < 1 || getComputedStyle(element).visibility === 'hidden') continue;
+        // Graph canvas cards are drawn at the canvas zoom; touch users zoom the canvas, so they are not measured.
+        if (element.closest('.react-flow__node')) continue;
         const inSentence = element.tagName === 'A' && element.parentElement && getComputedStyle(element).display === 'inline';
         if (inSentence) continue;
         const label = element.closest('label');

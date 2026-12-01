@@ -7,7 +7,6 @@ import { useFarZoom } from './FarZoom';
 import { EntityName } from './EntityName';
 import { useActionHistory } from '../workspace/ActionHistoryContext';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
-import { useTouchTargets } from '../workspace/hooks/useNarrowScreen';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ReactFlow, ReactFlowProvider, Background, MarkerType } from '@xyflow/react';
 import { ArrowRight, Crosshair, Gauge, Minus, Plus } from 'lucide-react';
@@ -260,7 +259,6 @@ function NeighborhoodCanvas(props: NeighborhoodGraphProps) {
     for (const [id, count] of edgeEndCounts(groups)) heights.set(id, heightForEdgeEnds(count));
     return heights;
   }, [groups]);
-  const touchTargets = useTouchTargets();
   const rendered = useMemo(
     () =>
       nodes.map(node => {
@@ -281,33 +279,6 @@ function NeighborhoodCanvas(props: NeighborhoodGraphProps) {
         } else {
           centerTag = null;
         }
-        const expanded = canvasState.expandedBy.has(entity.id);
-        function toggleNeighbors(event: React.MouseEvent<HTMLButtonElement>) {
-          event.stopPropagation();
-          if (expanded) collapse(entity.id);
-          else expand(entity.id);
-        }
-        function walkToNeighbor(event: React.MouseEvent<HTMLButtonElement>) {
-          event.stopPropagation();
-          walkTo(entity.id, viaFor(entity.id));
-        }
-        const expandAction = !isCenter && (
-          <button
-            key="expand"
-            className="expand-button nodrag"
-            aria-label={`${expanded ? 'Collapse' : 'Expand'} ${entity.name}`}
-            title={expanded ? 'Remove what expanding this added' : 'Add its neighbours here'}
-            onClick={toggleNeighbors}
-          >
-            {expanded ? <Minus size={12} /> : <Plus size={12} />}
-          </button>
-        );
-        const walkAction = !isCenter && (
-          <button key="walk" className="walk-button nodrag" aria-label={`Walk to ${entity.name}`} onClick={walkToNeighbor}>
-            <ArrowRight size={12} />
-            Walk here
-          </button>
-        );
         return {
           ...node,
           style: { ...node.style, minHeight: minHeights.get(entity.id), ...(groupColor ? { '--group-color': groupColor } : {}) } as React.CSSProperties,
@@ -332,14 +303,50 @@ function NeighborhoodCanvas(props: NeighborhoodGraphProps) {
                   {entity.fields.length ? `${entity.fields.length} ${entity.fields.length === 1 ? 'field' : 'fields'}` : entity.description || 'Select to inspect'}
                 </span>
                 <div className="node-actions">
-                  {/* The walk action comes first when the targets stack on a touch screen. */}
-                  {touchTargets ? walkAction : expandAction}
+                  {!isCenter &&
+                    (canvasState.expandedBy.has(entity.id) ? (
+                      <button
+                        className="expand-button nodrag"
+                        aria-label={`Collapse ${entity.name}`}
+                        title="Remove what expanding this added"
+                        onClick={ev => {
+                          ev.stopPropagation();
+                          collapse(entity.id);
+                        }}
+                      >
+                        <Minus size={12} />
+                      </button>
+                    ) : (
+                      <button
+                        className="expand-button nodrag"
+                        aria-label={`Expand ${entity.name}`}
+                        title="Add its neighbours here"
+                        onClick={ev => {
+                          ev.stopPropagation();
+                          expand(entity.id);
+                        }}
+                      >
+                        <Plus size={12} />
+                      </button>
+                    ))}
                   {pierceSet?.frontier[entity.id] ? (
                     <span className="frontier-marker" title="Reachable but not shown">
                       +{pierceSet.frontier[entity.id]} hidden
                     </span>
                   ) : null}
-                  {touchTargets ? expandAction : walkAction}
+                  {!isCenter && (
+                    <button
+                      className="walk-button nodrag"
+                      aria-label={`Walk to ${entity.name}`}
+                      onClick={ev => {
+                        ev.stopPropagation();
+                        walkTo(entity.id, viaFor(entity.id));
+                      }}
+                    >
+                      <ArrowRight size={12} />
+                      Walk here
+                    </button>
+                  )}
                   {kpis.length > 0 && (
                     <button
                       className="kpi-badge nodrag"
@@ -361,7 +368,7 @@ function NeighborhoodCanvas(props: NeighborhoodGraphProps) {
           },
         };
       }),
-    [nodes, center, previous, selected, kpiBadges, groupColorOf, view, canvasState, pierceSet, minHeights, trafficOn, touchTargets],
+    [nodes, center, previous, selected, kpiBadges, groupColorOf, view, canvasState, pierceSet, minHeights, trafficOn],
   );
   // Labels and the center description compensate for zoom so framing more neighbors keeps them legible.
   const zoomWatch = useFarZoom();

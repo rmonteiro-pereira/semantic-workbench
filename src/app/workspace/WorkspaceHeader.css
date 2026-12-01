@@ -231,6 +231,13 @@ header.workspace-header.header-phone {
 .header-phone .workspace-title h1 {
   font-size: 14px;
 }
+/* On a phone the header controls keep their 44 px touch size, so a long file name wraps onto a second
+   line instead of being cut. */
+.header-phone .workspace-title h1:not(.no-file) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
 .header-phone .header-actions {
   gap: 2px;
 }

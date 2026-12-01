@@ -114,3 +114,10 @@ span.attribute-inherited {
   font-size: 13px;
   resize: none;
 }
+/* On touch the reading box reaches the 44 px floor through its padding, so one line of the sentence
+   sits in the middle of the box like the Name input beside it. */
+@media (max-width: 760px), (pointer: coarse) {
+  .item-fields .attribute-reading textarea {
+    padding-block: max(8px, calc((var(--touch-target) - 1lh - 2px) / 2));
+  }
+}

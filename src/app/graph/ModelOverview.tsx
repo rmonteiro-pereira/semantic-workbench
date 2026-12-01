@@ -1,5 +1,4 @@
 /** Displays model groups and their entities as a browsable catalog. */
-import { RowActions } from '../components/RecordList';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import type { AreaFilter, GroupingOptions } from './overview';
 import { useMemo, useState } from 'react';
@@ -260,14 +259,12 @@ export function ModelOverview(props: Props) {
           </header>
           <div className="connection-list">
             {connections.map(connection => (
-              <RowActions key={connection.id}>
-                <button type="button" onClick={() => props.onSelectRelationship(connection.id)}>
-                  <span>{byId.get(connection.source)?.name}</span>
-                  <strong>{connection.label}</strong>
-                  <span>{byId.get(connection.target)?.name}</span>
-                  <ArrowRight size={12} />
-                </button>
-              </RowActions>
+              <button key={connection.id} onClick={() => props.onSelectRelationship(connection.id)}>
+                <span>{byId.get(connection.source)?.name}</span>
+                <strong>{connection.label}</strong>
+                <span>{byId.get(connection.target)?.name}</span>
+                <ArrowRight size={12} />
+              </button>
             ))}
             {!connections.length && <p>No relationships within this area.</p>}
           </div>

@@ -37,6 +37,8 @@ const NOT_ACTION_LOOKS = new Map<string, string>([
   ['suggestions-count', 'A status chip counting suggestions that opens them.'],
   ['git-banner-dismiss', 'The banner dismiss control is an icon inside the warning banner.'],
   ['fk', 'A foreign-key reference shows as a key chip inside a contract table.'],
+  ['settings-action', 'Settings panel rows are a menu of settings; a destructive one keeps its red tile.'],
+  ['settings-action-destructive', 'The Clear workspace row of the settings menu, red as on main.'],
 ]);
 
 /** A state such as selected, current or hover may change a button's look without being a new kind. */

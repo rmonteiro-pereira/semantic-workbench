@@ -19,7 +19,9 @@
 body {
   margin: 0;
 }
-/* Admin's admin.css and section-scroll.ts share this phone breakpoint. */
+/* Admin's admin.css and section-scroll.ts share this phone breakpoint. Cards on a graph canvas are left
+   out: they are drawn at the canvas zoom and a touch user zooms the canvas itself, so a floor would grow
+   every card at every zoom level. */
 @media (max-width: 760px), (pointer: coarse) {
   :root {
     --touch-target: 44px;
@@ -40,8 +42,8 @@ body {
     [role='radio'],
     [role='checkbox'],
     [role='switch']
-  ),
-  label:has(input:is([type='checkbox'], [type='radio'])) {
+  ):not(.react-flow__node *),
+  label:has(input:is([type='checkbox'], [type='radio'])):not(.react-flow__node *) {
     min-block-size: var(--touch-target);
     min-inline-size: var(--touch-target);
   }
@@ -971,7 +973,7 @@ main {
   overflow: auto;
   padding: 8px 20px 15px;
 }
-.connection-list > .row-actions > button {
+.connection-list > button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) auto;
   width: 100%;
@@ -2871,24 +2873,12 @@ button.danger:where(:not(:disabled, [aria-disabled='true'])):hover {
   min-height: 0;
 }
 .node-actions button {
-  min-inline-size: max(24px, var(--touch-target));
-  min-block-size: max(24px, var(--touch-target));
+  min-width: 24px;
+  min-height: 24px;
 }
 .node-actions button svg {
   min-width: 12px;
   min-height: 12px;
-}
-@media (max-width: 760px), (pointer: coarse) {
-  /* The canvas transform scales the painted target after CSS lays out the card. */
-  .neighborhood-node .node-actions {
-    --node-action-target: calc(var(--touch-target) / var(--canvas-zoom, 1));
-    flex-wrap: wrap;
-  }
-  .neighborhood-node .node-actions button {
-    min-inline-size: var(--node-action-target);
-    min-block-size: var(--node-action-target);
-    white-space: normal;
-  }
 }
 .node-actions:empty {
   display: none;

@@ -154,7 +154,14 @@ type ActionProps = {
 function SettingsAction({ icon, name, detail, danger, disabled, opensPage, onClick }: ActionProps) {
   const id = useId();
   return (
-    <button type="button" className={`settings-action${danger ? ' destructive' : ''}`} aria-labelledby={`${id}-name`} aria-describedby={`${id}-detail`} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className={`settings-action${danger ? ' settings-action-destructive' : ''}`}
+      aria-labelledby={`${id}-name`}
+      aria-describedby={`${id}-detail`}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <span className="settings-tile">{icon}</span>
       <span className="settings-text">
         <span id={`${id}-name`}>{name}</span>

@@ -11,29 +11,25 @@ export const NARROW_SCREEN_PX = 1100;
  */
 export const PHONE_SCREEN_PX = 651;
 
-function useScreenQuery(condition: string) {
-  const [matches, setMatches] = useState(() => window.matchMedia(condition).matches);
+/** Tracks whether the window is narrower than the given width. */
+function useWindowNarrowerThan(widthPx: number) {
+  const [narrow, setNarrow] = useState(() => window.innerWidth < widthPx);
   useEffect(() => {
-    const query = window.matchMedia(condition);
-    const update = () => setMatches(query.matches);
+    const query = window.matchMedia(`(max-width: ${widthPx - 1}px)`);
+    const update = () => setNarrow(query.matches);
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
-  }, [condition]);
-  return matches;
+  }, [widthPx]);
+  return narrow;
 }
 
 /** Tracks the window width against NARROW_SCREEN_PX. */
 export function useNarrowScreen() {
-  return useScreenQuery(`(max-width: ${NARROW_SCREEN_PX - 1}px)`);
+  return useWindowNarrowerThan(NARROW_SCREEN_PX);
 }
 
 /** Tracks the window width against PHONE_SCREEN_PX. */
 export function usePhoneScreen() {
-  return useScreenQuery(`(max-width: ${PHONE_SCREEN_PX - 1}px)`);
-}
-
-/** Tracks the media query that enables the touch target token in style.css. */
-export function useTouchTargets() {
-  return useScreenQuery('(max-width: 760px), (pointer: coarse)');
+  return useWindowNarrowerThan(PHONE_SCREEN_PX);
 }

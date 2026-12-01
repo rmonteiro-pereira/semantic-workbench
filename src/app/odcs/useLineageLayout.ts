@@ -71,7 +71,7 @@ export function useLayout(cards: LayoutCard[], edges: LayoutEdge[], key: string,
       .then(layoutOutput => {
         if (id !== seq.current || !pane || !compactOverviewNeedsPacking(cards, pane, layoutOutput)) return positionsOf(layoutOutput);
         const positions = packOverviewCards(cards, pane);
-        return { positions, routes: compactOverviewRoutes(positions, edges, cards[0]?.overviewHeight) };
+        return { positions, routes: compactOverviewRoutes(positions, edges) };
       })
       .then(layout => {
         if (id !== seq.current) return;

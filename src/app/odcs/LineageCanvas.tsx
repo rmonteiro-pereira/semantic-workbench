@@ -2,7 +2,7 @@
 import { nodeLabel } from './lineage';
 import { useFarZoom } from '../graph/FarZoom';
 import { useStageSize } from '../graph/stage-size';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useActionHistory } from '../workspace/ActionHistoryContext';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import { ReactFlow, Background, type Edge, type ReactFlowInstance } from '@xyflow/react';
@@ -21,7 +21,7 @@ import { SelectedPath } from './SelectedPath';
 import { useNarrowScreen } from '../workspace/hooks/useNarrowScreen';
 import { closure, findAssets, foreignKeyPath, cardRows, COLLAPSED_MAX, selectionNodes, cardOfNode, type ColumnWhy, type LineageGraph, type LineageCard } from './lineage';
 import { LineageCardNode, type CardData } from './LineageCard';
-import { cardHeight, cardGeometry, compactOverviewZoomFloor, CARD_W, HEADER_H, OVERVIEW_H, ROW_H, MORE_H, FILTER_H, FOOT_H, LIST_ROWS, type LayoutCard, type LayoutEdge } from './lineage-layout';
+import { cardHeight, cardGeometry, compactOverviewZoomFloor, CARD_W, HEADER_H, ROW_H, MORE_H, FILTER_H, FOOT_H, LIST_ROWS, type LayoutCard, type LayoutEdge } from './lineage-layout';
 import { buildLineLabels, type LineLabel } from './edge-labels';
 import { kindOrder, planFirstView, CARD_NAME_PX } from './lineage-view';
 import { NAME_MIN_PX } from '../graph/overview-capacity';
@@ -98,12 +98,6 @@ export function LineageCanvas({
   const [selected, setSelected] = useRecordedState(`${historyKey}.selected`, '');
   const stage = useRef<HTMLDivElement | null>(null);
   const stageSize = useStageSize(stage, !!selected);
-  const [touchTarget, setTouchTarget] = useState(0);
-  useLayoutEffect(() => {
-    if (!stage.current) return;
-    const target = Number.parseFloat(getComputedStyle(stage.current).getPropertyValue('--touch-target'));
-    setTouchTarget(target || 0);
-  }, [stageSize.width]);
   const [openColumns, setOpenColumns] = useRecordedState<Set<string>>(`${historyKey}.openColumns`, () => new Set());
   const [showResults, setShowResults] = useState(false);
   const [pathOpen, setPathOpen] = useState(false);
@@ -233,10 +227,6 @@ export function LineageCanvas({
   const isolated = lines.length === 0 && reach.cards.size <= 1;
   // An unmapped concept in a populated graph still has a badge and details to inspect.
   const emptyCanvas = isolated && (!mapping || graph.edges.length === 0);
-  // Taller overview cards leave room for a full touch target while the canvas fits several rows.
-  const overviewHeight = touchTarget ? OVERVIEW_H + 3 * touchTarget : undefined;
-  // The title is inset by the card's padding and borders.
-  const overviewTouchZoom = touchTarget / ((overviewHeight ?? OVERVIEW_H) - 20);
   const allLayoutCards = useMemo<LayoutCard[]>(
     () =>
       [...reach.cards].map(id => {
@@ -247,7 +237,6 @@ export function LineageCanvas({
             id,
             label: cardFor(id).label,
             overview,
-            overviewHeight,
             ...cardGeometry(cardFor(id), cardFor(id).columns),
             rows: columns,
             portRows: columns.filter(c => why.connected.has(c)),
@@ -256,9 +245,9 @@ export function LineageCanvas({
           };
         }
         const shown = rows.rows.map(r => r.id);
-        return { id, label: cardFor(id).label, overview, overviewHeight, ...cardGeometry(cardFor(id), rows.rows), rows: shown, portRows: shown, more: rows.hidden > 0 };
+        return { id, label: cardFor(id).label, overview, ...cardGeometry(cardFor(id), rows.rows), rows: shown, portRows: shown, more: rows.hidden > 0 };
       }),
-    [reach, rowsByCard, openColumns, why, listRows, overview, overviewHeight],
+    [reach, rowsByCard, openColumns, why, listRows, overview],
   );
   const minimumZoom = useMemo(() => (overview ? compactOverviewZoomFloor(allLayoutCards) : MIN_ZOOM), [allLayoutCards, overview]);
   const cardHeights = useMemo(() => new Map(allLayoutCards.map(c => [c.id, cardHeight(c)])), [allLayoutCards]);
@@ -397,7 +386,6 @@ export function LineageCanvas({
           onFinding,
           card: lineageCard,
           overview,
-          overviewHeight,
           rows: cardRowSet.rows,
           more: cardRowSet.hidden,
           columnsOpen: openColumns.has(id),
@@ -439,7 +427,6 @@ export function LineageCanvas({
               cardRowSet.hidden,
               data.columnsOpen,
               overview,
-              overviewHeight,
               data.columnsOpen ? listRows : 0,
               data.columnsOpen ? lineageCard.columns.filter(row => why.connected.has(row.id)).map(row => row.id) : [],
             ]),
@@ -450,7 +437,7 @@ export function LineageCanvas({
           style: { pointerEvents: 'all' as const },
         };
       });
-  }, [result, reach, rowsByCard, openColumns, why, listRows, selected, path, center, select, walkTo, onOpenAsset, groupOf, mapping, onFinding, sets, cardHeights, overview, overviewHeight]);
+  }, [result, reach, rowsByCard, openColumns, why, listRows, selected, path, center, select, walkTo, onOpenAsset, groupOf, mapping, onFinding, sets, cardHeights, overview]);
   const lineLabels = useMemo(() => {
     if (!result || (mapping && !overview)) return new Map<string, LineLabel>();
     const layoutCards = new Map(allLayoutCards.map(c => [c.id, c]));
@@ -510,7 +497,6 @@ export function LineageCanvas({
     center,
     steps,
     overview,
-    overviewTouchZoom,
     onOverview: setOverview,
     framedCards,
     reach,
@@ -717,7 +703,7 @@ export function LineageCanvas({
             onMoveEnd={finishViewportMove}
             onPaneClick={() => setSelected('')}
             onEdgeClick={openLine}
-            minZoom={overview ? Math.max(minimumZoom, overviewTouchZoom) : minimumZoom}
+            minZoom={minimumZoom}
             maxZoom={1.6}
             nodesConnectable={false}
             proOptions={{ hideAttribution: false }}

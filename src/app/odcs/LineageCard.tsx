@@ -16,7 +16,6 @@ import { PropertyBadges } from '../components/PropertyBadges';
 export type CardData = {
   card: Card;
   overview: boolean;
-  overviewHeight?: number;
   rows: LineageColumn[];
   more: number;
   columnsOpen: boolean;
@@ -56,7 +55,7 @@ export const LineageCardNode = memo(({ data }: NodeProps) => {
   const updateNodeInternals = useUpdateNodeInternals();
   useLayoutEffect(() => {
     updateNodeInternals(lineageCard.id);
-  }, [lineageCard.id, cardData.overview, cardData.overviewHeight, cardData.rows, cardData.columnsOpen, updateNodeInternals]);
+  }, [lineageCard.id, cardData.overview, cardData.rows, cardData.columnsOpen, updateNodeInternals]);
   const walkRoom = Math.min(CARD_W - 20, cardHeaderHeight(lineageCard) - 12);
   const walkSize = walkTargetSize(zoom, walkRoom);
   const dim = !!cardData.onPath && !cardData.onPath.has(lineageCard.id) && !lineageCard.columns.some(x => cardData.onPath!.has(x.id));
