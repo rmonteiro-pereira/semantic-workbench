@@ -130,10 +130,12 @@ try {
         await expect(icon).toBeVisible();
         expect(await treeRowProblems(rowsPage)).toEqual([]);
         const long = rowsPage.getByRole('tree', { name: 'Projects' }).getByRole('button', { name: longName, exact: true }).locator('span');
-        // Long names wrap to at most two lines and keep the full name as a tooltip.
+        // Long names wrap to at most two lines and keep the full name as a tooltip. On touch the 44 px row
+        // buttons take width, so a name may use a third line there.
         if (width === 390) {
+          const lines = touch ? 3 : 2;
           expect(await long.getAttribute('title')).toBe(longName);
-          expect(await long.evaluate(el => el.getBoundingClientRect().height <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
+          expect(await long.evaluate((el, most) => el.getBoundingClientRect().height <= most * parseFloat(getComputedStyle(el).lineHeight) + 1, lines)).toBe(true);
         }
         if (touch) await expect(icon).toHaveCSS('opacity', '1');
         await rowsPage.screenshot({

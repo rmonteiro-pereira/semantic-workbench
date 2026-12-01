@@ -20,6 +20,11 @@
   needs a page scroll, the stage is shortened to fit an 844 px screen. At 1440 px the stage stays identical to main
   or each difference is explained. Integrator, 1 Dec.
 
+- **Sidebar names on touch take up to three lines.** The 44 px row buttons leave a file or project name less
+  width, so on a coarse pointer the name may wrap to three lines before it is cut, with the full name in the
+  tooltip. A mouse keeps main's two lines. `test:trash` asserts three lines on touch and two otherwise.
+  Integrator, 1 Dec.
+
 ## Guards
 
 | Guard | On `main` 25bb2ff1 | On the branch |

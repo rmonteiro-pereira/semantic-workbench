@@ -3316,6 +3316,14 @@ main > .status {
   line-height: 16px;
   text-align: left;
 }
+/* On touch the row's buttons are 44 px wide and leave the name less room, so it may take a third line
+   before it is cut; the full name stays in the tooltip. */
+@media (pointer: coarse) {
+  .project-tree .tree-row > .document span,
+  .project-tree .project-toggle span {
+    -webkit-line-clamp: 3;
+  }
+}
 .project-tree .row-action,
 .project-tree .item-menu {
   margin-top: 2px;
