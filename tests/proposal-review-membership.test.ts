@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test';
+import { createAccessControl } from '../src/server/auth/authorize';
 import { proposalReviewSettings } from '../src/server/auth/proposal-review-policy';
 import { proposalFixture } from './helpers/proposal-fixture';
 
 test('recorded membership expires at the configured lifetime without inventing freshness for legacy users', async () => {
   using fixture = await proposalFixture();
-  const bob = fixture.bob();
-  const user = fixture.ws.state.users().users.find(user => user.id === bob.principal.id)!;
+  const dave = fixture.dave();
+  const user = fixture.ws.state.users().users.find(user => user.id === dave.principal.id)!;
   const projects = [fixture.projects.sales.slug];
   const now = Date.parse('2026-12-01T12:00:00Z');
   const policy = (groupsRefreshedAt: string | undefined, membershipLifetimeHours = 2) =>
@@ -35,4 +36,27 @@ test('the user registry preserves supplied membership refresh time but does not 
   const newer = fixture.ws.state.recordUser({ ...cached, groupsRefreshedAt: '2026-12-01T11:00:00Z' }, '2026-12-01T12:50:00Z');
   expect(newer.groupsRefreshedAt).toBe('2026-12-01T11:00:00Z');
   expect(newer.groups).toEqual(cached.groups);
+});
+
+test('expired group evidence removes group authority while direct grants still count', async () => {
+  using fixture = await proposalFixture();
+  const dave = fixture.dave().principal;
+  const user = fixture.ws.state.users().users.find(user => user.id === dave.id)!;
+  const projects = [fixture.projects.sales.slug];
+  const now = Date.parse('2026-12-01T12:00:00Z');
+  const stale = { ...user, groupsRefreshedAt: '2026-12-01T09:00:00Z' };
+  const reviewers = { ids: [user.id], now, membershipLifetimeHours: 2 };
+  expect(proposalReviewSettings(fixture.access, [stale], projects, reviewers).eligibleReviewers).toEqual([]);
+  const options = fixture.access.snapshot();
+  options.config.grants.push({
+    id: 'direct-reviewer',
+    roleId: 'approver',
+    member: { kind: 'email', email: user.verifiedEmail! },
+    scope: { kind: 'workspace' },
+    addedBy: 'bootstrap',
+    addedAt: '2026-12-01T00:00:00Z',
+  });
+  const direct = createAccessControl({ ...options, knownProjects: () => projects });
+  expect(proposalReviewSettings(direct, [stale], projects, reviewers).eligibleReviewers).toEqual([user.id]);
+  expect(proposalReviewSettings(direct, [{ ...stale, groups: [], groupsResolved: 'failed' }], projects, reviewers).eligibleReviewers).toEqual([user.id]);
 });

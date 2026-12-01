@@ -23,11 +23,12 @@ export function proposalReviewSettings(
   const eligibleReviewers = users
     .filter(user => {
       if (user.kind !== 'person' || !reviewerIds.includes(user.id)) return false;
+      let membership = user;
       if (user.groupsRefreshedAt !== undefined) {
         const refreshed = Date.parse(user.groupsRefreshedAt);
-        if (!Number.isFinite(refreshed) || refreshed > now || now - refreshed > lifetime) return false;
+        if (!Number.isFinite(refreshed) || refreshed > now || now - refreshed > lifetime) membership = { ...user, groups: [], groupsResolved: 'failed' };
       }
-      const principal = access.principalFor({ ...user, groupOverage: false });
+      const principal = access.principalFor({ ...membership, groupOverage: false });
       return projects.every(project => access.authorize(principal, 'approveProposal', { type: 'project', project }).allow);
     })
     .map(user => user.id);
