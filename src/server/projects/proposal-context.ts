@@ -30,7 +30,7 @@ export type ProposalAuthority = {
 export type ProposalCaller = { reader: Reader; authority: ProposalAuthority };
 
 /** What a mutating call tells the audit record. */
-export type ProposalAudit = { proposal: string; projects: string[]; commits: string[] };
+export type ProposalAudit = { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes' };
 
 /** The result of a mutating call and the audit facts that go with it. */
 export type Mutation<T> = { result: T; audit: ProposalAudit };

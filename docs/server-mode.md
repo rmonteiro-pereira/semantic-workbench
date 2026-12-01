@@ -296,7 +296,7 @@ written into the Admin's copy and need publication to reach readers.
 
 ## Shared proposals
 
-A proposal lets several people build one change before it is published. It is an open Git ref at
+A proposal lets several people build one change before it is published. Review comments and verdicts are stored outside Git content, tied to the head the reviewer saw. Comments may carry canonical item addresses. Review writes share the repository queue with contributions and return identifiers for the audit record; comment text is excluded from audit facts. It is an open Git ref at
 `refs/workbench/proposals/<id>`; closed ones move to `refs/workbench/closed-proposals/<id>`. The
 record at `state/proposals/<repo>.json` stores the name, declared projects and base but never the tip,
 so the status (open, closed, promoted, or damaged and unregistered when the ref and record disagree)
@@ -515,6 +515,6 @@ notice. Saved changes and publication requiring that set are refused. A private 
 available. Each reader's set findings are calculated on their own access.
 
 An importing project can use the published concepts it selected from a readable provider
-without accessing the provider's private files. A person who can publish the provider can
+without accessing the provider's restricted files. A person who can publish the provider can
 see a published importing project's name and domain, its imported public items and the
 resolved version. The publish confirmation explains this disclosure.

@@ -154,4 +154,4 @@ export type PromotionReason = (typeof PROMOTION_REASONS)[number];
 export type PromotionCheck = { ok: boolean; reasons: PromotionReason[]; files: string[] };
 
 /** The kinds of proposal event sent to open browsers. */
-export type ProposalEventKind = 'created' | 'contributed' | 'promoted' | 'closed' | 'restored';
+export type ProposalEventKind = 'reviewed' | 'created' | 'contributed' | 'promoted' | 'closed' | 'restored';

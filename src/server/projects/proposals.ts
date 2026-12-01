@@ -5,6 +5,7 @@ import { deriveId, MAX_OPEN_PROPOSALS, ProposalInputError, validateName, type Pr
 import { BadRequestError, HiddenResourceError, ProposalRefusalError } from './errors';
 import { createProposalContext, type Mutation, type ProposalCaller, type ProposalDeps } from './proposal-context';
 import { createContributions } from './proposal-contribution';
+import { createProposalReviews } from './proposal-review';
 import { createClosing } from './proposal-closing';
 import { createPromotions } from './proposal-promotion';
 import { describeProposal, readRepositoryRefs, summarizeProposal } from './proposal-views';
@@ -108,7 +109,7 @@ export function createProposals(deps: ProposalDeps) {
     return { path, from: record.base, to: tip, before: before.text, after: after.text, binary: before.binary || after.binary, beforeExists: !!beforeBytes, afterExists: !!afterBytes };
   }
 
-  return { create, list, read, diff, ...createContributions(context), ...createPromotions(context), ...createClosing(context), context };
+  return { create, list, read, diff, ...createProposalReviews(context), ...createContributions(context), ...createPromotions(context), ...createClosing(context), context };
 }
 
 /** The proposal service of one workspace. */

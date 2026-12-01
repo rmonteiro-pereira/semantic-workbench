@@ -1,5 +1,6 @@
 // Keeps the durable record of a repository's proposals: one JSON file per repository, replaced
 // atomically. The proposal's tip is never stored here; it is the Git ref, so the two cannot drift.
+import { createProposalReviewStore } from './proposal-review-store';
 import { join } from 'node:path';
 import type { ProposalFile, ProposalRecord } from '../../shared/proposals/proposal';
 import { atomicWriteJson, readJsonFile } from './atomic';
@@ -26,6 +27,7 @@ function parse(path: string, value: ProposalFile | null): ProposalFile {
 /** Reads and writes the proposal records of each repository. */
 export function createProposalStore(layout: DataLayout) {
   return {
+    reviews: createProposalReviewStore(layout),
     /** Every record of the repository; empty when it has never had a proposal. */
     read(repository: string): ProposalRecord[] {
       const path = fileOf(layout, repository);

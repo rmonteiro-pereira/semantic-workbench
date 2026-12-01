@@ -49,7 +49,7 @@ export const requestPublication = Symbol('requestPublication');
 /** The proposal, its declared projects and the commits a proposal operation touched. */
 export const requestProposal = Symbol('requestProposal');
 /** What an audit record says about a proposal operation; never the proposal's free-text name. */
-export type ProposalAuditFacts = { proposal: string; projects: string[]; commits: string[] };
+export type ProposalAuditFacts = { proposal: string; projects: string[]; commits: string[]; review?: string; verdict?: 'approve' | 'request-changes' };
 /** A bounded refusal reason attached by the adoption route for its audit outcome. */
 export const requestPublicationRefusal = Symbol('requestPublicationRefusal');
 
