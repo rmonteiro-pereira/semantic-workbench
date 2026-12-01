@@ -79,10 +79,6 @@
   margin-left: auto;
   color: var(--color-text-muted);
 }
-.settings-action:disabled {
-  background: transparent;
-  cursor: default;
-}
 .settings-action:disabled .settings-tile {
   background: var(--color-surface-sunken);
   color: var(--color-text-muted);

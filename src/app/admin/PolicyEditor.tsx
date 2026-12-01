@@ -131,7 +131,7 @@ export function PolicyEditor({ initial, rules, version, onBack, onSaved }: PaneP
         proposal={proposal}
         baseVersion={version}
         disabled={validated !== key}
-        unavailableReason="Validate the rule first; Review change opens once it is valid."
+        unavailableReason="Validate the rule before reviewing the change."
         dirty={JSON.stringify(policy) !== JSON.stringify(initial)}
         onSaved={onSaved}
       />

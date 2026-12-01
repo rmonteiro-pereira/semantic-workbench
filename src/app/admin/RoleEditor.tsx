@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { AdminPane, type PaneProps } from './AdminPane';
 import { RolePermissions } from './RolePermissions';
 import { GrantForm, GroupName, scopeLabel } from './GrantForm';
@@ -22,6 +22,7 @@ export function RoleEditor({
 }) {
   const [role, setRole] = useState(initial);
   const [member, setMember] = useState(false);
+  const grantHintId = useId();
   const persisted = roles.custom.some(item => item.id === role.id);
   if (member) {
     return <GrantForm roleId={role.id} backLabel="Back to role" onBack={() => setMember(false)} onSaved={onSaved} />;
@@ -53,10 +54,10 @@ export function RoleEditor({
             · {scopeLabel(grant.scope)}
           </p>
         ))}
-      <button disabled={!persisted} onClick={() => setMember(true)}>
+      <button disabled={!persisted} aria-describedby={persisted ? undefined : grantHintId} onClick={() => setMember(true)}>
         Add grant
       </button>
-      {!persisted && <p>Save this role before adding members.</p>}
+      {!persisted && <p id={grantHintId}>Save this role before adding members.</p>}
       <ReviewChange area="roles" changeLabel={`Save role ${role.name}`} proposal={proposal} baseVersion={version} onSaved={onSaved} disabled={!role.name.trim() || !role.permissions.length} />
     </AdminPane>
   );

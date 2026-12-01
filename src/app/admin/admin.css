@@ -544,7 +544,7 @@
   field-sizing: content;
   width: 100%;
   min-width: 0;
-  min-height: 0;
+  min-block-size: var(--touch-target);
   padding: 7px 9px;
   border-radius: 6px;
   resize: none;

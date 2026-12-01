@@ -73,7 +73,7 @@ targeted test green and the formatter applied. No task edits an existing test on
   | `kpi-badge`, `walk-button`, `expand-button` | Neighborhood node affordances |
   | `lineage-card-title`, `lineage-row`, `lineage-more-button`, `lineage-finding`, `lineage-walk-target` | Lineage node selection, disclosure and status controls |
 
-- [ ] T013 [US4] Disabled buttons: visible in light and dark, each with a hint of what enables it. Proof:
+- [x] T013 [US4] Disabled buttons: visible in light and dark, each with a hint of what enables it. Proof:
   captures of the four screens named by findings 47 and 54.
 
 ## Phase 4: One list pattern (US3, Sol, Fri 4)

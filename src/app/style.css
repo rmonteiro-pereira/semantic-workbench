@@ -115,18 +115,11 @@ button.link {
   align-items: center;
   text-decoration: underline;
 }
-/* A disabled button keeps a readable label: muted writing on a sunken fill, at least 3:1, instead
-   of a faded copy of the enabled button. */
-button:disabled,
-button.primary:disabled,
-button.danger:disabled,
-button:disabled:hover,
-button[aria-disabled='true'],
-button.primary[aria-disabled='true'],
-button[aria-disabled='true']:hover {
+/* A solid edge and a sunken fill keep disabled actions distinguishable in both themes. */
+button:is(:disabled, [aria-disabled='true']) {
   opacity: 1;
   background: var(--color-surface-sunken);
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
   border-style: solid;
   color: var(--text-muted);
   cursor: default;
@@ -255,12 +248,12 @@ header {
   margin: 0 13px;
   color: var(--text-muted);
 }
-.primary {
+.primary:where(:not(:disabled, [aria-disabled='true'])) {
   background: var(--color-accent);
   color: var(--color-on-accent);
   border-color: var(--color-accent);
 }
-.primary:hover {
+.primary:where(:not(:disabled, [aria-disabled='true'])):hover {
   background: var(--color-accent-hover);
 }
 .heading {
@@ -1949,6 +1942,15 @@ main > .status {
     overscroll-behavior-inline: contain;
     padding: 6px;
   }
+  /* Touch controls provide their own height. Leave room for the fitted model. */
+  main:has(> .canvas-row .full-graph) > .toolbar .search,
+  main:has(> .canvas-row .full-graph) > .workspace-header.header-phone,
+  .full-graph-tools {
+    padding-block: 0;
+  }
+  .full-graph-tools :focus-visible {
+    outline-offset: -2px;
+  }
   .full-graph-tools > *,
   .neighborhood-tools > * {
     flex-shrink: 0;
@@ -2466,12 +2468,12 @@ button.destructive:not(:disabled, [aria-disabled='true']):is(:hover, :focus-visi
   color: var(--color-danger);
   background: var(--color-danger-soft);
 }
-button.danger {
+button.danger:where(:not(:disabled, [aria-disabled='true'])) {
   background: var(--color-danger);
   color: var(--color-on-accent);
   border-color: var(--color-danger);
 }
-button.danger:hover {
+button.danger:where(:not(:disabled, [aria-disabled='true'])):hover {
   background: color-mix(in srgb, var(--color-danger) 80%, var(--color-text));
 }
 .undo-toast {
@@ -3323,13 +3325,8 @@ main > .status {
 }
 .project-tree .tree-row > .document span,
 .project-tree .project-toggle span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
   overflow-wrap: anywhere;
   white-space: normal;
-  text-overflow: clip;
   line-height: 16px;
   text-align: left;
 }
@@ -3591,17 +3588,10 @@ main > .status {
   white-space: nowrap;
   gap: 6px;
 }
-.workbench-dialog .dialog-footer button:not(.primary, .danger, .destructive, :disabled),
-.workbench-dialog .repair-actions button:not(.primary, .danger, .destructive, :disabled),
-.suggestions-dialog .suggestion button:not(.primary, .danger, .destructive, :disabled) {
+.workbench-dialog .dialog-footer button:not(.primary, .danger, .destructive, :disabled, [aria-disabled='true']),
+.workbench-dialog .repair-actions button:not(.primary, .danger, .destructive, :disabled, [aria-disabled='true']),
+.suggestions-dialog .suggestion button:not(.primary, .danger, .destructive, :disabled, [aria-disabled='true']) {
   color: var(--color-text);
-  border-color: var(--color-border-strong);
-}
-/* A button that cannot be pressed stays readable; the footer note says why. */
-.workbench-dialog .dialog-footer button:disabled {
-  opacity: 1;
-  background: var(--color-surface-sunken);
-  color: var(--text-muted);
   border-color: var(--color-border-strong);
 }
 /* A hint inside a field reads as a hint, and stays readable next to a typed value. */

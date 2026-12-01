@@ -127,12 +127,17 @@ Run `bun run test:theme` to check that:
 
 The tour lives in `scripts/helpers/theme-tour.ts`. Contrast checks in
 `scripts/helpers/text-geometry.ts` include `lowContrastProblems` and
-`lowDisabledContrastProblems`, with a 3:1 target for disabled buttons. Disabled buttons use a solid muted border and a subdued label on the sunken surface; form controls share the focus token. The `controlThemeProblems`
+`lowDisabledContrastProblems`, with a 3:1 guard for disabled buttons. Disabled actions use the
+sunken surface with a solid border and a muted label. A visible hint beside a blocked action
+explains what enables it and is linked to the button with `aria-describedby`. Form controls share
+the focus token. The `controlThemeProblems`
 check in `scripts/helpers/control-geometry.ts` verifies theme colors on input backgrounds,
 textareas, selects, checkboxes and radio buttons. Their base styles live in `src/app/style.css`.
 
 The `--touch-target` token sets a 44 px minimum hit area at 760 px and below or with a coarse
-pointer. A checkbox or radio keeps its native size and uses its label as the hit area. A wide
+pointer. A checkbox or radio keeps its native size and uses its label as the hit area. Phone
+graph controls use tighter vertical padding to leave room for the fitted model. Touch devices
+show Walk here first on Neighborhood cards in both the visual and keyboard order. A wide
 window with a fine pointer keeps its existing control sizes.
 
 Removal actions use `button.destructive`, which takes its outline and label from the danger

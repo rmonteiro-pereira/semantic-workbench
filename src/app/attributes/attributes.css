@@ -104,7 +104,7 @@ span.attribute-inherited {
   field-sizing: content;
   font-family: system-ui, sans-serif;
   line-height: normal;
-  min-height: 0;
+  min-block-size: var(--touch-target);
   margin-top: 0;
   padding: 8px;
   border: 1px solid var(--color-border);

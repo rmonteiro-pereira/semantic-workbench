@@ -1,5 +1,5 @@
 import { RecordList, type RecordColumn } from '../components/RecordList';
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useMe } from '../auth/useMe';
 import { whenLabel } from './helpers';
 import { MenuButton } from '../projects/Menu';
@@ -168,6 +168,11 @@ function UserOperation({ user, kind, onCancel, onSaved }: { user: AdminUser; kin
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState(false);
+  const reasonHintId = useId();
+  const waitHintId = useId();
+  const needsReason = kind !== 'sessions' && !reason.trim();
+  const reasonHint = needsReason ? reasonHintId : undefined;
+  const confirmHint = busy ? waitHintId : reasonHint;
   const title = kind === 'sessions' ? 'End sessions' : kind[0].toUpperCase() + kind.slice(1);
   async function confirm() {
     if (!canOfferUserConfirmation(refused)) return;
@@ -195,7 +200,7 @@ function UserOperation({ user, kind, onCancel, onSaved }: { user: AdminUser; kin
       lastAdminNotice={kind === 'deactivate' && !refused}
       actions={
         canOfferUserConfirmation(refused) && (
-          <button className={kind === 'reactivate' ? 'primary' : 'danger'} disabled={busy || (kind !== 'sessions' && !reason.trim())} onClick={confirm}>
+          <button className={kind === 'reactivate' ? 'primary' : 'danger'} disabled={busy || needsReason} aria-describedby={confirmHint} onClick={confirm}>
             Confirm {title.toLowerCase()}
           </button>
         )
@@ -208,8 +213,15 @@ function UserOperation({ user, kind, onCancel, onSaved }: { user: AdminUser; kin
             Reason
             <input value={reason} onChange={event => setReason(event.target.value)} />
           </label>
-          <p className="admin-field-hint">Required. It is kept in the audit record.</p>
+          <p id={reasonHintId} className="admin-field-hint">
+            Enter a reason to confirm. It is kept in the audit record.
+          </p>
         </>
+      )}
+      {busy && (
+        <p id={waitHintId} role="status">
+          Wait for the change to finish.
+        </p>
       )}
       {error && <p role="alert">{error}</p>}
     </AdminConfirmation>

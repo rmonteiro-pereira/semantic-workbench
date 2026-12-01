@@ -1,5 +1,5 @@
 import { UnsavedChangesNote } from './SaveStatus';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { adminApi, AdminApiError } from './api';
 import { AdminConfirmation } from './AdminConfirmation';
 import { canConfirm, proposalKey, reviewProblemText, lowerFirst } from './change-review';
@@ -99,6 +99,9 @@ export function ReviewChange({
   const [review, setReview] = useState<{ key: string; result: DryRun } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const unavailableHintId = useId();
+  const unavailableHint = disabled ? unavailableReason : undefined;
+  const blockedHint = busy ? 'Wait for the change to finish.' : unavailableHint;
   const key = proposalKey(proposal, baseVersion);
   const ready = canConfirm(review, key);
   async function preview() {
@@ -157,12 +160,16 @@ export function ReviewChange({
       {inline && ready && review && <RemovedNames names={removedNames} />}
       {inline && ready && review && <DryRunResult result={review.result} />}
       <div className="admin-actions">
-        <button className={ready ? '' : 'primary'} disabled={busy || disabled} onClick={preview}>
+        <button className={ready ? '' : 'primary'} disabled={busy || disabled} aria-describedby={blockedHint ? unavailableHintId : undefined} onClick={preview}>
           {previewLabels[area] ?? 'Review change'}
         </button>
         {inline && ready && review && confirmButtons}
       </div>
-      {disabled && unavailableReason && <p className="admin-unsaved">{unavailableReason}</p>}
+      {blockedHint && (
+        <p id={unavailableHintId} className="admin-unsaved">
+          {blockedHint}
+        </p>
+      )}
       {dirty && !ready && !disabled && <UnsavedChangesNote action={previewLabels[area] ?? 'Review change'} />}
       {!inline && ready && review && (
         <AdminConfirmation title={changeLabel ?? description} onCancel={() => setReview(null)} cancelLabel="Back to editing" actions={confirmButtons}>
