@@ -4,7 +4,7 @@ export const proposalReviewMutants: [string, string, string, string][] = [
   ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', 'if (required === 0)', 'if (false)'],
   ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', "entry.verdict === 'approve' && entry.head === proposal.tip", "entry.verdict === 'approve'"],
   ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', 'if (!entry.verdict ||', 'if (entry.head !== proposal.tip || !entry.verdict ||'],
-  ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', 'entry.author.id === proposal.createdBy', 'false'],
+  ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', 'if (entry.author.id === proposal.createdBy) return true;', 'if (false) return true;'],
   ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', '!eligible.has(entry.author.id)', 'false'],
   ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', 'current.set(entry.author.id, entry)', 'current.set(entry.id, entry)'],
   ['proposal-review-readiness', 'src/shared/proposals/promotion-readiness.ts', "entry.verdict === 'approve').length", "entry.verdict === 'request-changes').length"],

@@ -35,6 +35,7 @@ export type ProposalRecord = {
   projects: string[];
   base: string;
   createdBy: string;
+  createdByVerifiedEmail?: string;
   createdByName: string;
   createdAt: string;
   status: ProposalStatus;

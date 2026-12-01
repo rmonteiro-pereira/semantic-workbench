@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { proposalRequirements } from '../src/server/auth/proposal-access';
 import { proposalReviewSettings } from '../src/server/auth/proposal-review-policy';
 import type { ProposalCaller } from '../src/server/projects/proposal-context';
-import { boundaryReader } from './auth/access-fixture';
+import { person, boundaryReader } from './auth/access-fixture';
 import { commitEdit, contributeToProposal, createProposal, proposalFixture, workOnProposal } from './helpers/proposal-fixture';
 import { gitOutput } from './auth/working-copy-fixture';
 
@@ -105,7 +105,11 @@ test('project defaults, disabled requirements, mixed projects and revoked review
   const bob = fixture.bob();
   const projects = [fixture.projects.sales.slug, fixture.projects.billing.slug];
   const users = fixture.ws.state.users().users;
-  expect(proposalReviewSettings(fixture.access, users, projects, [bob.principal.id])).toEqual({ approvalsRequired: 1, eligibleReviewers: [bob.principal.id] });
+  expect(proposalReviewSettings(fixture.access, users, projects, [bob.principal.id])).toEqual({
+    approvalsRequired: 1,
+    eligibleReviewers: [bob.principal.id],
+    reviewerEmails: { [bob.principal.id]: bob.principal.verifiedEmail! },
+  });
   const snapshot = fixture.access.snapshot();
   snapshot.config.projects.projects[projects[0]].approvalsRequired = 0;
   snapshot.config.projects.projects[projects[1]].approvalsRequired = 2;
@@ -114,7 +118,11 @@ test('project defaults, disabled requirements, mixed projects and revoked review
   snapshot.config.projects.projects[projects[1]].approvalsRequired = 0;
   snapshot.config.grants = [];
   fixture.access.reload(snapshot.config);
-  expect(proposalReviewSettings(fixture.access, users, projects, [bob.principal.id])).toEqual({ approvalsRequired: 0, eligibleReviewers: [] });
+  expect(proposalReviewSettings(fixture.access, users, projects, [bob.principal.id])).toEqual({
+    approvalsRequired: 0,
+    eligibleReviewers: [],
+    reviewerEmails: { [bob.principal.id]: bob.principal.verifiedEmail! },
+  });
 });
 
 test('an Admin can explicitly disable the gate for a project and promotion succeeds without verdicts', async () => {
@@ -125,4 +133,25 @@ test('an Admin can explicitly disable the gate for a project and promotion succe
   const promoter = callerFor(fixture, fixture.dave());
   const promoted = await fixture.ws.proposals.promote(proposal.slug, proposal.id, { expectedTip: proposal.tip }, promoter);
   expect(promoted.result.commit).toBe(proposal.tip);
+});
+
+test('proposal creation records a verified author address and excludes another identity using it', async () => {
+  using fixture = await proposalFixture(options => {
+    options.config.grants.push({
+      id: 'same-address-approval',
+      roleId: 'approver',
+      member: { kind: 'email', email: 'alice@example.org' },
+      scope: { kind: 'workspace' },
+      addedBy: 'bootstrap',
+      addedAt: '2026-12-01T00:00:00Z',
+    });
+  });
+  const proposal = await contributed(fixture);
+  const record = fixture.ws.proposals.context.deps.store.read(fixture.repository).find(record => record.id === proposal.id)!;
+  expect(record.createdByVerifiedEmail).toBe(proposal.alice.principal.verifiedEmail!);
+  const alias = fixture.as({ ...person('bob'), verifiedEmail: proposal.alice.principal.verifiedEmail!.toUpperCase() });
+  await fixture.ws.proposals.addReview(proposal.slug, proposal.id, { expectedTip: proposal.tip, body: '', verdict: 'approve' }, callerFor(fixture, alias));
+  const readiness = await fixture.ws.proposals.check(proposal.slug, proposal.id, {}, callerFor(fixture, fixture.dave()));
+  expect(readiness.reasons).toContain('author-only-approval');
+  expect(readiness.ok).toBe(false);
 });

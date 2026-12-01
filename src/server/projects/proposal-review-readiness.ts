@@ -8,5 +8,5 @@ export function proposalReviewReadiness(context: ProposalContext, caller: Propos
   const verdicts = context.deps.store.reviews.read(repository).filter(entry => entry.proposal === record.id && entry.verdict);
   const reviewers = [...new Set(verdicts.map(entry => entry.author.id))];
   const settings = caller.authority.reviewSettings?.(record.projects, reviewers) ?? { approvalsRequired: 1, eligibleReviewers: [] };
-  return promotionReadiness({ createdBy: record.createdBy, tip }, verdicts, { ...settings, local: !caller.reader.view });
+  return promotionReadiness({ createdBy: record.createdBy, createdByVerifiedEmail: record.createdByVerifiedEmail, tip }, verdicts, { ...settings, local: !caller.reader.view });
 }

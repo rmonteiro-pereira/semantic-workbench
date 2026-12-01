@@ -14,5 +14,6 @@ export function proposalReviewSettings(access: AccessControl, users: UserRecord[
       return projects.every(project => access.authorize(principal, 'approveProposal', { type: 'project', project }).allow);
     })
     .map(user => user.id);
-  return { approvalsRequired: allDisabled ? 0 : approvalsRequired, eligibleReviewers };
+  const reviewerEmails = Object.fromEntries(users.filter(user => reviewerIds.includes(user.id) && user.verifiedEmail).map(user => [user.id, user.verifiedEmail!]));
+  return { approvalsRequired: allDisabled ? 0 : approvalsRequired, eligibleReviewers, reviewerEmails };
 }

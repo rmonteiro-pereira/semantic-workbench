@@ -57,3 +57,13 @@ test('an objection persists across contributions until the same reviewer approve
   expect(promotionReadiness({ ...proposal, tip: 'next' }, [objection, currentApproval, verdict('carol')], settings).reasons).toEqual(['approval-required', 'stale-approval']);
   expect(promotionReadiness(proposal, [objection, { ...verdict('carol'), verdict: undefined }, currentApproval], settings).ok).toBe(false);
 });
+
+test('a second account with the author’s verified address cannot supply independent approval', () => {
+  const authored = { ...proposal, createdByVerifiedEmail: 'ALICE@example.org' };
+  const linked = { ...settings, reviewerEmails: { bob: 'alice@EXAMPLE.org', carol: 'carol@example.org' } };
+  expect(promotionReadiness(authored, [verdict('bob')], linked).reasons).toEqual(['approval-required', 'author-only-approval']);
+  expect(promotionReadiness(authored, [verdict('bob'), verdict('carol')], linked).approvals).toBe(1);
+  expect(promotionReadiness(authored, [verdict('bob', 'request-changes'), verdict('carol')], linked).ok).toBe(true);
+  expect(promotionReadiness(proposal, [verdict('bob')], linked).ok).toBe(true);
+  expect(promotionReadiness(authored, [verdict('bob')], settings).ok).toBe(true);
+});

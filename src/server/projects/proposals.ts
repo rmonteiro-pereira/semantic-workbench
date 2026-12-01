@@ -65,7 +65,18 @@ export function createProposals(deps: ProposalDeps) {
       // The ref is written before the record, so a stop in between leaves an unregistered ref that nobody sees.
       if (!(await refs.createRef(repository, id, base))) throw new ProposalRefusalError('name-taken', 'Another proposal took this identifier a moment ago. Try again.');
       const actor = context.actorOf(caller.reader);
-      const record: ProposalRecord = { id, name, projects: declared, base, createdBy: actor.id, createdByName: actor.name, createdAt: context.timestamp(), status: 'open', contributors: [] };
+      const record: ProposalRecord = {
+        id,
+        name,
+        projects: declared,
+        base,
+        createdBy: actor.id,
+        ...(caller.reader.view && caller.reader.verifiedEmail ? { createdByVerifiedEmail: caller.reader.verifiedEmail } : {}),
+        createdByName: actor.name,
+        createdAt: context.timestamp(),
+        status: 'open',
+        contributors: [],
+      };
       store.write(repository, [...current, record]);
       context.notify('created', repository, record);
       const view = await describeProposal(context, caller, repository, record, await readRepositoryRefs(context, repository));

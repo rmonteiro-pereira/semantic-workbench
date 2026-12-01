@@ -131,7 +131,7 @@ export function requestReader(request: Request): Reader {
   const scope = requestScope(request);
   const { principal } = scope;
   if (principal.kind === 'local') return LOCAL_READER;
-  const reader = { view: scope.view(), owner: principal.id, guard: guardFor(scope) };
+  const reader = { view: scope.view(), owner: principal.id, verifiedEmail: principal.verifiedEmail, guard: guardFor(scope) };
   if (principal.kind !== 'person') return reader;
   // Only a person who may edit a project works in a copy of it; everyone else reads the
   // published state.
