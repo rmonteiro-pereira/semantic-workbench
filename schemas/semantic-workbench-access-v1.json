@@ -18,6 +18,7 @@
         "revert",
         "restoreOwn",
         "approveMetric",
+        "approveProposal",
         "approveOntologyItem",
         "editGuarded",
         "restoreOthers",
@@ -58,6 +59,7 @@
         "revert",
         "restoreOwn",
         "approveMetric",
+        "approveProposal",
         "approveOntologyItem",
         "editGuarded",
         "restoreOthers",
@@ -152,6 +154,7 @@
       "properties": {
         "id": {
           "enum": [
+            "approver",
             "viewer",
             "editor",
             "steward",
@@ -270,7 +273,7 @@
         },
         "roleId": {
           "type": "string",
-          "pattern": "^(viewer|editor|steward|admin|r_[a-z0-9_]{1,62})$"
+          "pattern": "^(viewer|editor|approver|steward|admin|r_[a-z0-9_]{1,62})$"
         },
         "member": {
           "oneOf": [

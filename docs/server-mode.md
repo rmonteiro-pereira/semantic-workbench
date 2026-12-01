@@ -214,7 +214,8 @@ becoming readable through a broad workspace grant.
 | --- | --- |
 | Viewer | Read definitions/history, own view settings and project export |
 | Editor | Viewer actions plus file edits, imports, drafts and project Git |
-| Steward | Editor plus metric approvals, protected edits, publishing and project creation/rename |
+| Approver | Viewer plus proposal verdicts; cannot edit, commit or publish |
+| Steward | Editor plus proposal and metric approvals, protected edits, publishing and project creation/rename |
 | Admin | Administration, all projects, purge/clear, remotes, clone and registration |
 
 Custom roles select actions and conditions; they cannot contain the `admin` action. Scope and
@@ -308,6 +309,7 @@ is derived from Git. A tip already inside published history counts as promoted.
 | Work on it | `branch` and `pull` | Selects your branch `work/<handle>.<id>` |
 | Synchronize | `pull` | Merges the proposal tip into your branch |
 | Contribute | `commit` on `proposal/<id>` | Moves the tip to your branch if it descends from the tip |
+| Give verdict | `approveProposal` on every declared project | Records an approve or request-changes verdict on the current head |
 | Check | `publish` on every project in the repository | Dry run of publication |
 | Promote | `publish` on every project in the repository | Fast-forwards the default branch through the publication path |
 | Close, restore | `publish` on every project in the repository | Moves the ref between the open and closed namespaces |

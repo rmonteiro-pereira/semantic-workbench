@@ -1,6 +1,4 @@
-// Decides what authority each proposal operation needs. No new permission exists: the operations
-// reuse the existing actions, with the logical branch `proposal/<id>` as the branch a role may be
-// limited to, and publication authority over every project that shares the repository.
+// Proposal actions use declared projects; publication needs authority across the repository.
 import type { Action } from '../../shared/auth/actions';
 import type { OperationEffect } from './operation-inventory';
 import type { ResourceRef } from './resource';
@@ -8,7 +6,7 @@ import { requireEffect } from './connection-scope';
 import { authorizeWrite } from './write-access';
 
 /** The proposal operations that need an authority decision before the service runs. */
-export type ProposalOperation = 'create' | 'work' | 'synchronize' | 'contribute' | 'check' | 'promote' | 'close' | 'restore';
+export type ProposalOperation = 'verdict' | 'create' | 'work' | 'synchronize' | 'contribute' | 'check' | 'promote' | 'close' | 'restore';
 
 /** The facts a decision needs: the proposal, its declared projects and the repository's other projects. */
 export type ProposalAccessInput = {
@@ -34,6 +32,7 @@ export const proposalBranch = (id: string) => `proposal/${id}`;
 export function proposalRequirements(operation: ProposalOperation, input: ProposalAccessInput): ProposalRequirement[] {
   const declared = projectResources(input.declaredProjects);
   const branch = proposalBranch(input.id);
+  if (operation === 'verdict') return [{ action: 'approveProposal', resources: declared }];
   if (operation === 'create') {
     return [
       { action: 'branch', resources: declared, branch },
@@ -52,6 +51,7 @@ export function proposalRequirements(operation: ProposalOperation, input: Propos
 }
 
 const EFFECTS: Partial<Record<ProposalOperation, OperationEffect>> = {
+  verdict: 'localWrite',
   create: 'localWrite',
   work: 'localWrite',
   synchronize: 'localWrite',

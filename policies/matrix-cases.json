@@ -1274,6 +1274,14 @@
       "resource": {
         "type": "workspace"
       }
+    },
+    {
+      "case": "Proposal approval on the declared project",
+      "action": "approveProposal",
+      "resource": {
+        "type": "project",
+        "project": "sales-metrics"
+      }
     }
   ]
 }

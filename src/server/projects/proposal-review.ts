@@ -45,8 +45,8 @@ export function createProposalReviews(context: ProposalContext) {
       if (!request.body.trim() && request.verdict === undefined) throw new BadRequestError('Write a comment.');
       if (request.verdict !== undefined) {
         const facts = await context.facts(repository, record);
-        caller.authority.check('promote', facts);
-        if (!mayGiveVerdict({ allows: caller.authority.allows('promote', facts) }, record)) throw new BadRequestError('Verdicts require approval authority.');
+        caller.authority.check('verdict', facts);
+        if (!mayGiveVerdict({ allows: caller.authority.allows('verdict', facts) }, record)) throw new BadRequestError('Verdicts require approval authority.');
       }
       const anchor = anchorOf(request.anchor, record.projects, caller);
       const entry: ReviewEntry = {

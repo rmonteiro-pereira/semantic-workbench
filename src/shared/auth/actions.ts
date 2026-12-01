@@ -15,6 +15,7 @@ export const ACTIONS = [
   'revert',
   'restoreOwn',
   'approveMetric',
+  'approveProposal',
   'approveOntologyItem',
   'editGuarded',
   'restoreOthers',
@@ -65,4 +66,4 @@ export function isAction(value: unknown): value is Action {
 export { LEVELS, levelNumber, type Level } from '../governance/guards';
 
 /** Reserved roles supplied by the built-in policy model. */
-export const BUILTIN_ROLE_IDS: readonly string[] = ['viewer', 'editor', 'steward', 'admin'];
+export const BUILTIN_ROLE_IDS: readonly string[] = ['viewer', 'editor', 'approver', 'steward', 'admin'];

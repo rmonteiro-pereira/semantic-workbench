@@ -157,6 +157,7 @@ namespace SW {
          "revert",
          "restoreOwn",
          "approveMetric",
+         "approveProposal",
          "approveOntologyItem",
          "editGuarded",
          "restoreOthers",
