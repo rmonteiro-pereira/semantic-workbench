@@ -12,24 +12,15 @@ li.attribute-row {
   border-bottom: 1px solid var(--color-border-subtle);
   min-width: 0;
 }
-.attribute-row-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  min-width: 0;
-}
 .attribute-name {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.attribute-type,
-.attribute-multiplicity {
+.attribute-type {
   color: var(--color-text-secondary);
   font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
-.attribute-row-main .link,
 .attribute-inherited {
   font-size: var(--text-small);
   overflow-wrap: anywhere;
@@ -38,8 +29,7 @@ li.attribute-row {
 span.attribute-inherited {
   color: var(--color-text-muted);
 }
-.attribute-reading,
-.attribute-description {
+.attribute-reading {
   margin: 0;
   font-size: var(--text-small);
   overflow-wrap: anywhere;
@@ -47,18 +37,7 @@ span.attribute-inherited {
 .attribute-reading {
   color: var(--color-text-secondary);
 }
-.attribute-description {
-  color: var(--color-text-muted);
-}
-.attribute-row-extras {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 8px;
-}
-.attribute-annotations,
-.attribute-actions {
+.attribute-annotations {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -88,7 +67,6 @@ span.attribute-inherited {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.attribute-actions button,
 .attribute-section .row-actions > button {
   padding: 2px 6px;
 }

@@ -1,6 +1,6 @@
+import type React from 'react';
 import { expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { AttributeRow } from '../../src/app/attributes/AttributeRow';
 import { AttributeListView } from '../../src/app/attributes/AttributeList';
 import { ChangeMark } from '../../src/app/item-diff/ChangeMark';
 import { itemAddress, ItemChangeAnnotation } from '../../src/app/item-diff/ItemChangeAnnotation';
@@ -18,11 +18,14 @@ test('details and catalog qualify structured locators and remain untouched witho
 });
 
 test('an attribute passes the unpublished change through its existing annotation slot', () => {
-  const row = renderToStaticMarkup(<AttributeRow name="Email" valueType="String" annotations={<ChangeMark change="changed" />} />);
+  const entry = { name: 'Email', relationship: {}, relationshipIndex: 0, valueType: 'String' };
+  const list = (annotationsFor?: () => React.ReactNode) =>
+    renderToStaticMarkup(<AttributeListView entries={[entry]} state={{ kind: 'ready' }} canEdit message="" onAdd={noop} onEdit={noop} onMove={noop} onRemove={noop} annotationsFor={annotationsFor} />);
+  const row = list(() => <ChangeMark change="changed" />);
   expect(row).toContain('Email');
   expect(row).toContain('attribute-annotations');
   expect(row).toContain('Not published: changed');
-  expect(renderToStaticMarkup(<AttributeRow name="Email" valueType="String" />)).not.toContain('attribute-annotations');
+  expect(list()).not.toContain('attribute-annotations');
 });
 
 test('a removed attribute uses the usual row and can open its published identity', () => {
