@@ -38,26 +38,6 @@ type Version = Commit & { source: string; data: any };
 
 type Tab = 'Lineage' | 'Relationships' | 'Data Quality' | 'Properties' | 'History';
 const TABS: Tab[] = ['Lineage', 'Relationships', 'Data Quality', 'Properties', 'History'];
-// The phone breakpoint of odcs.css, where the table's lineage stage keeps main's height and the panel scrolls.
-const PHONE_LAYOUT = '(max-width: 760px)';
-
-/**
- * Keeps a table's lineage stage wholly in view on a phone. The touch-size bars above the stage push it below the
- * fold and change height as the lineage changes state, so each time they do the panel scrolls just enough to show
- * the whole stage: the centre card and its direct neighbours show without a scroll. Full screen is left alone.
- */
-function useStageInView(host: React.RefObject<HTMLDivElement | null>, tableKey: string) {
-  useEffect(() => {
-    const view = host.current?.querySelector('.lineage-view');
-    if (!view || !matchMedia(PHONE_LAYOUT).matches) return;
-    const observer = new ResizeObserver(() => {
-      if (host.current?.matches(':fullscreen, .window-fill')) return;
-      view.querySelector('.lineage-stage')?.scrollIntoView({ block: 'nearest' });
-    });
-    observer.observe(view);
-    return () => observer.disconnect();
-  }, [host, tableKey]);
-}
 type Props = {
   doc: Doc;
   data: any;
@@ -257,7 +237,6 @@ function LineageTab({
   const host = useRef<HTMLDivElement | null>(null);
   const fullscreen = useFullscreen(host);
   const card = graph.cards.get(id);
-  useStageInView(host, `${id}:${!!card}`);
   const rows = useMemo(
     () =>
       (card?.columns ?? []).map(col => {

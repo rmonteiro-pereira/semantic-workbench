@@ -26,7 +26,12 @@
   around" line shows and 550 px without it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping.
   Toolbars stay 44 px and cards keep main's fitted size. A strip of page outside the canvas is always on screen to swipe, and a tapped card brings the details
   heading into view; `test:responsive` checks both at 390 × 844 with touch. A table's Lineage tab opens with its
-  whole stage in view, so its centre and direct neighbours show without a scroll; `test:lineage` checks it at 390 × 844. Full screen and Back are compared
+  whole stage in view, so its centre and direct neighbours show without a scroll; `test:lineage` checks it at 390 × 844.
+  Every lineage stage is kept wholly in view as its bars change. Full screen is shorter than main's because its
+  bars are 44 px, which is accepted; it passes on cards at main's size, nothing on them cut and the centre and its
+  direct neighbours at first view, so in full screen a lineage stage keeps main's full-screen height (contract 618 px
+  with the "Lineage around" line and 695 px without, table 637 and 695 px) and the view scrolls inside the window.
+  Integrator, 2 Dec. Full screen and Back are compared
   stage by stage with main in the journey. This replaces the earlier rule that shortened a stage to fit the
   screen. Integrator, 1 Dec.
 

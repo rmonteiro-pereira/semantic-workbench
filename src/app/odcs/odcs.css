@@ -1632,6 +1632,19 @@ button.odcs-link.fk:hover {
   .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view:has(.lineage-context) .lineage-stage {
     height: 350px;
   }
+  /* In full screen the stage keeps main's full-screen height, 637 px with the "Lineage around" line and 695 px
+     without, and the view scrolls inside the window instead of shrinking the cards. */
+  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-stage {
+    flex: none;
+    height: 695px;
+  }
+  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view:has(.lineage-context) .lineage-stage {
+    height: 637px;
+  }
 }
 
 .lineage-card-actions .lineage-walk-target {

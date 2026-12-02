@@ -2,6 +2,7 @@
 import { nodeLabel } from './lineage';
 import { useFarZoom } from '../graph/FarZoom';
 import { useStageSize } from '../graph/stage-size';
+import { useStageInView } from './stage-in-view';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useActionHistory } from '../workspace/ActionHistoryContext';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
@@ -98,6 +99,8 @@ export function LineageCanvas({
   const [selected, setSelected] = useRecordedState(`${historyKey}.selected`, '');
   const stage = useRef<HTMLDivElement | null>(null);
   const stageSize = useStageSize(stage, !!selected);
+  const view = useRef<HTMLElement | null>(null);
+  useStageInView(view);
   const [openColumns, setOpenColumns] = useRecordedState<Set<string>>(`${historyKey}.openColumns`, () => new Set());
   const [showResults, setShowResults] = useState(false);
   const [pathOpen, setPathOpen] = useState(false);
@@ -629,7 +632,7 @@ export function LineageCanvas({
     ) : null;
   const visibleNodes = framedOnly ? nodes.map(node => ({ ...node, hidden: !framedOnly.has(node.id) })) : nodes;
   return (
-    <section className={`lineage-view${compact ? ' compact' : ''}`} role="region" aria-label={ariaLabel}>
+    <section ref={view} className={`lineage-view${compact ? ' compact' : ''}`} role="region" aria-label={ariaLabel}>
       <LineageToolbar
         busy={busy}
         mapping={mapping}

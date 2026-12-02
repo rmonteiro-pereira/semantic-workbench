@@ -1810,6 +1810,20 @@ dialog.validation-backdrop:not([open]) {
   .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
     height: 540px;
   }
+  /* In full screen the 44 px bars inside the fixed window would shrink the stage and its fitted cards, so the
+     contract's stage keeps main's full-screen height (618 px with the "Lineage around" line, 695 px without)
+     and the view scrolls inside the window, with the whole stage brought into view. */
+  .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view > .lineage-stage {
+    flex: none;
+    height: 695px;
+  }
+  .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
+    height: 618px;
+  }
 }
 main > footer {
   flex: 0 0 auto;
