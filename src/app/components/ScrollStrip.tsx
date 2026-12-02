@@ -82,8 +82,17 @@ export function ScrollStrip({
     };
     // Changing cue margins during resize delivery can resize an ancestor already measured.
     const resize = new ResizeObserver(scheduleReveal);
-    const mutate = new MutationObserver(reveal);
+    // A tab can change width while the strip keeps its size, for example when the web font
+    // arrives, so each tab is watched too and a hidden tab is re-measured once it fits.
+    const observeTabs = () => {
+      for (const tab of strip.children) resize.observe(tab);
+    };
+    const mutate = new MutationObserver(() => {
+      observeTabs();
+      reveal();
+    });
     resize.observe(strip);
+    observeTabs();
     mutate.observe(strip, { childList: true, subtree: true, characterData: true });
     function revealFocused(event: FocusEvent) {
       if (!(event.target instanceof HTMLElement)) return;
