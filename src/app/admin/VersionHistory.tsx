@@ -72,6 +72,10 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
       setBusy(false);
     }
   }
+  function beforeLabel(before: string) {
+    if (against) return versionName(against);
+    return before === '' ? 'Not present before this version' : 'Previous version';
+  }
   function selectVersion(value: string) {
     setSelected(value);
     clearComparison();
@@ -111,7 +115,7 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
           after={file.after}
           newFile={!against && file.before === ''}
           beforeExists={file.before !== ''}
-          beforeLabel={against ? versionName(against) : file.before === '' ? 'Not present before this version' : 'Previous version'}
+          beforeLabel={beforeLabel(file.before)}
           afterLabel={versionName(selected)}
           label={file.file}
         />
