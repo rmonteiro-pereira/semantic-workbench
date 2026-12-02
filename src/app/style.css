@@ -1792,25 +1792,26 @@ dialog.validation-backdrop:not([open]) {
    A lineage row takes the height of its bars, which wrap differently by state, plus a stage of main's room:
    with the "Lineage around" line main had 512 px (540 px for a mapping), without it 550 px (571 px), and 32 px less
    when the "Selected path" button shares the bar without that line.
-   Every drawing area stays shorter than an 844 px screen, so a strip of page outside it is always there to swipe. */
+   Every drawing area stays shorter than an 844 px screen, so a strip of page outside it is always there to swipe.
+   On a shorter screen each row is capped 32 px short of the screen height, which keeps that strip there too. */
 @media (max-width: 760px) {
   .shell > main:has(> .canvas-row .react-flow) {
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
   .canvas-row:not(.is-fullscreen, .window-fill):has(.full-graph) {
-    min-height: 663px;
+    min-height: min(663px, calc(100dvh - 32px));
   }
   .canvas-row:not(.is-fullscreen, .window-fill):has(.neighborhood-graph) {
-    min-height: 739px;
+    min-height: min(739px, calc(100dvh - 32px));
   }
   .canvas-row.has-inspector:not(.is-fullscreen, .window-fill):has(.neighborhood-graph) {
-    min-height: 766px;
+    min-height: min(766px, calc(100dvh - 32px));
   }
   /* The centre's metrics button takes a row of its own; above the open inspector, which takes half the row, its
      44 px height costs the drawing area 23 px more than main's 20 px row did. */
   .canvas-row.has-inspector:not(.is-fullscreen, .window-fill):has(.neighborhood-graph .neighborhood-metrics) {
-    min-height: 812px;
+    min-height: min(812px, calc(100dvh - 32px));
   }
   .canvas-row:not(.is-fullscreen, .window-fill):has(> .canvas > :is(.lineage-view, .mapping-canvas)) {
     flex: none;
@@ -1821,42 +1822,32 @@ dialog.validation-backdrop:not([open]) {
     flex: none;
     height: auto;
   }
-  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view > .lineage-stage {
-    flex: none;
-    height: 550px;
+  /* Each lineage's three stage heights, picked by the state of its bars in odcs.css. */
+  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view {
+    --phone-stage-plain: 550px;
+    --phone-stage-path: 518px;
+    --phone-stage-context: 512px;
   }
-  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) > .lineage-stage {
-    height: 518px;
-  }
-  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
-    height: 512px;
-  }
-  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view > .lineage-stage {
-    flex: none;
-    height: 571px;
-  }
-  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) > .lineage-stage {
-    height: 539px;
-  }
-  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
-    height: 540px;
+  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view {
+    --phone-stage-plain: 571px;
+    --phone-stage-path: 539px;
+    --phone-stage-context: 540px;
   }
   /* In full screen the 44 px bars inside the fixed window would shrink the stage and its fitted cards, so the
-     contract's stage keeps main's full-screen height (618 px with the "Lineage around" line, 695 px without)
-     and the view scrolls inside the window, with the whole stage brought into view. */
+     contract's stage keeps main's full-screen height and the view scrolls inside the window, with the whole stage
+     brought into view. */
   .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view {
+    --phone-stage-plain: 695px;
+    --phone-stage-path: 663px;
+    --phone-stage-context: 618px;
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
+  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view > .lineage-stage,
+  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view > .lineage-stage,
   .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view > .lineage-stage {
     flex: none;
-    height: 695px;
-  }
-  .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) > .lineage-stage {
-    height: 663px;
-  }
-  .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
-    height: 618px;
+    height: var(--phone-stage);
   }
 }
 main > footer {

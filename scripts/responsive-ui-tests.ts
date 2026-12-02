@@ -414,6 +414,24 @@ async function hiddenTabTakesNoTapButTakesFocus(page: Page, strip: Locator) {
   await expect(hidden).toHaveCSS('opacity', '1');
   await expect.poll(() => hidden.evaluate(tab => tab.dataset.scrollClipped)).toBe('false');
 }
+// On a phone shorter than 844 px the canvas floors are capped, so a strip of page stays outside the drawing
+// at either end of the column's scroll, where a swipe scrolls the page instead of panning the graph.
+async function checkShortPhoneCanvasRoom() {
+  const page = await openPage(375, 667, true);
+  await check('375×667 touch: Graph and Neighborhood leave a strip of page to swipe at both ends of the scroll', async () => {
+    for (const tabName of ['Graph', 'Neighborhood']) {
+      await page.locator('.tabs').getByRole('button', { name: tabName, exact: true }).click();
+      if (tabName === 'Neighborhood') await pickCenter(page, name40);
+      await expect(page.locator('.full-graph-loading')).toHaveCount(0, { timeout: 60_000 });
+      await visibleGraph(page);
+      for (const end of ['top', 'bottom'] as const) {
+        await page.locator('.shell > main').evaluate((element, toBottom) => element.scrollTo(0, toBottom ? element.scrollHeight : 0), end === 'bottom');
+        expect(await pageStripOutsideCanvas(page), `${tabName} at the ${end}`).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+  await page.close();
+}
 async function checkPhoneCanvasRoom() {
   const page = await openPage(390, 844, true);
   await check('390×844 touch: Graph and Neighborhood keep their drawing room, details stay reachable, and leaving full screen shows the canvas again', async () => {
@@ -619,6 +637,7 @@ try {
     await page.close();
   }
   await checkPhoneCanvasRoom();
+  await checkShortPhoneCanvasRoom();
   const page = await openPage(1920, 1080);
   await check('overview-selected entity becomes neighborhood center and survives desktop resizing', async () => {
     await page.locator('.tabs').getByRole('button', { name: 'Overview', exact: true }).click();

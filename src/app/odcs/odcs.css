@@ -1613,9 +1613,8 @@ button.odcs-link.fk:hover {
   height: auto;
   min-height: 300px;
 }
-/* On a phone the table's lineage keeps the drawing room main had at 390 px: 350 px while the "Lineage around"
-   line shows and 388 px without it, 356 px when the "Selected path" button shares the bar without that line.
-   The table panel scrolls to reach what the taller toolbars push below. */
+/* On a phone the table's lineage keeps the drawing room main had at 390 px, and the table panel scrolls to reach
+   what the taller toolbars push below. */
 @media (max-width: 760px) {
   /* The browser's scroll anchoring would push the stage off the top when it comes back from full screen;
      the table page keeps the stage in view itself. */
@@ -1626,31 +1625,38 @@ button.odcs-link.fk:hover {
   .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view {
     height: auto;
   }
-  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-stage {
-    flex: none;
-    height: 388px;
+  /* A phone lineage stage takes one of three heights by what its bars hold: the "Lineage around" line, the
+     "Selected path" button without that line, or neither. Each place that shows a lineage sets the three heights,
+     measured on main at 390 px. scripts/lineage-browser-check.ts and specs/023-settings-tier-c/canvas-room-390.md
+     hold the same numbers. */
+  .lineage-view {
+    --phone-stage: var(--phone-stage-plain);
   }
-  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) .lineage-stage {
-    height: 356px;
+  .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) {
+    --phone-stage: var(--phone-stage-path);
   }
-  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view:has(.lineage-context) .lineage-stage {
-    height: 350px;
+  .lineage-view:has(.lineage-context) {
+    --phone-stage: var(--phone-stage-context);
   }
-  /* In full screen the stage keeps main's full-screen height, 637 px with the "Lineage around" line and 695 px
-     without, and the view scrolls inside the window instead of shrinking the cards. */
+  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) {
+    --phone-stage-plain: 388px;
+    --phone-stage-path: 356px;
+    --phone-stage-context: 350px;
+  }
+  /* In full screen the stage keeps main's full-screen height and the view scrolls inside the window instead of
+     shrinking the cards. */
+  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) {
+    --phone-stage-plain: 695px;
+    --phone-stage-path: 663px;
+    --phone-stage-context: 637px;
+  }
   .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view {
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
-  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-stage {
+  .lineage-active .odcs-lineage-host .lineage-stage {
     flex: none;
-    height: 695px;
-  }
-  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) .lineage-stage {
-    height: 663px;
-  }
-  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view:has(.lineage-context) .lineage-stage {
-    height: 637px;
+    height: var(--phone-stage);
   }
 }
 
