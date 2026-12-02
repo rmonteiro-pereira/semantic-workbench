@@ -29,8 +29,10 @@
   color: var(--color-accent-hover);
 }
 
-/* A cue explains hidden tabs; a clipped fragment adds no readable information. */
+/* A cue explains hidden tabs; a clipped fragment adds no readable information. The tab is faded out rather than
+   clipped away, because the observer that decides it is cut measures the tab's clipped area and would never see
+   it fit again. */
 :is(.tabs, .odcs-tabs, .admin-nav-list) > [data-scroll-clipped='true'] {
-  clip-path: inset(50%);
+  opacity: 0;
   pointer-events: none;
 }

@@ -28,10 +28,10 @@ export async function tabStripProblems(page: Page): Promise<string[]> {
       for (const tab of strip.querySelectorAll<HTMLElement>(':scope > button, :scope > a')) {
         const bounds = tab.getBoundingClientRect();
         const partial = bounds.left < box.left - 1 || bounds.right > box.right + 1;
-        if (partial && getComputedStyle(tab).clipPath !== 'inset(50%)') {
+        if (partial && getComputedStyle(tab).opacity !== '0') {
           found.push('a clipped tab label is visible');
         }
-        if (!partial && getComputedStyle(tab).clipPath === 'inset(50%)') {
+        if (!partial && getComputedStyle(tab).opacity === '0') {
           found.push(`the whole tab "${tab.textContent?.trim()}" is hidden as if clipped`);
         }
       }

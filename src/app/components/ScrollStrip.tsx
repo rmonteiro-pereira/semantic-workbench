@@ -7,6 +7,21 @@ import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } fr
 const EDGE_CLEARANCE_PX = 8;
 // How much of the visible width one click on a cue moves the strip.
 const CUE_SCROLL_SHARE = 0.6;
+// Strips whose partly shown tabs are hidden: a cue explains them, and a cut label adds nothing readable.
+const CLIPPABLE_STRIPS = '.tabs, .odcs-tabs, .admin-nav-list';
+// A tab counts as whole when it shows within one pixel of each strip edge, so a rounding sliver does not hide it.
+const EDGE_SLACK = '0px 1px';
+const WHOLE_TAB_SHARE = 0.999;
+
+// A strip that is not laid out, such as the workspace tabs behind the Admin page, reports every tab as unseen;
+// only a tab that has a box in a laid-out strip can be cut by its edge.
+function markClippedTabs(entries: IntersectionObserverEntry[]) {
+  for (const entry of entries) {
+    if (!(entry.target instanceof HTMLElement)) continue;
+    const laidOut = entry.rootBounds !== null && entry.boundingClientRect.width > 0;
+    entry.target.dataset.scrollClipped = String(laidOut && entry.intersectionRatio < WHOLE_TAB_SHARE);
+  }
+}
 
 // Native focus may leave a control partly visible; reserve the same clearance as selection.
 function revealControl(strip: HTMLElement, control: HTMLElement) {
@@ -49,13 +64,6 @@ export function ScrollStrip({
     strip.classList.toggle('scroll-strip-cued', strip.scrollWidth > strip.clientWidth + 1);
     startCue.current.hidden = strip.scrollLeft <= 1;
     endCue.current.hidden = strip.scrollWidth - strip.clientWidth - strip.scrollLeft <= 1;
-    if (!strip.matches('.tabs, .odcs-tabs, .admin-nav-list')) return;
-    const frame = strip.getBoundingClientRect();
-    for (const tab of strip.querySelectorAll<HTMLElement>(':scope > button, :scope > a')) {
-      const bounds = tab.getBoundingClientRect();
-      const clipped = bounds.left < frame.left - 1 || bounds.right > frame.right + 1;
-      tab.dataset.scrollClipped = String(clipped);
-    }
   };
   const reveal = () => {
     const strip = ref.current;
@@ -83,10 +91,14 @@ export function ScrollStrip({
     // Changing cue margins during resize delivery can resize an ancestor already measured.
     const resize = new ResizeObserver(scheduleReveal);
     // A tab can change width while the strip keeps its size, for example when the web font
-    // arrives or a touch screen pads it, so each tab's outer box is watched too and a hidden
-    // tab is re-measured once it fits.
+    // arrives or a touch screen pads it, so each tab's outer box is watched too and the cues follow.
+    // Whether a tab is cut by the strip edge comes from the browser, which reports every change in how much
+    // of a tab shows, whatever moved it: a scroll, a focus, a resize or a late font.
+    const visibility = new IntersectionObserver(markClippedTabs, { root: strip, rootMargin: EDGE_SLACK, threshold: [0, WHOLE_TAB_SHARE] });
     const observeTabs = () => {
       for (const tab of strip.children) resize.observe(tab, { box: 'border-box' });
+      if (!strip.matches(CLIPPABLE_STRIPS)) return;
+      for (const tab of strip.querySelectorAll(':scope > button, :scope > a')) visibility.observe(tab);
     };
     const mutate = new MutationObserver(() => {
       observeTabs();
@@ -108,6 +120,7 @@ export function ScrollStrip({
     strip.addEventListener('scroll', update, { passive: true });
     return () => {
       resize.disconnect();
+      visibility.disconnect();
       cancelAnimationFrame(resizeFrame);
       mutate.disconnect();
       strip.removeEventListener('focusin', revealFocused);
