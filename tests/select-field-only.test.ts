@@ -1,4 +1,4 @@
-// Every dropdown in the app is the shared SelectField, so they all look and work the same.
+// Every dropdown in the app is the shared Select (or SelectField, which labels it), so they all look and work the same.
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { Glob } from 'bun';

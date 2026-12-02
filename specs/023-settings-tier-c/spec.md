@@ -128,8 +128,10 @@ Every list of records offers its row actions the same way, in the same order, wi
 last and in the danger style, so a person never has to learn a screen's own convention.
 
 **Acceptance**:
-1. The 11 lists use `RecordList` or its actions cell; each row action is a named button (no "Actions"
-   button that opens actions).
+1. All lists with row actions use `RecordList` or its actions cell, except Proposals and Agent connections,
+   kept in `main`'s layout because `RecordList`'s narrow-pane form boxed titles and cut Revoke at 1440 px. Each
+   row action is a named button (no "Actions" button that opens actions). Model relationships has no row
+   actions and is out of scope.
 2. At 390 px the lists read as labelled cards with no sideways scroll.
 3. Destructive row actions open the shared confirmation, as in 021.
 

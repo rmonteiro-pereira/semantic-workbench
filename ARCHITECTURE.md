@@ -516,10 +516,12 @@ the bundle outside the source trees.
   `src/app/projects/useAnchoredPopup.ts` places and dismisses the popups that menus and the Settings
   panel draw beside their button. `Menu.tsx` opens a submenu beside its menu when the window has
   room and in place under **Back** otherwise; `menu-position.ts` holds the pure placement rules.
-- `src/app/components/` contains UI used by several features, including the app's one dropdown,
-  `SelectField.tsx` (a native select in the app's look that writes out a chosen value too long to show),
-  and `RecordList.tsx` with `RowActions` (records as a table on wide screens and labelled cards on a
-  phone, each record's actions as named buttons, destructive last). The component owns the layout
+- `src/app/components/` contains UI used by several features, including the app's one dropdown in
+  `SelectField.tsx`, a native select in the app's look that writes out a chosen value too long to show.
+  `Select` is for a screen that draws its own label; `SelectField` adds a label above the control. There is also
+  `RecordList.tsx` with `RowActions` (records as a table on wide screens and labelled cards on a
+  phone, each record's actions as named buttons, destructive last). A list turns into cards by its own
+  width, or by the window's with `fitTo="window"`, which Admin uses. The component owns the layout
   in `record-list.css`. `phone-layout.ts` holds the phone breakpoint that canvas code shares with the
   stylesheets. A new screen uses `SelectField`, `RecordList` and the button kinds in `docs/theme.md`
   rather than drawing its own, including the search, glossary, quality and inbox screens still to come. `src/app/theme/` owns runtime
@@ -547,7 +549,8 @@ the bundle outside the source trees.
   `full-graph-viewport.ts` owns Fit, area framing and readable selection framing.
   `useNeighborhoodViewport.ts` owns neighborhood fitting, anchoring and viewport restoration.
   `CompactControls.tsx` folds toolbar controls into a disclosure when space is limited.
-  `FullscreenButton.tsx` supplies the shared whole-model and neighborhood full-screen control.
+  `FullscreenButton.tsx` supplies the shared whole-model and neighborhood full-screen control; `fullscreen.ts`
+  enters and leaves full screen, puts back the view, and on a phone brings the canvas back into view after it.
   `overview.ts` and `communities.ts` decide display grouping, not standard semantics. The toolbars' drop-down menus, the Group menu
   (`GroupingControls.tsx`) and the Show menu (`ShowMenu.tsx`), share placement, dismissal and keyboard
   focus through `toolbar-menu.ts`. Features add their own Show menu entries through a hook that returns
@@ -559,6 +562,7 @@ the bundle outside the source trees.
   `useLineageWalk.ts` (recorded walk, centre, hops), `useLineageReach.ts` (which cards show),
   `useLineageLayout.ts` (ELK worker, card measurements), `useLineagePierce.ts` (full pierce worker),
   `useLineageViewport.ts` (first view, Fit, card anchoring), `LineageEdge.tsx` and `LineageToolbar.tsx`.
+  `stage-in-view.ts` keeps the stage wholly on screen on a phone as the lineage's bars change height.
   `LineageOverviewCard.tsx` renders compact name-only cards shared by lineage and mapping canvases.
   `LineageLegend.tsx` owns the shared asset and line legend for those canvases; line appearance comes from `graph/edge-styles.ts`.
 - `docs/graph-design.md` describes the Network (fCoSE) and Layered (ELK) layouts, worker routing, card measurement,

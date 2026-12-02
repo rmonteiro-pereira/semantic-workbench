@@ -143,13 +143,16 @@ show Walk here first on Neighborhood cards in both the visual and keyboard order
 window with a fine pointer keeps its existing control sizes.
 
 The taller bars take room the graphs had, so at 760 px and below each Graph, Neighborhood, lineage and
-mapping canvas keeps a minimum drawing height and the workspace column scrolls instead. A lineage stage
+mapping canvas keeps a minimum drawing height and the workspace column scrolls instead. On a screen
+shorter than 844 px each graph row is capped 32 px short of the screen, so a strip of page stays outside the
+drawing to swipe. A lineage stage takes one of three heights by what its bars hold; each place that shows a
+lineage sets the three in `src/app/style.css` or `src/app/odcs/odcs.css`, and `odcs.css` picks between them. A lineage stage
 keeps itself wholly in view as its bars change, and leaving full screen brings a graph's canvas back into
 view. In a details panel the close button keeps its 44 px hit area inside the label it sits in, so the
 sticky labels stack without showing through. A dialog's save error that the taller fields push below the
 footer is pinned above the footer as a full-width strip. A sideways tab strip hides any tab its edge cuts:
 a chevron shows that more tabs lie that way, a tap there opens nothing, and keyboard focus scrolls the tab
-into view.
+into view. On touch each chevron is a 44 px target that grows away from its strip.
 
 Removal actions use `button.destructive`, which takes its outline and label from the danger
 tokens. A confirmation dialog uses the filled `button.danger` for the action that completes

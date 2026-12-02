@@ -128,6 +128,10 @@ every scroll offset of Order's details at 390 px counts offsets where two overla
 `main` 1752 of 2195, the branch 90 of 2516. Relationships under Agent context, which the review saw, is among
 them on both versions (about 31 offsets on `main`, 24 on the branch), so it is inherited.
 
+Two lists stay in `main`'s layout: Proposals and Agent connections (from the person menu). `RecordList`'s
+narrow-pane form boxed the proposal titles and cut Revoke at 1440 px, so both kept `main`'s rows; Revoke has the
+destructive outline. Model relationships has no row actions and is out of scope. Integrator, 2 Dec.
+
 ### Follow-ups
 
 Smaller than the gate's bar (nothing broken, hidden or cut for good), left for later, one pair each:
@@ -135,4 +139,5 @@ Smaller than the gate's bar (nothing broken, hidden or cut for good), left for l
 | Place | What a reader sees | Pair |
 | --- | --- | --- |
 | Details close button on touch | The "x" sits about 4 px below the line of its label's text | `graphs/local-full-graph-network--node-selected-390` |
+| Proposals and Agent connections | Their own row markup rather than the shared list | Migrate them to `RecordList` once it keeps a table in narrow panes |
 | Access check at 390 px | The admin section nav scrolled partly under the Admin header; both versions match at the top of the page | `server-tour-light/server-admin-access-check--select-1-action-closed-light-390` |

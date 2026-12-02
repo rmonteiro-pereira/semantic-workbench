@@ -39,9 +39,18 @@ function useCutChoice(select: RefObject<HTMLSelectElement | null>, value: unknow
       setCut(fits ? '' : chosen);
     };
     measure();
+    // The chosen text also changes when the person picks another option of an uncontrolled select, or when
+    // the options arrive after the value.
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
+    const options = new MutationObserver(measure);
+    options.observe(element, { childList: true, subtree: true, characterData: true });
+    element.addEventListener('change', measure);
+    return () => {
+      observer.disconnect();
+      options.disconnect();
+      element.removeEventListener('change', measure);
+    };
   }, [select, value]);
   return cut;
 }
@@ -81,8 +90,8 @@ export function Select({ children, ref, className = '', ...select }: SelectProps
 /**
  * The app's one dropdown with its label above it, labelled by reference instead of wrapping it.
  */
-// A select wrapped in its label takes the chosen option into its accessible name ("Role Viewer"),
-// which screen readers announce twice and which breaks lookups by the label text alone.
+// Labelling by reference keeps the chosen option out of the select's name: a label wrapped around a select
+// adds the option to it ("Role Viewer"). Screens whose own label wraps the control use Select and keep that.
 export function SelectField({ label, children, ...select }: SelectFieldProps) {
   const id = useId();
   return (
