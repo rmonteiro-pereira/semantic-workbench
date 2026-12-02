@@ -119,7 +119,14 @@ control is on screen.
 
 Regressions found in review and fixed on the branch: select size in small labels (feb2b7f6), stacked inspector
 labels showing through (d1f4065a), the close button's focus ring (db9aa1c5, then c1b888c5), tabs left hidden in a
-strip (2037a5e2, then e4cd7cba), and the save error pinned over a field (e4ef7390, then c1b888c5).
+strip (2037a5e2, then e4cd7cba, with no tap target while hidden, 08ef286d), the save error pinned over a field
+(e4ef7390, then c1b888c5), and the Neighborhood drawing left past the bottom of the screen after full screen
+(c0d04a97).
+
+Stacked details labels show through one another for a moment as each label hands over to the next. A scan of
+every scroll offset of Order's details at 390 px counts offsets where two overlapping labels both show text:
+`main` 1752 of 2195, the branch 90 of 2516. Relationships under Agent context, which the review saw, is among
+them on both versions (about 31 offsets on `main`, 24 on the branch), so it is inherited.
 
 ### Follow-ups
 
@@ -128,6 +135,4 @@ Smaller than the gate's bar (nothing broken, hidden or cut for good), left for l
 | Place | What a reader sees | Pair |
 | --- | --- | --- |
 | Details close button on touch | The "x" sits about 4 px below the line of its label's text | `graphs/local-full-graph-network--node-selected-390` |
-| Neighborhood cards after leaving full screen | The page is not scrolled back to the canvas, so one of two cards runs past the bottom of the screen until the page is scrolled | `graph-proof/local-neighborhood-cards--exit-full-screen-390` |
-| Stacked details labels at one scroll offset | While the Agent context label leaves with its short section, the Relationships label stuck under it shows for a moment; the sticky rules are `main`'s, and the capture lands at another offset because the fields are taller | `graphs/local-full-graph-network--select-1-status-closed-light-390` |
 | Access check at 390 px | The admin section nav scrolled partly under the Admin header; both versions match at the top of the page | `server-tour-light/server-admin-access-check--select-1-action-closed-light-390` |

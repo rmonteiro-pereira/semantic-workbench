@@ -1,11 +1,9 @@
 # Canvas room at 390 px: `main` 25bb2ff1 against the branch
 
 Measured on the phone with touch, light theme, in the Graph, Neighborhood and lineage stages of the whole-journey
-comparison (branch at c1b888c5). Heights and widths are CSS pixels. "Cards whole on screen" counts the cards drawn
+comparison (branch at c0d04a97). Heights and widths are CSS pixels. "Cards whole on screen" counts the cards drawn
 in the canvas and how many of them are wholly inside the screen. "Centre + neighbours at first view" is judged at
-each case's first view and in full screen without scrolling inside the canvas. No row reads no. After leaving
-full screen, Neighborhood cards shows one of its two cards whole: the page is not scrolled back, so the canvas
-runs past the bottom of the screen (see the follow-ups in `GATE.md`).
+each case's first view and in full screen without scrolling inside the canvas. No row reads no.
 
 | Case | Stage | Canvas height main / 023 | Card width main / 023 | Cards at main's size | Cards whole on screen main / 023 | Centre on screen | Centre + neighbours at first view | Exit control on screen |
 |---|---|---|---|---|---|---|---|---|
@@ -33,7 +31,7 @@ runs past the bottom of the screen (see the follow-ups in `GATE.md`).
 | Neighborhood cards | after-recenter | 205 / 206 | 75 / 75 | yes | 6/6 / 6/6 | - | - | - |
 | Neighborhood cards | after-back | 517 / 517 | 250 / 250 | yes | 2/2 / 1/2 | - | - | - |
 | Neighborhood cards | full-screen | 664 / 574 | 250 / 250 | yes | 2/3 / 2/3 | - | yes | - |
-| Neighborhood cards | exit-full-screen | 517 / 517 | 250 / 250 | yes | 2/2 / 1/2 | - | - | - |
+| Neighborhood cards | exit-full-screen | 517 / 517 | 250 / 250 | yes | 2/2 / 2/2 | - | - | - |
 | Graph network | first-view | 597 / 597 | 145 / 145 | yes | 49/49 / 49/49 | - | yes | - |
 | Graph network | after-fit | 597 / 597 | 145 / 145 | yes | 49/49 / 49/49 | - | - | - |
 | Graph network | zoomed-in | 597 / 597 | 404 / 404 | yes | 0/16 / 0/16 | - | - | - |
