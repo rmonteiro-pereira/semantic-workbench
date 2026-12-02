@@ -79,7 +79,55 @@ Each suite ran five times on each version, one worker, on the same machine after
 
 ## Whole-journey comparison
 
-Baseline `main` 25bb2ff1 against the branch frozen at 61b44c00, at 390 px with touch and 1440 px with a
-mouse, light and dark, two passes per side. The pair ledger, the coverage exceptions and the must-have
-pairs (Neighborhood at every stage, lineage overview cards) are in the journey hand-over; the visual
-review of the changed pairs follows in this file once it is done.
+Baseline `main` 25bb2ff1 against the branch on the same frozen data. The whole journey ran at feb2b7f6, at 390 px
+with touch and at 1440 and 1920 px with a mouse, light and dark, two passes per side. Each later fix touched
+only the phone, so every 390 px screen of the phone groups was captured again on the fixed branch, last at
+c1b888c5. Screens whose image changed since the previous review were reviewed again, by exemplar, against `main`.
+
+| Class | Pairs |
+| --- | ---: |
+| Identical | 270 |
+| Within noise | 46 |
+| Changed above noise, all looked at by exemplar | 3770 |
+| Not comparable | 364 |
+| Total | 4450 |
+
+Every not-comparable pair, by reason:
+
+| Pairs | Reason |
+| ---: | --- |
+| 306 | An open picker covers the field on both versions; the same field is compared on another screen of its group |
+| 32 | An open picker covers the field on both versions; the same field is compared in another group |
+| 12 | The graph Legend control is absent on both versions |
+| 4 | The Audit entry expansion is absent on both versions |
+| 4 | The select is disabled on both versions, so no picker opens |
+| 4 | `graphs/local-neighborhood--select-2-status-{open,closed}-{light,dark}-390`: on the branch the open Controls panel covers the field after the column scrolls, as the panel covers the details on `main`; the same Status field is compared elsewhere |
+| 2 | `server-tour-{light,dark}/server-admin-audit--select-1-decision-open-*-390`: the Audit Decision select is hidden on both versions; `main` recorded no entry |
+
+The must-have pairs (Neighborhood at every stage, lineage overview cards, 3116 pairs) are 77 identical, 34 within
+noise, 2645 changed and 360 not comparable; every one judged worse in review was fixed or is listed under Follow-ups. The 1440 px pairs that are
+not pixel-identical (1666) are 45 within noise and 1621 changed: the select face and frame, the button
+hierarchy and the list pattern, plus the header and sidebar changes accepted as intended.
+
+The select face changes every plain select, on the desktop too. Select pairs at 390 px: 828 changed, 166 not
+comparable. At 1440 px: 55 identical, 29 within noise, 788 changed, 182 not comparable.
+
+Canvas room at 390 px, `main` against the branch per stage, is in [canvas-room-390.md](canvas-room-390.md): 108
+rows, none reads no. In every full-screen lineage row the cards keep `main`'s size, nothing on them is cut, the
+centre and its direct neighbours show at first view without scrolling inside the window, and the Exit full screen
+control is on screen.
+
+Regressions found in review and fixed on the branch: select size in small labels (feb2b7f6), stacked inspector
+labels showing through (d1f4065a), the close button's focus ring (db9aa1c5, then c1b888c5), tabs left hidden in a
+strip (2037a5e2, then e4cd7cba), and the save error pinned over a field (e4ef7390, then c1b888c5).
+
+### Follow-ups
+
+Smaller than the gate's bar (nothing broken, hidden or cut for good), left for later, one pair each:
+
+| Place | What a reader sees | Pair |
+| --- | --- | --- |
+| Details close button on touch | The "x" sits about 4 px below the line of its label's text | `graphs/local-full-graph-network--node-selected-390` |
+| Neighborhood cards after leaving full screen | The page is not scrolled back to the canvas, so one of two cards runs past the bottom of the screen until the page is scrolled | `graph-proof/local-neighborhood-cards--exit-full-screen-390` |
+| Stacked details labels at one scroll offset | While the Agent context label leaves with its short section, the Relationships label stuck under it shows for a moment; the sticky rules are `main`'s, and the capture lands at another offset because the fields are taller | `graphs/local-full-graph-network--select-1-status-closed-light-390` |
+| Access check at 390 px | The admin section nav scrolled partly under the Admin header; both versions match at the top of the page | `server-tour-light/server-admin-access-check--select-1-action-closed-light-390` |
