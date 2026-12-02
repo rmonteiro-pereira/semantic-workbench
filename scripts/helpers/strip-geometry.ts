@@ -23,7 +23,12 @@ export async function tabStripProblems(page: Page): Promise<string[]> {
         if (!cue || !shown) continue;
         const cueBox = cue.getBoundingClientRect();
         const overlaps = cueBox.right > box.left + 1 && cueBox.left < box.right - 1;
-        if (overlaps) found.push(`the ${side} cue covers the tab strip`);
+        // On touch a cue may reach over the strip's edge only by what the screen edge leaves it short of 44 px.
+        const atScreenEdge = side === 'start' ? cueBox.left <= 0.5 : cueBox.right >= innerWidth - 0.5;
+        const reach = side === 'start' ? cueBox.right - box.left : box.right - cueBox.left;
+        const shortfall = 44 - (side === 'start' ? box.left : innerWidth - box.right);
+        const allowed = atScreenEdge && reach <= shortfall + 0.5;
+        if (overlaps && !allowed) found.push(`the ${side} cue covers the tab strip`);
       }
       for (const tab of strip.querySelectorAll<HTMLElement>(':scope > button, :scope > a')) {
         const bounds = tab.getBoundingClientRect();

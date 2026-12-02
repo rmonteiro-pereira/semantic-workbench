@@ -35,6 +35,14 @@ export async function touchTargetProblems(page: Page, within = 'body'): Promise<
   return page.evaluate(
     ({ root, selector, floor }) => {
       const scope = document.querySelector(root) ?? document.body;
+      // A checkbox or radio inside its label is tapped through the label; a strip's chevron sits at the screen
+      // edge, so only its part on the screen counts.
+      const hitBox = (element: HTMLElement, own: DOMRect) => {
+        const label = element.closest('label');
+        if (label) return label.getBoundingClientRect();
+        if (element.matches('.scroll-cue')) return visiblePart(own);
+        return own;
+      };
       const visiblePart = (box: DOMRect) => {
         const left = Math.max(box.left, 0);
         const top = Math.max(box.top, 0);
@@ -53,10 +61,7 @@ export async function touchTargetProblems(page: Page, within = 'body'): Promise<
         if (element.closest('.react-flow__node')) continue;
         const inSentence = element.tagName === 'A' && element.parentElement && getComputedStyle(element).display === 'inline';
         if (inSentence) continue;
-        const label = element.closest('label');
-        // A strip's chevron sits at the screen edge, so only its part on the screen counts.
-        const onScreen = element.matches('.scroll-cue');
-        const box = label ? label.getBoundingClientRect() : onScreen ? visiblePart(own) : own;
+        const box = hitBox(element, own);
         if (box.width + 0.5 < floor || box.height + 0.5 < floor) {
           problems.push(`${describe(element)} is ${Math.round(box.width)} × ${Math.round(box.height)} px`);
         }

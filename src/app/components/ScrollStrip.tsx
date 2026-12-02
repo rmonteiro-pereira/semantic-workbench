@@ -23,6 +23,15 @@ function markClippedTabs(entries: IntersectionObserverEntry[]) {
   }
 }
 
+/**
+ * A cue is as wide as its touch target; when the room between the strip and the screen edge is narrower, the cue
+ * is told how far to reach over the strip so that all of it stays on the screen.
+ */
+function setCueOverlap(cue: HTMLElement, room: number) {
+  const target = Number.parseFloat(getComputedStyle(cue).width) || 0;
+  cue.style.setProperty('--scroll-cue-overlap', `${Math.max(0, target - room)}px`);
+}
+
 // Native focus may leave a control partly visible; reserve the same clearance as selection.
 function revealControl(strip: HTMLElement, control: HTMLElement) {
   const outer = strip.getBoundingClientRect();
@@ -64,6 +73,9 @@ export function ScrollStrip({
     strip.classList.toggle('scroll-strip-cued', strip.scrollWidth > strip.clientWidth + 1);
     startCue.current.hidden = strip.scrollLeft <= 1;
     endCue.current.hidden = strip.scrollWidth - strip.clientWidth - strip.scrollLeft <= 1;
+    const frame = strip.getBoundingClientRect();
+    setCueOverlap(startCue.current, frame.left);
+    setCueOverlap(endCue.current, document.documentElement.clientWidth - frame.right);
   };
   const reveal = () => {
     const strip = ref.current;
