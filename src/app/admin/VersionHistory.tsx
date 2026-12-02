@@ -24,6 +24,11 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
   const [error, setError] = useState('');
   const [review, setReview] = useState<DryRun | null>(null);
   const [busy, setBusy] = useState(false);
+  // People read a version by its date and message; the commit ID is only the API's handle for it.
+  function versionName(version: string) {
+    const entry = data?.versions.find(item => item.version === version);
+    return entry ? `${whenLabel(entry.at)} · ${entry.message}` : version.slice(0, 7);
+  }
   function clearComparison() {
     setDiff(null);
     setReview(null);
@@ -47,7 +52,7 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
     try {
       setReview(await adminApi.dryRun({ rollbackTo: selected }));
     } catch (problem) {
-      setError(`Review rollback to ${selected}: ${problemText(problem)}`);
+      setError(`Review rollback to ${versionName(selected)}: ${problemText(problem)}`);
     } finally {
       setBusy(false);
     }
@@ -62,7 +67,7 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
       reload();
     } catch (problem) {
       setReview(null);
-      setError(`Roll back ${selected}: ${problemText(problem)}`);
+      setError(`Roll back ${versionName(selected)}: ${problemText(problem)}`);
     } finally {
       setBusy(false);
     }
@@ -99,7 +104,17 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
         Show diff
       </button>
       {diff?.map(file => (
-        <DiffView key={file.file} filename={file.file} before={file.before} after={file.after} beforeLabel={against || 'Previous version'} afterLabel={selected} label={file.file} />
+        <DiffView
+          key={file.file}
+          filename={file.file}
+          before={file.before}
+          after={file.after}
+          newFile={!against && file.before === ''}
+          beforeExists={file.before !== ''}
+          beforeLabel={against ? versionName(against) : file.before === '' ? 'Not present before this version' : 'Previous version'}
+          afterLabel={versionName(selected)}
+          label={file.file}
+        />
       ))}
       <button disabled={!selected || busy || !diff} onClick={previewRollback}>
         Roll back
@@ -115,7 +130,7 @@ export function VersionHistory({ area = '', backLabel, onBack }: PaneProps & { a
             </button>
           }
         >
-          <p>Restoring version {selected} creates a new commit. Review who gains or loses access, then confirm.</p>
+          <p>Restoring {versionName(selected)} creates a new commit. Review who gains or loses access, then confirm.</p>
           <DryRunResult result={review} />
         </AdminConfirmation>
       )}
