@@ -25,7 +25,8 @@
   Graph 597 px, Neighborhood 517 px (205 px above the open inspector); a lineage stage 512 px while the "Lineage
   around" line shows and 550 px without it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping.
   Toolbars stay 44 px and cards keep main's fitted size. A strip of page outside the canvas is always on screen to swipe, and a tapped card brings the details
-  heading into view; `test:responsive` checks both at 390 × 844 with touch. Full screen and Back are compared
+  heading into view; `test:responsive` checks both at 390 × 844 with touch. A table's Lineage tab opens with its
+  whole stage in view, so its centre and direct neighbours show without a scroll; `test:lineage` checks it at 390 × 844. Full screen and Back are compared
   stage by stage with main in the journey. This replaces the earlier rule that shortened a stage to fit the
   screen. Integrator, 1 Dec.
 

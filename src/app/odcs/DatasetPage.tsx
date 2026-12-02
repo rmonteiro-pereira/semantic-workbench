@@ -38,6 +38,8 @@ type Version = Commit & { source: string; data: any };
 
 type Tab = 'Lineage' | 'Relationships' | 'Data Quality' | 'Properties' | 'History';
 const TABS: Tab[] = ['Lineage', 'Relationships', 'Data Quality', 'Properties', 'History'];
+// The phone breakpoint of odcs.css, where the table's lineage stage keeps main's height and the panel scrolls.
+const PHONE_LAYOUT = '(max-width: 760px)';
 type Props = {
   doc: Doc;
   data: any;
@@ -237,6 +239,13 @@ function LineageTab({
   const host = useRef<HTMLDivElement | null>(null);
   const fullscreen = useFullscreen(host);
   const card = graph.cards.get(id);
+  // On a phone the touch-size bars push the stage below the fold, so the table's lineage opens with its whole
+  // stage in view: the centre card and its direct neighbours show without a scroll.
+  useEffect(() => {
+    if (!card || !matchMedia(PHONE_LAYOUT).matches) return;
+    const frame = requestAnimationFrame(() => host.current?.querySelector('.lineage-stage')?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(frame);
+  }, [id, card]);
   const rows = useMemo(
     () =>
       (card?.columns ?? []).map(col => {

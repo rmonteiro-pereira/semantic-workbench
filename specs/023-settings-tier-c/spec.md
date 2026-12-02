@@ -67,7 +67,8 @@ finding 4 counted Admin too.
   it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping), and the workspace column
   scrolls instead. Toolbars stay 44 px and cards
   keep main's fitted size. Every canvas stays shorter than an 844 px screen, so a strip of page outside
-  it is always there to swipe, and a tapped card's details heading is on screen.
+  it is always there to swipe, and a tapped card's details heading is on screen. A table's Lineage tab opens
+  with its whole stage in view, so the centre card and its direct neighbours show without a scroll.
 - **Hit area, not always a bigger box**: a checkbox or radio gets its 44 px through its label row; an
   icon button through its padding. Text size does not change.
 - **Toolbar selects** (graph and lineage toolbars) use the same Select in its compact form: same face,
