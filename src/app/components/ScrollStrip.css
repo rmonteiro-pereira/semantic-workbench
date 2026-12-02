@@ -26,23 +26,27 @@
   left: anchor(right);
 }
 /* On touch a cue is a 44 px target. It grows outward, away from its strip, with its chevron kept beside the strip
-   where it always sits, so the strip and its reserved margins look and measure as before. */
+   where it always sits, so the strip and its reserved margins look and measure as before. Where the screen edge
+   leaves less than 44 px beside the strip, the cue stops at the edge and covers that much of the strip's own edge
+   instead, so the whole target stays on screen. */
 @media (max-width: 760px), (pointer: coarse) {
   .scroll-cue {
+    --scroll-cue-target: max(var(--scroll-cue-width), var(--touch-target, 0px));
     --scroll-cue-glyph-gap: calc((var(--scroll-cue-width) - 16px) / 2);
-    width: max(var(--scroll-cue-width), var(--touch-target, 0px));
+    width: var(--scroll-cue-target);
   }
   .scroll-cue-start {
+    right: auto;
+    left: max(0px, calc(anchor(left) - var(--scroll-cue-target)));
     justify-content: flex-end;
     padding-inline-end: var(--scroll-cue-glyph-gap);
   }
   .scroll-cue-end {
+    left: auto;
+    right: max(0px, calc(anchor(right) - var(--scroll-cue-target)));
     justify-content: flex-start;
     padding-inline-start: var(--scroll-cue-glyph-gap);
   }
-}
-.scroll-cue:hover {
-  color: var(--color-accent-hover);
 }
 
 /* A cue explains hidden tabs; a clipped fragment adds no readable information. The tab is faded out rather than

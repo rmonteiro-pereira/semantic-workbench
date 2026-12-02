@@ -2,7 +2,7 @@
 import { useEffect, type RefObject } from 'react';
 import { PHONE_LAYOUT } from '../components/phone-layout';
 
-// Whether part of an element shows on the screen; a stage the reader has scrolled away from is left alone.
+// Whether part of an element shows on the screen.
 function partlyOnScreen(element: Element) {
   const box = element.getBoundingClientRect();
   return box.bottom > 0 && box.top < innerHeight;
@@ -19,9 +19,16 @@ export function useStageInView(view: RefObject<HTMLElement | null>) {
     const element = view.current;
     if (!element) return;
     const phone = matchMedia(PHONE_LAYOUT);
+    // A stage the reader scrolled away from is left alone. Only a scroll can take it away: a bar that grows pushes
+    // the stage down without a scroll event, and the stage is then brought back.
+    let scrolledAway = false;
+    const noteScroll = () => {
+      const stage = element.querySelector('.lineage-stage');
+      scrolledAway = !!stage && !partlyOnScreen(stage);
+    };
     const revealStage = () => {
       const stage = element.querySelector('.lineage-stage');
-      if (stage && partlyOnScreen(stage)) stage.scrollIntoView({ block: 'nearest' });
+      if (stage && !scrolledAway) stage.scrollIntoView({ block: 'nearest' });
     };
     const observer = new ResizeObserver(revealStage);
     const follow = () => {
@@ -32,8 +39,11 @@ export function useStageInView(view: RefObject<HTMLElement | null>) {
     };
     follow();
     phone.addEventListener('change', follow);
+    // Scroll events do not bubble, so the capture phase hears the page and every panel that scrolls.
+    document.addEventListener('scroll', noteScroll, { capture: true, passive: true });
     return () => {
       phone.removeEventListener('change', follow);
+      document.removeEventListener('scroll', noteScroll, { capture: true });
       observer.disconnect();
     };
   }, [view]);

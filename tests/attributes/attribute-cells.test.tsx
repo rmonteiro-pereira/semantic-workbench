@@ -29,7 +29,11 @@ test('an inherited attribute names the concept that declares it and links to it 
 
 test('the branch control comes before Remove, so the destructive action is last', () => {
   const html = attributes({ branchControlFor: () => <button type="button">Start a branch for this item</button> });
-  expect(html.indexOf('Start a branch for this item')).toBeLessThan(html.indexOf('aria-label="Remove email"'));
+  const branch = html.indexOf('Start a branch for this item');
+  const remove = html.indexOf('aria-label="Remove email"');
+  expect(branch).toBeGreaterThan(-1);
+  expect(remove).toBeGreaterThan(-1);
+  expect(branch).toBeLessThan(remove);
 });
 
 test('the styles hold no ellipsis, line clamp or fixed label width', () => {

@@ -35,6 +35,11 @@ export async function touchTargetProblems(page: Page, within = 'body'): Promise<
   return page.evaluate(
     ({ root, selector, floor }) => {
       const scope = document.querySelector(root) ?? document.body;
+      const visiblePart = (box: DOMRect) => {
+        const left = Math.max(box.left, 0);
+        const top = Math.max(box.top, 0);
+        return new DOMRect(left, top, Math.max(0, Math.min(box.right, innerWidth) - left), Math.max(0, Math.min(box.bottom, innerHeight) - top));
+      };
       const problems: string[] = [];
       const describe = (element: Element) => {
         const name = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
@@ -49,7 +54,9 @@ export async function touchTargetProblems(page: Page, within = 'body'): Promise<
         const inSentence = element.tagName === 'A' && element.parentElement && getComputedStyle(element).display === 'inline';
         if (inSentence) continue;
         const label = element.closest('label');
-        const box = label ? label.getBoundingClientRect() : own;
+        // A strip's chevron sits at the screen edge, so only its part on the screen counts.
+        const onScreen = element.matches('.scroll-cue');
+        const box = label ? label.getBoundingClientRect() : onScreen ? visiblePart(own) : own;
         if (box.width + 0.5 < floor || box.height + 0.5 < floor) {
           problems.push(`${describe(element)} is ${Math.round(box.width)} × ${Math.round(box.height)} px`);
         }

@@ -25,10 +25,18 @@ function useMoreBelow(body: React.RefObject<HTMLDivElement | null>) {
       element.dataset.moreBelow = String(element.scrollHeight - element.clientHeight - element.scrollTop > 1);
     };
     mark();
+    // A field that grows, or a message written into the body, makes the content taller without changing the body's
+    // own box, so the body's children are watched too.
     const resize = new ResizeObserver(mark);
-    resize.observe(element);
-    // A message written into the body makes it taller without changing the body's own box.
-    const content = new MutationObserver(mark);
+    const observeBox = () => {
+      resize.observe(element);
+      for (const child of element.children) resize.observe(child);
+    };
+    observeBox();
+    const content = new MutationObserver(() => {
+      observeBox();
+      mark();
+    });
     content.observe(element, { childList: true, subtree: true, characterData: true });
     element.addEventListener('scroll', mark, { passive: true });
     return () => {
