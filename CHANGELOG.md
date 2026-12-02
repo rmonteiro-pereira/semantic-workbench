@@ -113,6 +113,14 @@ not configure a production deployment.
 
 ### Changed
 
+- Every dropdown uses one Select with the app's field frame, the browser's own text face and size, and a
+  written-out value when the chosen one is too long to show. Trash, mesh imports and attributes share one
+  list: a table on wide screens, labelled cards on a phone, actions as named buttons with destructive
+  actions last and outlined in red. Standalone actions are plain secondary buttons; a confirmation dialog
+  keeps the filled red button.
+- On a phone or with a coarse pointer, buttons, selects, tabs, fields and menu items are at least 44 px.
+  Graph and lineage canvases keep the drawing height they had, and the page scrolls to reach what is below.
+
 - Push and Sync now refuse any `work/` or `proposal/` branch, in local and server mode. Work in progress stays in
   the workbench: publish it, then use Push default. A commit with push requested keeps the commit and reports
   that the push was refused.
@@ -169,6 +177,9 @@ and protect release tags. Existing tags inside published history remain usable a
 - Bundle DM Sans and Manrope under the SIL Open Font License so the workspace typography works offline; add sans-serif fallbacks to display headings and controls.
 
 ### Fixed
+
+- On a phone, leaving full screen brings the graph canvas back into view, a dialog's save error stays in
+  sight above the footer, and a tab hidden at a strip's edge can no longer be opened by a tap on it.
 
 - Older item-address aliases resume after deletion when the current locator is explicitly reconciled.
 

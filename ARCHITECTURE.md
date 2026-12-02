@@ -520,7 +520,9 @@ the bundle outside the source trees.
   `SelectField.tsx` (a native select in the app's look that writes out a chosen value too long to show),
   and `RecordList.tsx` with `RowActions` (records as a table on wide screens and labelled cards on a
   phone, each record's actions as named buttons, destructive last). The component owns the layout
-  in `record-list.css`. `src/app/theme/` owns runtime
+  in `record-list.css`. `phone-layout.ts` holds the phone breakpoint that canvas code shares with the
+  stylesheets. A new screen uses `SelectField`, `RecordList` and the button kinds in `docs/theme.md`
+  rather than drawing its own, including the search, glossary, quality and inbox screens still to come. `src/app/theme/` owns runtime
   palettes and browser preference. The root of `src/` holds only the three runtime areas,
   `src/generated/` and browser type declarations.
 - `src/app/auth/` consumes server-reported identity and capabilities. `src/app/admin/` is the browser

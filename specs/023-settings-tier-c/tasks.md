@@ -91,7 +91,7 @@ targeted test green and the formatter applied. No task edits an existing test on
   light and dark, every state stage. Proof: manifest with hashes and counts per version.
 - [x] T018 Visual review of changed pairs only, by Claude Sonnet subagents; fix or revert every regression; recapture the affected
   screens. Proof: zero unaccepted regressions, with the review page path.
-- [ ] T019 `docs/theme.md`, `ARCHITECTURE.md` and `CHANGELOG.md` name the shared Select, RecordList and
+- [x] T019 `docs/theme.md`, `ARCHITECTURE.md` and `CHANGELOG.md` name the shared Select, RecordList and
   RowActions, the button kinds, the touch token and the note for 022's new screens. Proof: docs-sync check.
 - [ ] T020 Architecture review and Astra code review, at most three rounds. Proof: review files and
   verdicts.
