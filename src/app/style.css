@@ -1759,7 +1759,8 @@ dialog.validation-backdrop:not([open]) {
   z-index: 2;
   background: var(--color-surface);
   margin-top: 0;
-  padding: 16px 0 10px;
+  --section-label-top: 16px;
+  padding: var(--section-label-top) 0 10px;
   gap: 12px;
 }
 .inspector-close {
@@ -1768,11 +1769,16 @@ dialog.validation-backdrop:not([open]) {
 }
 /* The section labels of the details stick at the top and stack as the details scroll, so each must be as tall as
    the one under it. On touch the close button keeps its 44 px hit area but takes only the 18 px of label height
-   its glyph took on main, so the Definition details label does not show through under the labels over it. The
-   extra height hangs below the label, over the details it covers, so nothing above it cuts the button. */
+   its glyph took on main, so the Definition details label does not show through under the labels over it.
+   The extra height first fills the label's own top padding, so the button starts at the label's top edge and
+   nothing above cuts it, and its glyph stays inside the label, where the labels stacked over it cover it.
+   Only the rest hangs below the label. */
 .inspector .section-label > .inspector-close {
+  --close-extra: calc(max(18px, var(--touch-target, 0px)) - 18px);
+  --close-above: min(var(--section-label-top), var(--close-extra));
   align-self: flex-start;
-  margin-block-end: calc(18px - max(18px, var(--touch-target, 0px)));
+  margin-block-start: calc(-1 * var(--close-above));
+  margin-block-end: calc(var(--close-above) - var(--close-extra));
 }
 /* A stuck label sits at the very top of the scrolling details, so a ring drawn outside the button would be cut
    there. The ring is drawn just inside the button's edge instead. */
@@ -2490,7 +2496,8 @@ main > .status {
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  padding: 0 var(--dialog-padding) 16px;
+  --dialog-body-end: 16px;
+  padding: 0 var(--dialog-padding) var(--dialog-body-end);
 }
 .workbench-dialog > .dialog-footer {
   flex: none;
@@ -2574,7 +2581,9 @@ main > .status {
    the touch-size fields push it below the footer. Where it fits, it sits where it always did. */
 .workbench-dialog.has-footer > .dialog-body > .dialog-error {
   position: sticky;
-  bottom: 0;
+  /* Sticking is measured inside the body's bottom padding, so the error is moved down by that padding
+     to sit on the footer with nothing showing below it. */
+  bottom: calc(-1 * var(--dialog-body-end));
   z-index: 1;
   background: var(--color-surface);
 }
@@ -2586,6 +2595,7 @@ main > .status {
 @container scroll-state(scrollable: bottom) {
   .workbench-dialog.has-footer > .dialog-body > .dialog-error {
     margin-inline: calc(-1 * var(--dialog-padding));
+    margin-block-end: 0;
     padding: 8px var(--dialog-padding);
     border-top: 1px solid var(--color-border);
   }
@@ -3266,7 +3276,8 @@ main > .status {
     min-height: 64px;
   }
   .inspector .section-label {
-    padding: 10px 0 4px;
+    --section-label-top: 10px;
+    padding: var(--section-label-top) 0 4px;
   }
   .hint {
     margin: 12px 0;

@@ -360,6 +360,22 @@ async function scrollPageOutsideCanvas(page: Page) {
 
 // At 390 px with touch the taller toolbars no longer take the graph's room: the column scrolls, a strip of
 // page outside the canvas is always on screen to swipe, and a tapped card's details heading comes into view.
+// The details close button keeps a 44 px hit area on touch, starts at its label's top edge so a stuck label does
+// not cut it, and keeps its glyph inside the label so the labels stacked over it cover it.
+async function closeButtonFitsItsLabel(page: Page) {
+  return page.locator('.inspector .section-label > .inspector-close').evaluate(button => {
+    const label = button.parentElement!.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    const glyph = document.createRange();
+    glyph.selectNodeContents(button);
+    const glyphBox = glyph.getBoundingClientRect();
+    return {
+      hitHeight: box.height,
+      startsInLabel: box.top >= label.top - 0.5,
+      glyphInLabel: glyphBox.top >= label.top - 0.5 && glyphBox.bottom <= label.bottom + 0.5,
+    };
+  });
+}
 async function checkPhoneCanvasRoom() {
   const page = await openPage(390, 844, true);
   await check('390×844 touch: Graph and Neighborhood keep their drawing room, and details stay reachable', async () => {
@@ -380,6 +396,9 @@ async function checkPhoneCanvasRoom() {
       if (tabName === 'Graph') await showEveryEntity(page);
       await tapUncoveredCard(page, tabName === 'Graph' ? '.react-flow__node-entity' : '.react-flow__node:not([data-id="ontology/40"])');
       await expect(page.locator('.inspector h2')).toBeInViewport();
+      const close = await closeButtonFitsItsLabel(page);
+      expect(close.hitHeight).toBeGreaterThanOrEqual(44);
+      expect(close).toMatchObject({ startsInLabel: true, glyphInLabel: true });
       expect(await pageStripOutsideCanvas(page)).toBeGreaterThanOrEqual(44);
       await scrollPageOutsideCanvas(page);
       expect(await pageStripOutsideCanvas(page)).toBeGreaterThanOrEqual(44);
