@@ -1,8 +1,6 @@
 /** Keeps a lineage stage wholly in view on a phone, in a page and in full screen. */
 import { useEffect, type RefObject } from 'react';
-
-// The phone breakpoint of style.css and odcs.css, where a lineage stage keeps main's height and its page scrolls.
-const PHONE_LAYOUT = '(max-width: 760px)';
+import { PHONE_LAYOUT } from '../components/phone-layout';
 
 /**
  * The touch-size bars above a lineage stage push it below the bottom of the screen and change height as the

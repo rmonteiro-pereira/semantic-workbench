@@ -376,9 +376,16 @@ async function closeButtonFitsItsLabel(page: Page) {
     };
   });
 }
+// After full screen ends the whole canvas row is back on the phone's screen, as main's never left it.
+async function canvasRowOnScreen(page: Page) {
+  return page.locator('.canvas-row').evaluate(row => {
+    const box = row.getBoundingClientRect();
+    return box.top >= -0.5 && box.bottom <= innerHeight + 0.5;
+  });
+}
 async function checkPhoneCanvasRoom() {
   const page = await openPage(390, 844, true);
-  await check('390×844 touch: Graph and Neighborhood keep their drawing room, and details stay reachable', async () => {
+  await check('390×844 touch: Graph and Neighborhood keep their drawing room, details stay reachable, and leaving full screen shows the canvas again', async () => {
     for (const tabName of ['Graph', 'Neighborhood']) {
       await page.locator('.tabs').getByRole('button', { name: tabName, exact: true }).click();
       if (tabName === 'Neighborhood') {
@@ -404,6 +411,10 @@ async function checkPhoneCanvasRoom() {
       expect(await pageStripOutsideCanvas(page)).toBeGreaterThanOrEqual(44);
       await expect(page.locator('.inspector h2')).toBeInViewport();
       await page.getByRole('button', { name: 'Close details', exact: true }).click();
+      await page.locator('.shell > main').evaluate(element => element.scrollTo(0, 0));
+      await page.getByRole('button', { name: 'Enter full screen' }).click();
+      await page.getByRole('button', { name: 'Exit full screen' }).click();
+      await expect.poll(() => canvasRowOnScreen(page), { message: `${tabName}: the canvas row is back on screen after full screen` }).toBe(true);
       await page.locator('.shell > main').evaluate(element => element.scrollTo(0, 0));
     }
   });

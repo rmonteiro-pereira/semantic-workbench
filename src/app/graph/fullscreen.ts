@@ -1,5 +1,6 @@
 /** Manages native or window-filling graph views and restores the entry viewport on exit. */
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { PHONE_LAYOUT } from '../components/phone-layout';
 // Full screen for Graph and Neighborhood: the canvas row (graph plus inspector) fills the screen
 // through the Fullscreen API, or the browser window when the API is refused or missing. Escape or
 // the exit control leaves it, and the view (pan and zoom) at entry is put back.
@@ -116,4 +117,29 @@ export function useViewRestore(active: boolean, getViewport: () => Viewport | un
   }, [active]);
   // True while an automatic refit should not run (right after leaving full screen).
   return useCallback(() => performance.now() < holdUntil.current, []);
+}
+// How long after leaving full screen the page is checked once more, once the restored view has settled.
+const SETTLED_AFTER_EXIT_MS = 300;
+
+/**
+ * On a phone the canvas row is taller than main's because of its touch-size bars, and the page scrolls to reach
+ * it. Full screen leaves the page where it was, which can put the bottom of the drawing past the bottom of the
+ * screen. When full screen ends, the page moves just enough to show the whole canvas row again.
+ */
+export function useCanvasBackInView(target: RefObject<HTMLElement | null>, active: boolean) {
+  const was = useRef(active);
+  useEffect(() => {
+    const leaving = was.current && !active;
+    was.current = active;
+    if (!leaving || !matchMedia(PHONE_LAYOUT).matches) return;
+    const reveal = () => target.current?.scrollIntoView({ block: 'nearest' });
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(reveal);
+    });
+    const timer = setTimeout(reveal, SETTLED_AFTER_EXIT_MS);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [active, target]);
 }

@@ -1,6 +1,6 @@
 /** Manages inspector focus, keyboard shortcuts, and canvas fullscreen behavior. */
 import React, { useEffect, useRef, useState } from 'react';
-import { useFullscreen } from '../../graph/fullscreen';
+import { useCanvasBackInView, useFullscreen } from '../../graph/fullscreen';
 import type { Entity, Relationship } from '../../../shared/core/model';
 import type { ValidatedModel } from '../types';
 
@@ -57,6 +57,7 @@ export function useInspector({ tab, entity, relationship, setSelected, setSelect
     };
   }, [pageDetails]);
   const fullscreen = useFullscreen(canvasRow, graphView && !!model);
+  useCanvasBackInView(canvasRow, fullscreen.active);
   const toggleFull = useRef(() => {});
   toggleFull.current = fullscreen.toggle;
   useEffect(() => {
