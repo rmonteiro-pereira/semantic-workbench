@@ -246,3 +246,10 @@ words. The header grows with its title and keeps the adjacent actions visible. U
 `BreakableName` component for these natural break opportunities; never split a word to fit.
 Names must remain readable in full at phone, tablet and desktop widths. Text and buttons must
 not clip: wrap, grow or stack their containers instead of using ellipsis or line clamps.
+
+Project display names remain visible in full in the Projects tree, header metadata, headings and
+lists. Project destination pickers use the shared menu so both the selected name and the choices
+can wrap; native single-line selects cannot show a long project name in full. Tree rows grow to
+show complete file and project names while keeping their action controls alongside them.
+Picker triggers and options use `--size-touch-target` for their minimum height. The shared menu
+accepts `popupClassName` so project options can keep that target without restyling other menus.

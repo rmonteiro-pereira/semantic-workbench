@@ -28,7 +28,9 @@ export function HeaderTitle({ fileName, tooltip, projectName, kind, showMeta, sa
       </h1>
       {hasFile && showMeta && (
         <div className="header-meta">
-          <span className="header-meta-text">{projectName}</span>
+          <span className="header-meta-text">
+            <BreakableName name={projectName} />
+          </span>
           <span aria-hidden="true">·</span>
           <span className="header-meta-text">{kind}</span>
           <span aria-hidden="true">·</span>

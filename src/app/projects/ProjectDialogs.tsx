@@ -1,4 +1,5 @@
 /** Provides project renaming, file moving and import-conflict dialogs. */
+import { ProjectPicker } from './ProjectPicker';
 import React, { useState } from 'react';
 import { Modal } from './Modal';
 import { api, type ProjectInfo } from './api';
@@ -99,13 +100,7 @@ export function MoveDialog({
         >
           <label>
             Target project
-            <select autoFocus value={target} onChange={e => setTarget(e.target.value)}>
-              {others.map(other => (
-                <option key={other.slug} value={other.slug}>
-                  {other.name}
-                </option>
-              ))}
-            </select>
+            <ProjectPicker label="Target project" projects={others} value={target} onChange={setTarget} />
           </label>
           <label className="compact-field">
             Path in that project (folder and file name)

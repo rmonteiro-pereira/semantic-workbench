@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { FolderInput, Upload } from 'lucide-react';
 import { Modal } from './Modal';
+import { ProjectPicker } from './ProjectPicker';
 import type { ProjectInfo } from './api';
 // A batch creates one project named after its definition, or joins an existing project. Filename
 // conflicts and source repairs are handled in subsequent dialogs.
@@ -63,13 +64,7 @@ export function ImportDialog({
         {target === 'existing' && (
           <label className="import-project">
             <FolderInput size={14} />
-            <select aria-label="Project" value={project} onChange={e => setProject(e.target.value)}>
-              {projects.map(project => (
-                <option key={project.slug} value={project.slug}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
+            <ProjectPicker projects={projects} value={project} onChange={setProject} />
           </label>
         )}
       </fieldset>

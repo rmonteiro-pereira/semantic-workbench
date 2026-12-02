@@ -254,7 +254,7 @@ try {
     await (await addProjectItem(page, 'Import files')).click();
     const dialog = page.getByRole('dialog', { name: 'Import' });
     await dialog.getByRole('radio', { name: /An existing project/ }).check();
-    await expect(dialog.getByRole('combobox', { name: 'Project' })).toHaveValue(beta.slug);
+    await expect(dialog.getByRole('button', { name: 'Project', exact: true })).toHaveText(beta.name);
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     // Deleting the open file opens the next file of Beta, not a file of the first project.
     await api.ws.deleteFile(beta.slug, 'one.yaml', LOCAL_READER);
