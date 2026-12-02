@@ -1768,9 +1768,11 @@ dialog.validation-backdrop:not([open]) {
 }
 /* The section labels of the details stick at the top and stack as the details scroll, so each must be as tall as
    the one under it. On touch the close button keeps its 44 px hit area but takes only the 18 px of label height
-   its glyph took on main, so the Definition details label does not show through under the labels over it. */
+   its glyph took on main, so the Definition details label does not show through under the labels over it. The
+   extra height hangs below the label, over the details it covers, so nothing above it cuts the button. */
 .inspector .section-label > .inspector-close {
-  margin-block: calc((18px - max(18px, var(--touch-target, 0px))) / 2);
+  align-self: flex-start;
+  margin-block-end: calc(18px - max(18px, var(--touch-target, 0px)));
 }
 /* The 44 px toolbars of a phone take height that main gave to the graph, which shrank the fitted cards.
    Each canvas keeps the drawing room main had at 390 px, and the workspace column scrolls instead.
