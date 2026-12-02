@@ -383,6 +383,37 @@ async function canvasRowOnScreen(page: Page) {
     return box.top >= -0.5 && box.bottom <= innerHeight + 0.5;
   });
 }
+// A tab hidden at the strip edge has no hit area, so a tap there opens nothing; keyboard focus still reaches it
+// and scrolls it into view, as on main.
+async function hiddenTabTakesNoTapButTakesFocus(page: Page, strip: Locator) {
+  const selectedBefore = await strip.locator('.selected').textContent();
+  const tapPoint = await strip.evaluate(element => {
+    const frame = element.getBoundingClientRect();
+    const tabs = [...element.querySelectorAll<HTMLElement>(':scope > button')];
+    const index = tabs.findIndex(tab => {
+      const box = tab.getBoundingClientRect();
+      return tab.dataset.scrollClipped === 'true' && box.left < frame.right - 4 && box.right > frame.left + 4;
+    });
+    if (index < 0) return null;
+    const box = tabs[index]!.getBoundingClientRect();
+    const left = Math.max(box.left, frame.left);
+    const right = Math.min(box.right, frame.right);
+    return { x: (left + right) / 2, y: box.top + box.height / 2, index };
+  });
+  expect(tapPoint, 'a tab is cut at the strip edge').not.toBeNull();
+  await page.mouse.click(tapPoint!.x, tapPoint!.y);
+  await expect(strip.locator('.selected')).toHaveText(selectedBefore ?? '');
+  const hidden = strip.locator(':scope > button').nth(tapPoint!.index);
+  const fromBefore = tapPoint!.index > 0;
+  await strip
+    .locator(':scope > button')
+    .nth(fromBefore ? tapPoint!.index - 1 : tapPoint!.index + 1)
+    .focus();
+  await page.keyboard.press(fromBefore ? 'Tab' : 'Shift+Tab');
+  await expect(hidden).toBeFocused();
+  await expect(hidden).toHaveCSS('opacity', '1');
+  await expect.poll(() => hidden.evaluate(tab => tab.dataset.scrollClipped)).toBe('false');
+}
 async function checkPhoneCanvasRoom() {
   const page = await openPage(390, 844, true);
   await check('390×844 touch: Graph and Neighborhood keep their drawing room, details stay reachable, and leaving full screen shows the canvas again', async () => {
@@ -1424,6 +1455,7 @@ try {
     await others.evaluateAll(elements => elements.forEach(element => (element.style.paddingInline = '48px')));
     await expect.poll(() => strip.evaluate(element => element.clientWidth)).toBe(widthBefore);
     await expect.poll(() => tabStripProblems(sweep)).toEqual([]);
+    await hiddenTabTakesNoTapButTakesFocus(sweep, strip);
     await others.evaluateAll(elements => elements.forEach(element => element.style.removeProperty('padding-inline')));
     await expect.poll(() => tabStripProblems(sweep)).toEqual([]);
     await sweep.setViewportSize({ width: 1440, height: 900 });
