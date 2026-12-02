@@ -313,6 +313,8 @@ try {
     await graph().getByRole('button', { name: 'Full screen' }).click();
     await page.waitForTimeout(400);
     await expectStageWhollyOnScreen([637, 695]);
+    // The stage is in view without the user scrolling inside full screen, and the way out stays on screen.
+    await expect(graph().getByRole('button', { name: 'Exit full screen' })).toBeInViewport({ ratio: 1 });
     await graph().getByRole('button', { name: 'Exit full screen' }).click();
     await page.waitForTimeout(400);
     await expectStageWhollyOnScreen([350, 388]);
