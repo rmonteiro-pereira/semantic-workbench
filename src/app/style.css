@@ -1774,6 +1774,11 @@ dialog.validation-backdrop:not([open]) {
   align-self: flex-start;
   margin-block-end: calc(18px - max(18px, var(--touch-target, 0px)));
 }
+/* A stuck label sits at the very top of the scrolling details, so a ring drawn outside the button would be cut
+   there. The ring is drawn just inside the button's edge instead. */
+.inspector .section-label > .inspector-close:focus-visible {
+  outline-offset: -2px;
+}
 /* The 44 px toolbars of a phone take height that main gave to the graph, which shrank the fitted cards.
    Each canvas keeps the drawing room main had at 390 px, and the workspace column scrolls instead.
    A graph row's minimum is main's drawing height plus the bars inside the row on this branch:
@@ -2572,6 +2577,18 @@ main > .status {
   bottom: 0;
   z-index: 1;
   background: var(--color-surface);
+}
+/* While the error is pinned, the fields above it scroll under it. A full-width strip with a top edge shows
+   that the error belongs to the dialog's foot and not to the field it covers. */
+.workbench-dialog.has-footer > .dialog-body {
+  container-type: scroll-state;
+}
+@container scroll-state(scrollable: bottom) {
+  .workbench-dialog.has-footer > .dialog-body > .dialog-error {
+    margin-inline: calc(-1 * var(--dialog-padding));
+    padding: 8px var(--dialog-padding);
+    border-top: 1px solid var(--color-border);
+  }
 }
 /* The outline identifies a destructive action before it opens a confirmation. */
 button.destructive:not(:disabled, [aria-disabled='true']) {
