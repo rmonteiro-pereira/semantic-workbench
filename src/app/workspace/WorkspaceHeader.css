@@ -28,9 +28,9 @@
   line-height: 1.35;
   font-weight: 600;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 /* With no file open the title is a prompt, not a name. */
 .workspace-title h1.no-file {

@@ -238,3 +238,11 @@ approved bundle and technical identities. `bun run test:brand` serves a test bun
 built server and checks logos, page title, favicon, authentication pages, accent propagation and
 sanitization of malicious SVG content. The server Git committer is a technical identity, not a
 brand label; configure it separately with `SW_COMMITTER_NAME` where needed.
+
+## Names and responsive layout
+
+File names in the workspace header wrap after dots, hyphens, underscores, slashes and between
+words. The header grows with its title and keeps the adjacent actions visible. Use the shared
+`BreakableName` component for these natural break opportunities; never split a word to fit.
+Names must remain readable in full at phone, tablet and desktop widths. Text and buttons must
+not clip: wrap, grow or stack their containers instead of using ellipsis or line clamps.
