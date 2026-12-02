@@ -724,3 +724,10 @@ Run focused mesh tests with `bun test tests/mesh`. The isolated browser journey 
 The development server compiled the 200-part, 20-import, 20 MB fixture in 4,383 ms
 (`bun test tests/mesh/compile-scale.test.ts`). The test checks the measured compile time
 and validates the generated bundle.
+
+The clipping browser check also seeds a 90-character dotted file name and a 70-character project
+name. It verifies full text, unclipped controls and absence of ellipsis or line clamps in both
+themes at phone, tablet and desktop widths. To capture those names in the header, Projects tree
+and import and file-move pickers against a running isolated frontend, use
+`bun scripts/name-wrap-capture.ts out/namewrap/captures <revision-label>`. Captures and their
+JSON manifest stay outside version control.

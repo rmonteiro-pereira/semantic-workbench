@@ -1339,10 +1339,9 @@ try {
     expect(found).toEqual([]);
   });
   await sweep.close();
-  // The sidebar resizes by pointer and keyboard within 220–520 px and remembers it; names wrap to
-  // two lines and keep their full text; Examples is a menu; one sidebar
-  // toggle on desktop, the drawer's close button only below 1100 px.
-  await check('sidebar: resize by pointer and keyboard (220–520, persisted), two-line names, Add project menu, one toggle', async () => {
+  // The sidebar remembers its width, and names grow without hiding text or crowding controls.
+  // Desktop has one sidebar toggle; the drawer has its own close button below 1100 px.
+  await check('sidebar: resize by pointer and keyboard (220–520, persisted), full names, Add project menu, one toggle', async () => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
     });
@@ -1389,7 +1388,7 @@ try {
     await page.reload();
     await expect(page.getByRole('separator', { name: 'Resize sidebar' })).toHaveAttribute('aria-valuenow', '488');
     expect(Math.round((await sidebar.boundingBox())!.width)).toBe(488);
-    // Narrowest width: names wrap to at most two lines and keep their full text; rows stay tidy.
+    // A tooltip cannot make a clipped name readable inside the narrowest sidebar.
     await page.getByRole('separator', { name: 'Resize sidebar' }).focus();
     await page.keyboard.press('Home');
     const clipped = await page.evaluate(() =>
@@ -1397,12 +1396,12 @@ try {
         const button = row.querySelector<HTMLElement>('.project-toggle,.document')!;
         const text = button.querySelector<HTMLElement>('span')!;
         const full = button.getAttribute('aria-label') ?? text.textContent ?? '';
-        const lines = Math.round(text.getBoundingClientRect().height / parseFloat(getComputedStyle(text).lineHeight || '16'));
+        const style = getComputedStyle(text);
         const cut = text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1;
         const problems: string[] = [];
-        if (lines > 2) problems.push(`${full}: ${lines} lines`);
-        if (cut && (button.getAttribute('title') ?? text.getAttribute('title')) !== full && !(button.getAttribute('title') ?? text.getAttribute('title') ?? '').includes(full))
-          problems.push(`${full}: cut without a title`);
+        if (cut) problems.push(`${full}: clipped name`);
+        if (style.webkitLineClamp !== 'none') problems.push(`${full}: line clamp`);
+        if (style.textOverflow === 'ellipsis') problems.push(`${full}: ellipsis`);
         return problems;
       }),
     );

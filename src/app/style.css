@@ -3297,7 +3297,7 @@ main > .status {
 .project-tree .project-toggle span {
   display: block;
   overflow: visible;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
   word-break: normal;
   white-space: normal;
   text-overflow: clip;

@@ -253,3 +253,6 @@ can wrap; native single-line selects cannot show a long project name in full. Tr
 show complete file and project names while keeping their action controls alongside them.
 Picker triggers and options use `--size-touch-target` for their minimum height. The shared menu
 accepts `popupClassName` so project options can keep that target without restyling other menus.
+
+Tree names can break a word as a last resort in a narrow sidebar; the header file name keeps
+its natural separator and word boundaries.
