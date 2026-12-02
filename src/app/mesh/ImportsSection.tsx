@@ -50,7 +50,7 @@ export function ImportsView({ state, canEdit, editing = false, onOpen, onEdit }:
       {state.value?.state === 'update-available' && <p role="status">Update available</p>}
       {/* While the editor is open, its own content says what is being added. */}
       {!imports.length && !editing && <p>No imports in this ontology.</p>}
-      {imports.length > 0 && <RecordList label="Imports" records={imports} columns={columns} recordKey={entry => entry.alias} actions={editAction} className="mesh-import-list" />}
+      {imports.length > 0 && <RecordList label="Imports" records={imports} columns={columns} recordKey={entry => entry.alias} actions={editAction} className="mesh-imports-records" />}
       {canEdit && (
         <button type="button" onClick={onOpen}>
           Add import

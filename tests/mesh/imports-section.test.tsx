@@ -21,7 +21,7 @@ test('the section reports unpublished declarations and includes their full names
   const html = renderToStaticMarkup(<ImportsView state={{ status: 'ready', value }} canEdit={false} onOpen={onOpen} />);
   expect(html).toContain(name);
   expect(html).toContain('Not published');
-  expect(html).toContain('mesh-import-list');
+  expect(html).toContain('mesh-imports-records');
 });
 
 test('the provider editor offers a wrapping option label and reports an empty provider list', () => {
