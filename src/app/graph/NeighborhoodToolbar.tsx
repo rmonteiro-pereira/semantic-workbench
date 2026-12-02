@@ -354,7 +354,7 @@ export function NeighborhoodLinks({ compact, counts, actionHistory, trail, walk,
         </CompactControls>
       )}
       {kpiFor.length > 0 && centerEntity && (
-        <button onClick={() => onOpenKpis?.(centerEntity.name)}>
+        <button className="neighborhood-metrics" onClick={() => onOpenKpis?.(centerEntity.name)}>
           <Gauge size={13} />
           {kpiFor.length} metric{kpiFor.length === 1 ? '' : 's'} for {centerEntity.name}
         </button>

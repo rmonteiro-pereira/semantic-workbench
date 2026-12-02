@@ -1766,6 +1766,12 @@ dialog.validation-backdrop:not([open]) {
   min-inline-size: max(28px, var(--touch-target));
   min-block-size: max(28px, var(--touch-target));
 }
+/* The section labels of the details stick at the top and stack as the details scroll, so each must be as tall as
+   the one under it. On touch the close button keeps its 44 px hit area but takes only the 18 px of label height
+   its glyph took on main, so the Definition details label does not show through under the labels over it. */
+.inspector .section-label > .inspector-close {
+  margin-block: calc((18px - max(18px, var(--touch-target, 0px))) / 2);
+}
 /* The 44 px toolbars of a phone take height that main gave to the graph, which shrank the fitted cards.
    Each canvas keeps the drawing room main had at 390 px, and the workspace column scrolls instead.
    A graph row's minimum is main's drawing height plus the bars inside the row on this branch:
@@ -1787,6 +1793,11 @@ dialog.validation-backdrop:not([open]) {
   }
   .canvas-row.has-inspector:not(.is-fullscreen, .window-fill):has(.neighborhood-graph) {
     min-height: 766px;
+  }
+  /* The centre's metrics button takes a row of its own; above the open inspector, which takes half the row, its
+     44 px height costs the drawing area 23 px more than main's 20 px row did. */
+  .canvas-row.has-inspector:not(.is-fullscreen, .window-fill):has(.neighborhood-graph .neighborhood-metrics) {
+    min-height: 812px;
   }
   .canvas-row:not(.is-fullscreen, .window-fill):has(> .canvas > :is(.lineage-view, .mapping-canvas)) {
     flex: none;
