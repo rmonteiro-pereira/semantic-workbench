@@ -12,6 +12,32 @@ export const DIALOG_OPENED_EVENT = 'workbench:dialog-opened';
 export const DIALOG_CLOSED_EVENT = 'workbench:dialog-closed';
 /** Selects the dialog's width preset. */
 export type ModalSize = 'narrow' | 'wide';
+
+/**
+ * Marks the scrolling body with data-more-below while part of its content lies below its bottom edge, so a save
+ * error pinned there can look like a strip at the dialog's foot only while it covers fields.
+ */
+function useMoreBelow(body: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const element = body.current;
+    if (!element) return;
+    const mark = () => {
+      element.dataset.moreBelow = String(element.scrollHeight - element.clientHeight - element.scrollTop > 1);
+    };
+    mark();
+    const resize = new ResizeObserver(mark);
+    resize.observe(element);
+    // A message written into the body makes it taller without changing the body's own box.
+    const content = new MutationObserver(mark);
+    content.observe(element, { childList: true, subtree: true, characterData: true });
+    element.addEventListener('scroll', mark, { passive: true });
+    return () => {
+      resize.disconnect();
+      content.disconnect();
+      element.removeEventListener('scroll', mark);
+    };
+  }, [body]);
+}
 /** Renders a modal with contained focus, a scrolling body and persistent actions. */
 export function Modal({
   title,
@@ -34,6 +60,8 @@ export function Modal({
   describedBy?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  useMoreBelow(body);
   const id = useRef('dialog-' + Math.random().toString(36).slice(2)).current;
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -88,7 +116,9 @@ export function Modal({
         <h2 id={id} title={title}>
           {title}
         </h2>
-        <div className="dialog-body">{children}</div>
+        <div ref={body} className="dialog-body">
+          {children}
+        </div>
         <footer className="dialog-footer">
           {footerNote && <p className="dialog-footer-note">{footerNote}</p>}
           {footer}
