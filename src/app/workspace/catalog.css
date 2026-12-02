@@ -57,10 +57,14 @@
   padding-bottom: 40px;
 }
 
-.catalog-details {
-  font-size: var(--text-small);
-  color: var(--color-accent-text);
-  text-decoration: underline;
+/* The whole card opens the entity, so the card itself shows that it responds instead of a link-styled
+   line that promised a separate page. */
+.catalog-card:has(> button:first-child:hover) {
+  border-color: var(--color-accent);
+}
+.catalog-card:has(> button:first-child:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
 }
 
 .catalog-area-filter {
@@ -95,9 +99,11 @@
   }
 }
 
+/* Each card is as tall as its own text: a long description wraps inside its card without
+   stretching the other cards of its row. */
 .catalog {
   align-content: start;
-  align-items: stretch;
+  align-items: start;
 }
 .catalog-card > button:first-child {
   display: flex;
@@ -120,7 +126,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  padding: 0 10px;
+  padding: 0 20px;
   min-width: 0;
 }
 .catalog-attributes {

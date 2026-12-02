@@ -103,7 +103,7 @@ export function CatalogView({ current, model, search, clearSearch, area, clearAr
         }
         return (
           <div className="catalog-card" key={entity.id}>
-            <button onClick={handleViewDetails}>
+            <button onClick={handleViewDetails} aria-label={`View details of ${entity.name}`}>
               <small>
                 {humanizeIdentifier(entity.kind)}
                 {(kpiBadges.get(entity.name)?.length ?? 0) > 0 && (
@@ -115,7 +115,6 @@ export function CatalogView({ current, model, search, clearSearch, area, clearAr
               </small>
               <EntityName name={entity.name} />
               <p title={entity.description || undefined}>{entity.description || 'No description yet'}</p>
-              <span className="catalog-details">View details</span>
             </button>
             {entity.id.startsWith('removed:') ? <ChangeMark change="removed" /> : <ItemChangeAnnotation document={current ?? null} item={entity} />}
             <CardMarks entity={entity} model={model} />

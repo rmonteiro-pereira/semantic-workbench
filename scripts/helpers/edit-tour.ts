@@ -209,14 +209,13 @@ export async function editContainmentProblems(page: Page, screenName: string): P
       if (pane && pane.scrollTop !== 0) problems.push('the metric detail is not at its top');
     }
     if (name === 'catalog') {
-      const cards = [...document.querySelectorAll('.catalog-card')].map(card => card.getBoundingClientRect());
-      const firstRow = cards.filter(card => Math.abs(card.top - cards[0].top) < 2);
-      const unequal = firstRow.some(card => Math.abs(card.height - firstRow[0].height) > 1);
-      if (unequal) problems.push('cards of one row differ in height');
-      for (const card of document.querySelectorAll('.catalog-card')) {
-        if (card.querySelector('.catalog-details')?.textContent !== 'View details') {
-          problems.push('a catalog card has no visible open action');
-        }
+      // Each card hugs its own text: no card keeps empty room left by a taller neighbor in its row.
+      for (const card of document.querySelectorAll<HTMLElement>('.catalog-card')) {
+        const children = [...card.children].filter(child => child.getBoundingClientRect().height > 0);
+        const contentBottom = Math.max(...children.map(child => child.getBoundingClientRect().bottom));
+        if (card.getBoundingClientRect().bottom - contentBottom > 24) problems.push('a catalog card is taller than its content');
+        const open = card.querySelector('button');
+        if (!open?.getAttribute('aria-label')?.startsWith('View details of ')) problems.push('a catalog card has no named open action');
       }
       for (const title of document.querySelectorAll<HTMLElement>('.catalog-card strong')) {
         if (title.scrollWidth > title.clientWidth + 1) {
