@@ -84,6 +84,7 @@ export function RolesAccessSection({ view }: { view: 'grants' | 'roles' }) {
           {data.grants.length > 0 && (
             <RecordList
               className="admin-table"
+              fitTo="window"
               label="Access grants"
               records={data.grants}
               recordKey={item => item.id}

@@ -68,6 +68,7 @@ export function UsersSection() {
       {data && data.length > 0 && (
         <RecordList
           className="admin-table"
+          fitTo="window"
           label="People and groups"
           records={data}
           recordKey={user => user.id}

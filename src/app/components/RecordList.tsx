@@ -20,6 +20,11 @@ type RecordListProps<Entry> = {
   actions?: (record: Entry) => ReactNode;
   /** A class for the list's frame, so a feature can size it to its page. */
   className?: string;
+  /**
+   * What decides when the records turn into labelled cards: the width of the list's own container (the default),
+   * or the width of the window, for a page whose list spans it.
+   */
+  fitTo?: 'container' | 'window';
 };
 
 /**
@@ -31,9 +36,10 @@ export function RowActions({ children, className }: { children: ReactNode; class
 }
 
 /** Lists records as a table on wide screens and labelled cards on a phone. */
-export function RecordList<Entry>({ label, records, columns, recordKey, rowClassName, actions, className }: RecordListProps<Entry>) {
+export function RecordList<Entry>({ label, records, columns, recordKey, rowClassName, actions, className, fitTo = 'container' }: RecordListProps<Entry>) {
+  const frame = ['record-list', fitTo === 'window' ? 'record-list-by-window' : '', className ?? ''].filter(Boolean).join(' ');
   return (
-    <div className={className ? `record-list ${className}` : 'record-list'}>
+    <div className={frame}>
       <table className="record-list-records" aria-label={label}>
         <thead>
           <tr>

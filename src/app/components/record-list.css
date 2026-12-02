@@ -1,26 +1,26 @@
-:where(.record-list:not(.admin-table)) {
+:where(.record-list:not(.record-list-by-window)) {
   min-width: 0;
   container: record-list / inline-size;
   overflow-x: auto;
   overflow-wrap: anywhere;
 }
-:where(.record-list:not(.admin-table) .record-list-records) {
+:where(.record-list:not(.record-list-by-window) .record-list-records) {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--text-small);
 }
-:where(.record-list:not(.admin-table) .record-list-records) :where(th, td) {
+:where(.record-list:not(.record-list-by-window) .record-list-records) :where(th, td) {
   padding: 8px 4px;
   text-align: start;
   vertical-align: top;
   border-bottom: 1px solid var(--color-border-subtle);
 }
-:where(.record-list:not(.admin-table) .record-list-records) :where(th) {
+:where(.record-list:not(.record-list-by-window) .record-list-records) :where(th) {
   font-weight: 600;
   color: var(--color-text-secondary);
   overflow-wrap: normal;
 }
-.record-list:not(.admin-table) .row-actions button {
+.record-list:not(.record-list-by-window) .row-actions button {
   max-inline-size: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -33,31 +33,32 @@
   align-items: center;
 }
 
-/* Each record becomes a card of labelled lines instead of a cramped row of columns. Admin decides by the
-   window width, as it always has; every other list decides by its own width, because many of them sit in
-   a side panel, a pane or a dialog that is narrow even on a wide screen. */
+/* Each record becomes a card of labelled lines instead of a cramped row of columns. A list made with
+   fitTo="window" (Admin's) decides by the window width, as Admin always has; every other list decides by its own
+   width, because many of them sit in a side panel, a pane or a dialog that is narrow even on a wide screen.
+   The @media block below and the @container block after it draw the same card, so they change together. */
 @media (max-width: 600px) {
-  .admin-table .record-list-records thead {
+  .record-list-by-window .record-list-records thead {
     display: none;
   }
-  .admin-table .record-list-records,
-  .admin-table .record-list-records tbody,
-  .admin-table .record-list-records tr,
-  .admin-table .record-list-records td {
+  .record-list-by-window .record-list-records,
+  .record-list-by-window .record-list-records tbody,
+  .record-list-by-window .record-list-records tr,
+  .record-list-by-window .record-list-records td {
     display: block;
     width: 100%;
   }
-  .admin-table .record-list-records tr {
+  .record-list-by-window .record-list-records tr {
     border: 1px solid var(--color-border-subtle);
     border-radius: 8px;
     padding: 6px 10px;
     margin-bottom: 8px;
   }
-  .admin-table .record-list-records tbody td {
+  .record-list-by-window .record-list-records tbody td {
     border: 0;
     padding: 4px 0;
   }
-  .admin-table .record-list-records td[data-label]::before {
+  .record-list-by-window .record-list-records td[data-label]::before {
     content: attr(data-label);
     display: block;
     font-size: var(--text-small);
@@ -100,7 +101,7 @@
     flex-wrap: nowrap;
     width: max-content;
   }
-  .record-list:not(.admin-table) .record-list-records td:last-child .row-actions button {
+  .record-list:not(.record-list-by-window) .record-list-records td:last-child .row-actions button {
     white-space: nowrap;
     overflow-wrap: normal;
   }
@@ -111,15 +112,15 @@
    The buttons are compact, and the middle columns keep a readable width, so the actions do not
    squeeze short values such as a role and its scope into narrow stacks. On a phone card they may wrap. */
 @media (min-width: 601px) {
-  .admin-table .record-list-records td:last-child .row-actions {
+  .record-list-by-window .record-list-records td:last-child .row-actions {
     flex-wrap: nowrap;
     gap: 4px;
     width: max-content;
   }
-  .admin-table .record-list-records td:last-child .row-actions button {
+  .record-list-by-window .record-list-records td:last-child .row-actions button {
     padding-inline: 8px;
   }
-  .admin-table .record-list-records td:not(:first-child, :last-child) {
+  .record-list-by-window .record-list-records td:not(:first-child, :last-child) {
     min-width: 7em;
   }
 }

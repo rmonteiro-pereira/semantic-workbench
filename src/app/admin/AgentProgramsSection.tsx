@@ -129,6 +129,7 @@ export function AgentProgramsSection() {
           {programs.length > 0 && (
             <RecordList
               className="admin-table"
+              fitTo="window"
               label="Agent programs"
               records={programs.map((program, index) => ({ program, index }))}
               recordKey={({ index }) => String(index)}

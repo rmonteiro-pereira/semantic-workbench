@@ -130,7 +130,7 @@ export function AuditSection() {
         </EmptyState>
       )}
       {data && data.entries.length > 0 && (
-        <RecordList className="admin-table" label="Access decisions" records={data.entries} columns={auditColumns} recordKey={(entry, index) => entry.requestId + index} />
+        <RecordList className="admin-table" fitTo="window" label="Access decisions" records={data.entries} columns={auditColumns} recordKey={(entry, index) => entry.requestId + index} />
       )}
       <div className="admin-actions">
         <button disabled={!previous.length} onClick={back}>

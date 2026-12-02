@@ -88,6 +88,7 @@ export function GitRemotesSection() {
       {data && (
         <RecordList
           className="admin-table"
+          fitTo="window"
           label="Project remotes"
           records={data}
           recordKey={project => project.slug}
