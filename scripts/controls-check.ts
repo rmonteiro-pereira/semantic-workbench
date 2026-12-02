@@ -1,4 +1,4 @@
-// Fails when a control on any screen of the capture tour is under 44 × 44 px at phone width, or when
+// Fails when a control on any screen of the capture tour, in light or dark, is under 44 × 44 px at phone width, or when
 // an area shows more than one primary button. Usage: bun scripts/controls-check.ts [REPORT_DIR]
 // With REPORT_DIR it also writes a per-screen count there and does not fail, for surveys.
 import { chromium } from '@playwright/test';
@@ -22,19 +22,24 @@ async function measureScreens(): Promise<ScreenResult[]> {
   const results: ScreenResult[] = [];
   try {
     for (const id of ['ubl', 'commerce', 'mall']) await api.ws.loadExample(id);
-    const page = await browser.newPage({ viewport: { width: PHONE[0], height: PHONE[1] } });
-    await routeApi(page, api);
-    await page.goto(appUrl());
-    await page.waitForTimeout(1200);
     const screens = captureScreens({ ontology: 'ubl.ontology.yaml', contract: 'commerce.odcs.yaml', metricsModel: 'mall.semantic.yaml', mapping: 'commerce.mapping.yaml' });
-    for (const screen of screens) {
-      try {
-        await showScreen(page, screen);
-        const within = screen.dialog ?? 'body';
-        results.push({ screen: screen.name, small: await touchTargetProblems(page, within), primaries: await primaryButtonProblems(page, within) });
-      } catch (error) {
-        results.push({ screen: screen.name, small: [], primaries: [], error: error instanceof Error ? error.message.split('\n')[0] : String(error) });
+    // The touch rule holds in both themes, so the tour runs once in each.
+    for (const theme of ['light', 'dark'] as const) {
+      const page = await browser.newPage({ viewport: { width: PHONE[0], height: PHONE[1] }, colorScheme: theme });
+      await routeApi(page, api);
+      await page.goto(appUrl());
+      await page.waitForTimeout(1200);
+      for (const screen of screens) {
+        const name = `${screen.name} (${theme})`;
+        try {
+          await showScreen(page, screen);
+          const within = screen.dialog ?? 'body';
+          results.push({ screen: name, small: await touchTargetProblems(page, within), primaries: await primaryButtonProblems(page, within) });
+        } catch (error) {
+          results.push({ screen: name, small: [], primaries: [], error: error instanceof Error ? error.message.split('\n')[0] : String(error) });
+        }
       }
+      await page.close();
     }
   } finally {
     await browser.close();

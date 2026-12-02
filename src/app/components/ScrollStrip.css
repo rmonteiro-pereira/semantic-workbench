@@ -25,6 +25,22 @@
 .scroll-cue-end {
   left: anchor(right);
 }
+/* On touch a cue is a 44 px target. It grows outward, away from its strip, with its chevron kept beside the strip
+   where it always sits, so the strip and its reserved margins look and measure as before. */
+@media (max-width: 760px), (pointer: coarse) {
+  .scroll-cue {
+    --scroll-cue-glyph-gap: calc((var(--scroll-cue-width) - 16px) / 2);
+    width: max(var(--scroll-cue-width), var(--touch-target, 0px));
+  }
+  .scroll-cue-start {
+    justify-content: flex-end;
+    padding-inline-end: var(--scroll-cue-glyph-gap);
+  }
+  .scroll-cue-end {
+    justify-content: flex-start;
+    padding-inline-start: var(--scroll-cue-glyph-gap);
+  }
+}
 .scroll-cue:hover {
   color: var(--color-accent-hover);
 }

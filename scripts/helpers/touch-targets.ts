@@ -22,6 +22,8 @@ const TAPPABLE = [
   '[role=checkbox]',
   '[role=switch]',
   '[role=treeitem] > button',
+  // The chevrons beside a sideways strip are tapped too, though screen readers skip them.
+  '.scroll-cue',
 ].join(',');
 
 /**
