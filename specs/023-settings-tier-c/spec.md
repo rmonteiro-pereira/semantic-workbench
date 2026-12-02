@@ -64,7 +64,7 @@ finding 4 counted Admin too.
   the 44 px toolbars above a graph or lineage canvas no longer take its height. Each canvas has a
   minimum height equal to main's measured room at 390 px (Graph 597 px, Neighborhood 517 px or 205 px
   above the open inspector; a lineage stage 512 px while the "Lineage around" line shows and 550 px without
-  it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping), and the workspace column
+  it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping, and 32 px less when the "Selected path" button shares the bar without that line), and the workspace column
   scrolls instead. Toolbars stay 44 px and cards
   keep main's fitted size. Every canvas stays shorter than an 844 px screen, so a strip of page outside
   it is always there to swipe, and a tapped card's details heading is on screen. A table's Lineage tab opens

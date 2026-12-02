@@ -309,15 +309,15 @@ try {
     await openContract('commerce.odcs.yaml', 'Commerce workspace');
     await openOrdersDatasetLineage();
     // Main drew the stage 350 px tall with the "Lineage around" line and 388 px without; in full screen 637 and 695 px.
-    await expectStageWhollyOnScreen([350, 388]);
+    await expectStageWhollyOnScreen([350, 356, 388]);
     await graph().getByRole('button', { name: 'Full screen' }).click();
     await page.waitForTimeout(400);
-    await expectStageWhollyOnScreen([637, 695]);
+    await expectStageWhollyOnScreen([637, 663, 695]);
     // The stage is in view without the user scrolling inside full screen, and the way out stays on screen.
     await expect(graph().getByRole('button', { name: 'Exit full screen' })).toBeInViewport({ ratio: 1 });
     await graph().getByRole('button', { name: 'Exit full screen' }).click();
     await page.waitForTimeout(400);
-    await expectStageWhollyOnScreen([350, 388]);
+    await expectStageWhollyOnScreen([350, 356, 388]);
     await page.setViewportSize({ width: 1440, height: 900 });
   });
   await check('commerce: zoomed far out, card names are drawn larger and stay at least 9 px on screen', async () => {

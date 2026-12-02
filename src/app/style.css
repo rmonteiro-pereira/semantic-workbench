@@ -1771,7 +1771,8 @@ dialog.validation-backdrop:not([open]) {
    A graph row's minimum is main's drawing height plus the bars inside the row on this branch:
    Graph 597 + 66, Neighborhood 517 + 222 (205 above the open inspector needs 766).
    A lineage row takes the height of its bars, which wrap differently by state, plus a stage of main's room:
-   with the "Lineage around" line main had 512 px (540 px for a mapping), without it 550 px (571 px).
+   with the "Lineage around" line main had 512 px (540 px for a mapping), without it 550 px (571 px), and 32 px less
+   when the "Selected path" button shares the bar without that line.
    Every drawing area stays shorter than an 844 px screen, so a strip of page outside it is always there to swipe. */
 @media (max-width: 760px) {
   .shell > main:has(> .canvas-row .react-flow) {
@@ -1800,12 +1801,18 @@ dialog.validation-backdrop:not([open]) {
     flex: none;
     height: 550px;
   }
+  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) > .lineage-stage {
+    height: 518px;
+  }
   .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
     height: 512px;
   }
   .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view > .lineage-stage {
     flex: none;
     height: 571px;
+  }
+  .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) > .lineage-stage {
+    height: 539px;
   }
   .canvas-row:not(.is-fullscreen, .window-fill) > .canvas > .mapping-canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
     height: 540px;
@@ -1820,6 +1827,9 @@ dialog.validation-backdrop:not([open]) {
   .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view > .lineage-stage {
     flex: none;
     height: 695px;
+  }
+  .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) > .lineage-stage {
+    height: 663px;
   }
   .canvas-row:is(.is-fullscreen, .window-fill, :fullscreen) > .canvas > .lineage-view:has(.lineage-context) > .lineage-stage {
     height: 618px;

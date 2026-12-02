@@ -23,7 +23,7 @@
 - **A phone canvas keeps main's drawing room.** At 760 px and less each graph and lineage canvas has a minimum
   height equal to main's measured room at 390 px, and the workspace column scrolls instead of squeezing it:
   Graph 597 px, Neighborhood 517 px (205 px above the open inspector); a lineage stage 512 px while the "Lineage
-  around" line shows and 550 px without it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping.
+  around" line shows and 550 px without it, 350 px and 388 px for a table's lineage, 540 px and 571 px for a mapping, and 32 px less when the "Selected path" button shares the bar without that line.
   Toolbars stay 44 px and cards keep main's fitted size. A strip of page outside the canvas is always on screen to swipe, and a tapped card brings the details
   heading into view; `test:responsive` checks both at 390 × 844 with touch. A table's Lineage tab opens with its
   whole stage in view, so its centre and direct neighbours show without a scroll; `test:lineage` checks it at 390 × 844.

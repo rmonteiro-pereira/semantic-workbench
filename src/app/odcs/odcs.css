@@ -1614,7 +1614,8 @@ button.odcs-link.fk:hover {
   min-height: 300px;
 }
 /* On a phone the table's lineage keeps the drawing room main had at 390 px: 350 px while the "Lineage around"
-   line shows and 388 px without it. The table panel scrolls to reach what the taller toolbars push below. */
+   line shows and 388 px without it, 356 px when the "Selected path" button shares the bar without that line.
+   The table panel scrolls to reach what the taller toolbars push below. */
 @media (max-width: 760px) {
   /* The browser's scroll anchoring would push the stage off the top when it comes back from full screen;
      the table page keeps the stage in view itself. */
@@ -1629,6 +1630,9 @@ button.odcs-link.fk:hover {
     flex: none;
     height: 388px;
   }
+  .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) .lineage-stage {
+    height: 356px;
+  }
   .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view:has(.lineage-context) .lineage-stage {
     height: 350px;
   }
@@ -1641,6 +1645,9 @@ button.odcs-link.fk:hover {
   .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-stage {
     flex: none;
     height: 695px;
+  }
+  .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view:has(.lineage-path-toggle):not(:has(.lineage-context)) .lineage-stage {
+    height: 663px;
   }
   .lineage-active .odcs-lineage-host:is(:fullscreen, .window-fill) .lineage-view:has(.lineage-context) .lineage-stage {
     height: 637px;
