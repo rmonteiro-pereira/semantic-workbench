@@ -1380,6 +1380,24 @@ try {
     await tab(sweep, 'Neighborhood');
     await expect.poll(() => centerOf(sweep)).toBe('ontology/40');
   });
+  // A tab can change width while its strip keeps its size, for example when the web font arrives. The strip must
+  // re-measure then, or a tab that fits again stays hidden as clipped.
+  await check('tabs: a tab that grows and shrinks inside a strip of unchanged size is hidden only while it is cut', async () => {
+    await sweep.setViewportSize({ width: 390, height: 844 });
+    await closeDrawer(sweep);
+    await openFile(sweep, 'ubl.ontology.yaml');
+    await tab(sweep, 'Overview');
+    const strip = sweep.locator('.tabs').first();
+    const widthBefore = await strip.evaluate(element => element.clientWidth);
+    // The tabs other than the selected one grow, as a late font or touch padding can, so some tab crosses an edge.
+    const others = strip.locator(':scope > button:not(.selected)');
+    await others.evaluateAll(elements => elements.forEach(element => (element.style.paddingInline = '48px')));
+    await expect.poll(() => strip.evaluate(element => element.clientWidth)).toBe(widthBefore);
+    await expect.poll(() => tabStripProblems(sweep)).toEqual([]);
+    await others.evaluateAll(elements => elements.forEach(element => element.style.removeProperty('padding-inline')));
+    await expect.poll(() => tabStripProblems(sweep)).toEqual([]);
+    await sweep.setViewportSize({ width: 1440, height: 900 });
+  });
   // Mapping canvas: same card geometry rules on the mapped commerce mapping, with a selection.
   await check('mapping graph: cards, rows, badges, finding markers and toolbar fit; cards never overlap; the canvas stays usable beside the path panel', async () => {
     await api.ws.loadExample('mapped-commerce');

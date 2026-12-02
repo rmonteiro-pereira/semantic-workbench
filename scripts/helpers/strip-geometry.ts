@@ -31,6 +31,9 @@ export async function tabStripProblems(page: Page): Promise<string[]> {
         if (partial && getComputedStyle(tab).clipPath !== 'inset(50%)') {
           found.push('a clipped tab label is visible');
         }
+        if (!partial && getComputedStyle(tab).clipPath === 'inset(50%)') {
+          found.push(`the whole tab "${tab.textContent?.trim()}" is hidden as if clipped`);
+        }
       }
       const selected = strip.querySelector<HTMLElement>('.selected');
       if (selected && (getComputedStyle(selected).opacity !== '1' || getComputedStyle(selected).clipPath !== 'none')) {
