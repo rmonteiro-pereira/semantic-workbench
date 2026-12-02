@@ -40,6 +40,11 @@
   tooltip. A mouse keeps main's two lines. `test:trash` asserts three lines on touch and two otherwise.
   Integrator, 1 Dec.
 
+- **Covered while a layer is open.** At 390 px the header file name may wrap to a second line that the open New
+  metric dialog covers, and the open Settings popover covers sidebar rows. A modal covers an inert page and a popover
+  covers what is under it while open, as the accepted Controls panel does; the name and rows are whole once they close.
+  Integrator, 2 Dec.
+
 ## Guards
 
 | Guard | On `main` 25bb2ff1 | On the branch |
