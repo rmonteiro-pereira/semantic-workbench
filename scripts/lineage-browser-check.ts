@@ -245,6 +245,16 @@ async function openOrdersDatasetLineage() {
   await page.getByRole('tab', { name: 'Lineage' }).click();
   await page.waitForTimeout(1200);
 }
+/** The table's lineage stage has main's phone height (350 px with the "Lineage around" line, 388 px without) and is wholly on screen. */
+async function expectStageWhollyOnScreen() {
+  const stage = await page.locator('.odcs-lineage-host .lineage-stage').evaluate(element => {
+    const box = element.getBoundingClientRect();
+    return { top: box.top, bottom: box.bottom, height: box.height, windowHeight: innerHeight };
+  });
+  expect([350, 388]).toContain(Math.round(stage.height));
+  expect(stage.top).toBeGreaterThanOrEqual(0);
+  expect(stage.bottom).toBeLessThanOrEqual(stage.windowHeight);
+}
 async function shots(name: string) {
   for (const [width, height] of [
     [390, 844],
@@ -294,18 +304,16 @@ try {
     expect(fitted.whole).toBe(fitted.total);
     expect(fitted.total).toBeGreaterThanOrEqual(opened.total);
   });
-  await check("commerce at 390×844: the orders Lineage tab opens with main's stage height wholly on screen", async () => {
+  await check("commerce at 390×844: the orders Lineage stage keeps main's height wholly on screen, also after full screen", async () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openContract('commerce.odcs.yaml', 'Commerce workspace');
     await openOrdersDatasetLineage();
-    const stage = await page.locator('.odcs-lineage-host .lineage-stage').evaluate(element => {
-      const box = element.getBoundingClientRect();
-      return { top: box.top, bottom: box.bottom, height: box.height, windowHeight: innerHeight };
-    });
-    // Main drew this stage 350 px tall while the "Lineage around" line shows and 388 px without it.
-    expect([350, 388]).toContain(Math.round(stage.height));
-    expect(stage.top).toBeGreaterThanOrEqual(0);
-    expect(stage.bottom).toBeLessThanOrEqual(stage.windowHeight);
+    await expectStageWhollyOnScreen();
+    await graph().getByRole('button', { name: 'Full screen' }).click();
+    await page.waitForTimeout(400);
+    await graph().getByRole('button', { name: 'Exit full screen' }).click();
+    await page.waitForTimeout(400);
+    await expectStageWhollyOnScreen();
     await page.setViewportSize({ width: 1440, height: 900 });
   });
   await check('commerce: zoomed far out, card names are drawn larger and stay at least 9 px on screen', async () => {

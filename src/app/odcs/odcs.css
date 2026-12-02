@@ -1616,6 +1616,11 @@ button.odcs-link.fk:hover {
 /* On a phone the table's lineage keeps the drawing room main had at 390 px: 350 px while the "Lineage around"
    line shows and 388 px without it. The table panel scrolls to reach what the taller toolbars push below. */
 @media (max-width: 760px) {
+  /* The browser's scroll anchoring would push the stage off the top when it comes back from full screen;
+     the table page keeps the stage in view itself. */
+  .lineage-active > .odcs-panel {
+    overflow-anchor: none;
+  }
   .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill),
   .lineage-active .odcs-lineage-host:not(:fullscreen, .window-fill) .lineage-view {
     height: auto;
