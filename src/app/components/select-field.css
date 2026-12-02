@@ -1,22 +1,14 @@
 /* The app's one dropdown look: the theme's field colours and frame, and an accent frame on hover.
    One class keeps it weaker than any screen rule that sets the select's size, spacing or face, so a
-   toolbar can stay compact while every dropdown looks alike. The browser's own select face stays, as
-   on main: the open list is drawn in that face, and system-ui made every option wider and taller. */
+   toolbar can stay compact while every dropdown looks alike. The browser's own select font stays, as
+   on main, in face and size: the open list is drawn in it, and a native list cannot wrap its options,
+   so a larger face or size made every option wider and taller and a smaller one read worse. */
 .select-control {
-  font-size: inherit;
-  line-height: inherit;
   color: var(--color-text);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 6px;
   padding: 7px 9px;
-}
-/* A native picker cannot wrap its options and is as wide as its longest option at the select's font.
-   On a phone the select keeps main's browser font size, so long options stay on the screen. */
-@media (max-width: 760px), (pointer: coarse) {
-  .select-control {
-    font-size: min(1em, 13.333px);
-  }
 }
 .select-control:hover:not(:disabled) {
   border-color: var(--color-accent);
