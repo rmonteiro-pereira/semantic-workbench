@@ -744,6 +744,13 @@ main {
   border: 0;
   padding: 15px 16px 10px;
   align-items: flex-start;
+  gap: 12px;
+}
+/* The name and namespace give way to the count: a long namespace IRI has no spaces, so without this it
+   widens the column and pushes the count past the card's edge. */
+.business-area > header > div {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .business-area h3 {
   display: flex;
@@ -765,8 +772,11 @@ main {
   font-size: var(--text-small);
   color: var(--text-muted);
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .area-count {
+  flex-shrink: 0;
+  white-space: nowrap;
   background: var(--color-surface-sunken);
   border: 1px solid var(--color-border-subtle);
   padding: 3px 6px;
