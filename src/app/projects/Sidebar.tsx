@@ -1,4 +1,5 @@
 /** Displays project files and validation status, keeping invalid files available for repair. */
+import { BreakableName } from '../../shared/projects/BreakableName';
 import { repositoryMember, treeEntries, type RepositoryMembers } from './project-tree';
 import { useRecordedState } from '../workspace/hooks/useRecordedState';
 import { useCapabilities } from '../auth/Capabilities';
@@ -89,7 +90,9 @@ function FileItem({ project, file, currentId, onOpen, onAction }: { project: Pro
       <div className="tree-row file-row">
         <button className={`document ${currentId === id ? 'chosen' : ''}`} aria-label={file.path} title={file.path} onClick={() => onOpen(project.slug, file.path)}>
           <FileCode size={15} />
-          <span title={file.path}>{file.path}</span>
+          <span>
+            <BreakableName name={file.path} />
+          </span>
         </button>
         {access.can('delete') && <DeleteButton label={`Delete ${file.path}`} onClick={act('delete-file')} />}
         <ItemMenu
@@ -140,7 +143,9 @@ function ProjectItem({ project, ...props }: { project: ProjectInfo } & TreeProps
         <button className="project-toggle" aria-current={isSelected ? 'true' : undefined} title={where} aria-label={project.name} onClick={handleClick} onKeyDown={foldKeys(open, fold)}>
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           {project.folder ? <Folder size={15} /> : <FolderGit2 size={15} />}
-          <span title={where}>{project.name}</span>
+          <span>
+            <BreakableName name={project.name} />
+          </span>
           <small>{project.files.length}</small>
         </button>
         {access.can('deleteProject') && <DeleteButton label={`Delete project ${project.name}`} onClick={() => props.onAction({ action: 'delete-project', project: project.slug })} />}

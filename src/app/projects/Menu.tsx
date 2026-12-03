@@ -161,6 +161,7 @@ export function MenuButton({
   icon,
   items,
   className = '',
+  popupClassName = '',
   buttonClassName = '',
   align = 'end',
   placement = 'below',
@@ -175,6 +176,7 @@ export function MenuButton({
   icon?: React.ReactNode;
   items: MenuItem[];
   className?: string;
+  popupClassName?: string;
   buttonClassName?: string;
   align?: 'start' | 'end';
   /** The side the menu prefers; it flips when there is no room there. */
@@ -288,6 +290,7 @@ export function MenuButton({
     <span className={`menu-button ${className}`.trim()} ref={root} onKeyDown={open ? move : undefined}>
       <button
         ref={button}
+        type="button"
         className={buttonClassName}
         aria-label={ariaLabel}
         title={title}
@@ -306,7 +309,7 @@ export function MenuButton({
       </button>
       {open &&
         createPortal(
-          <div ref={popup} role="menu" aria-label={openSubmenu?.label ?? menuLabel ?? ariaLabel} className="menu-popup">
+          <div ref={popup} role="menu" aria-label={openSubmenu?.label ?? menuLabel ?? ariaLabel} className={`menu-popup ${popupClassName}`.trim()}>
             {header}
             {shownItems.map(it => (
               <MenuRow key={it.label} item={it} openSubmenu={beside.shown?.item === it ? beside.ids : undefined} onChoose={choose} onPoint={beside.point} />

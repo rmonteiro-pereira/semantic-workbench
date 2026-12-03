@@ -2068,9 +2068,7 @@ main > .status {
   color: var(--color-text);
 }
 .project-toggle span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
   flex: 1;
   text-align: left;
 }
@@ -2260,9 +2258,7 @@ main > .status {
 .tree-row > .document span,
 .project-toggle span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 .tree-row:hover {
   background: var(--color-surface-hover);
@@ -3299,11 +3295,10 @@ main > .status {
 }
 .project-tree .tree-row > .document span,
 .project-tree .project-toggle span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
   overflow-wrap: anywhere;
+  word-break: normal;
   white-space: normal;
   text-overflow: clip;
   line-height: 16px;

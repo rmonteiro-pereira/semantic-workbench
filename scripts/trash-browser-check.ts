@@ -130,11 +130,16 @@ try {
         await expect(icon).toBeVisible();
         expect(await treeRowProblems(rowsPage)).toEqual([]);
         const long = rowsPage.getByRole('tree', { name: 'Projects' }).getByRole('button', { name: longName, exact: true }).locator('span');
-        // Long names wrap to at most two lines and keep the full name as a tooltip.
-        if (width === 390) {
-          expect(await long.getAttribute('title')).toBe(longName);
-          expect(await long.evaluate(el => el.getBoundingClientRect().height <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
-        }
+        // A line cap hides names even when the controls still fit inside the row.
+        await expect(long).toHaveText(longName);
+        expect(
+          await long.evaluate(element => ({
+            fullWidth: element.scrollWidth <= element.clientWidth,
+            fullHeight: element.scrollHeight <= element.clientHeight,
+            clamp: getComputedStyle(element).webkitLineClamp,
+            overflow: getComputedStyle(element).textOverflow,
+          })),
+        ).toEqual({ fullWidth: true, fullHeight: true, clamp: 'none', overflow: 'clip' });
         if (touch) await expect(icon).toHaveCSS('opacity', '1');
         await rowsPage.screenshot({
           path: `/tmp/workbench-trash-rows-${width}${touch ? '-touch' : ''}.png`,

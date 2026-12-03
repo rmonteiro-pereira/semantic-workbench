@@ -1,7 +1,7 @@
 // Measures project tree rows for clipped text, overlapping controls and usable hit areas.
 import type { Page } from '@playwright/test';
-// Row controls need at least 28 px hit areas. Filename text must ellipsize before reaching an
-// icon.
+// Row controls need at least 28 px hit areas. Names wrap inside their column so they never
+// run underneath the action icons.
 /** Returns project row clipping, overlap and hit-area problems from the page. */
 export async function treeRowProblems(page: Page) {
   return page.evaluate(() => {

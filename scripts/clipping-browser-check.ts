@@ -2,6 +2,7 @@
 // and 390 px, that Commit explains itself while it is off, and that the details panel has no
 // sideways scroll and no nested scroll box. The Admin screens are covered by tests/admin-clipping.test.tsx.
 import { appUrl } from './helpers/base-url';
+import { checkNameWrapping } from './helpers/name-wrap-check';
 import { chromium, expect, type Page } from '@playwright/test';
 import { startIsolatedApi, routeApi } from './helpers/isolated-api';
 import { clippedTextProblems, nestedScrollBoxes, sidewaysOverflowProblems, verticallyCutBoxes } from './helpers/clipped-text';
@@ -12,6 +13,8 @@ const VIEWPORTS: [number, number][] = [
   [1280, 800],
   [390, 844],
 ];
+
+await checkNameWrapping();
 
 const api = await startIsolatedApi();
 await api.ws.loadExample('ubl');

@@ -28,9 +28,9 @@
   line-height: 1.35;
   font-weight: 600;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 /* With no file open the title is a prompt, not a name. */
 .workspace-title h1.no-file {
@@ -40,6 +40,7 @@
 /* Project, kind and save state in one muted line under the file name. */
 .header-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
@@ -50,9 +51,7 @@
 .header-meta-text {
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 .header-group {
   display: flex;

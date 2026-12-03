@@ -1,0 +1,32 @@
+.project-picker {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.project-picker > button {
+  width: 100%;
+  min-height: var(--size-touch-target);
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  font-size: var(--text-small);
+}
+.project-picker > button > svg {
+  flex: none;
+  width: var(--text-small);
+  height: var(--text-small);
+  order: 1;
+}
+.project-picker-name {
+  flex: 1;
+  display: block;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.project-picker-options [role='menuitem'] {
+  min-height: var(--size-touch-target);
+}
